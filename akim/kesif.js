@@ -1,6 +1,6 @@
 'use strict'
 ;(()=>{
- const tabs=['pil','sir','kur']
+ const tabs=['serbest','pil','sir','kur']
  const bench=$('desk'),holder=$('holder')
  const ui={page:'pil',flow:false,points:[],tip:'',intro:true}
  const names=bulbNames,tints=['#ff805f','#69ccff','#74e1af']
@@ -46,7 +46,7 @@
    }).join('')+'</tbody>'
    $('content').append(t)
    text('3 V altında 4 Ω’luk ampulden geçen akım, 12 Ω’luk ampulden geçenin üç katı. Gerilim aynıyken direnç arttıkça akım azalıyor.','notice')
-   choices().append(button('Tekrar dene',()=>{closePanel();reset()}),button('Devremi kur',()=>{closePanel();go('kur')},'gold'))
+   choices().append(button('Tekrar dene',()=>{closePanel();reset()}),button('Devremi kur',()=>{closePanel();go('serbest')},'gold'))
  }
  names.forEach((name,k)=>{
    const b=button('',()=>setSample(k),'sample')
@@ -207,7 +207,7 @@
    }
  }
  function cables(){
-   if(ui.page==='kur')return
+   if(ui.page==='kur'||ui.page==='serbest')return
    const box=bench.getBoundingClientRect(),w=box.width,h=box.height
    const point=(id,x,y)=>{const b=$(id).getBoundingClientRect();return [b.left-box.left+x*b.width,b.top-box.top+y*b.height]}
    const p=point('holder',.98,.5),n=point('holder',.02,.5),a=point('ammeter',.163,.837),b=point('ammeter',.84,.837),
@@ -324,6 +324,20 @@
    ui.page=page;document.body.dataset.lab=page
    for(const t of tabs)pressed($(t+'Mod'),page===t)
    $('compare').hidden=page!=='sir'
+   const slug={pil:'pil',sir:'sir',kur:'adim',serbest:'kur'}[page]
+   try{
+    if(parent!==window && /^#deney\/akim(?:\/|$)/.test(parent.location.hash)){
+     const url=page==='serbest'?'#deney/akim':'#deney/akim/'+slug
+     if(parent.location.hash!==url)parent.history.replaceState(parent.history.state,'',url)
+    }
+   }catch{}
+   if(page==='serbest'){
+     stopPick()
+     const desk=$('workbench')
+     if(!desk.hasAttribute('src'))desk.src='serbest/index.html?v=80'
+     else desk.contentWindow.dispatchEvent(new Event('station-visible'))
+     return
+   }
    if(page==='kur'){stopPick();draw();return}
    lab=benches[page];ui.tip=''
    render()
@@ -343,6 +357,7 @@
    text('Sarı noktalar devredeki geleneksel akım yönünü gösterir. İdeal voltmetreden akım geçmez. Işığın şiddeti gücü nitel olarak gösterir.')
    done()
  }
+ $('serbestMod').onclick=()=>go('serbest')
  $('kurMod').onclick=()=>go('kur')
  $('sirMod').onclick=()=>go('sir')
  $('pilMod').onclick=()=>go('pil')
@@ -368,11 +383,10 @@
  window.notebookDelete=(row)=>{
    ui.points=ui.points.filter(p=>p.row!==row)
    if(trials.get(row.d.kind)?.row===row)trials.delete(row.d.kind)
-   if(ui.page!=='kur')render()
+   if(ui.page==='pil'||ui.page==='sir')render()
  }
  window.notebookGraph=()=>ui.page==='pil'?magnify():ui.page==='sir'?(trials.size===3?showResults():closePanel()):graph()
- if(location.hash==='#kur'){
-  d=Masa.start(true);Masa.addLamp(d)
-  go('kur')
- }else go('pil')
+ d=Masa.start()
+ window.openStation=slug=>go(({pil:'pil',sir:'sir',adim:'kur'})[slug]||'serbest')
+ window.openStation(location.hash.slice(1))
 })()

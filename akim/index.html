@@ -3,8 +3,30 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ölçü İstasyonu</title>
 <link rel="preload" href="akca.webp" as="image"><link rel="stylesheet" href="masa.css?v=79">
-<link rel="stylesheet" href="kesif.css?v=79"><link rel="stylesheet" href="tezgah.css?v=79"></head>
-<body data-lab="pil">
+<link rel="stylesheet" href="kesif.css?v=79"><link rel="stylesheet" href="tezgah.css?v=79"><style>
+body[data-lab=serbest]{display:block;min-height:0;overflow:hidden}
+body[data-lab=serbest]>:is(header,#learn,#tray,#table,#tools),#workbench{display:none!important}
+body[data-lab=serbest] #workbench{display:block!important;width:100%;height:100%;border:0}
+body:not([data-lab=serbest]) header nav{gap:.4vw}
+body:not([data-lab=serbest]) header nav button{white-space:nowrap;padding-inline:.65em;font-size:clamp(13px,1.18vw,24px)}
+body[data-lab=kur] header :is(#undo span,#count){display:none}
+body[data-lab=kur] header h1{font-size:1.8vw}
+@media(max-width:1320px){
+ body[data-lab=kur] header h1{display:none}
+ body[data-lab=kur] header{justify-content:space-between}
+ header #open span{display:none}
+ header .utils{gap:0}
+ header .utils button{padding-inline:.38em}
+ body:not([data-lab=serbest]) header nav button{padding-inline:.42em}
+}
+@media(min-width:806px) and (max-width:1010px){header h1 svg,#open b{display:none}header .utils button{min-width:33px}body[data-lab=kur] header .utils button{padding-inline:.15em}header{padding-inline:.55vw}}
+@media(max-width:805px),(orientation:portrait){
+ body:not([data-lab=serbest]) header nav{display:flex;flex-basis:100%;width:100%;gap:3px}
+ body:not([data-lab=serbest]) header nav button{flex:auto;padding-inline:.12em;min-width:0;font-size:clamp(10px,2.95vw,16px)}
+ body[data-lab=kur] header h1{display:flex;font-size:clamp(14px,3.2vw,20px)}
+}
+</style></head>
+<body data-lab="serbest">
 <svg aria-hidden="true" width="0" height="0" style="position:fixed"><defs>
 <symbol id="logo" viewBox="0 0 45 38"><path d="M5 23a17 17 0 1 1 33 0M8 34h27M14 34v-5m15 5v-5M10 16l2 1m10-9v3m10 5 2-1"/><path stroke="#ffdb86" d="M22 24l7-12"/><circle cx="22" cy="24" r="2"/></symbol>
 <symbol id="book" viewBox="0 0 24 24"><path d="M12 5Q6 2 2 4V20Q6 18 12 21Q18 18 22 20V4Q18 2 12 5V21"/></symbol>
@@ -19,7 +41,7 @@
 </defs></svg>
 <header><h1><svg viewBox="0 0 45 38"><use href="#logo"/></svg>Ölçü İstasyonu</h1>
 <nav aria-label="Deney seç">
-<button id="pilMod">Pil deneyi</button><button id="sirMod">Ampul değiştir</button><button id="kurMod">Devremi kur</button></nav><div id="oldTabs"><button id="free">Düzenekler</button><button id="tasks">Arıza</button></div>
+<button id="serbestMod">Devremi kur</button><button id="pilMod">Pil deneyi</button><button id="sirMod">Ampul değiştir</button><button id="kurMod">Adım adım</button></nav><div id="oldTabs"><button id="free">Düzenekler</button><button id="tasks">Arıza</button></div>
 <button id="open" aria-label="Defterim"><svg><use href="#book"/></svg><span>Defterim</span><b id="count">0</b></button>
 <div class="utils">
 <button id="undo" title="Geri al" aria-label="Geri al"><svg><use href="#back"/></svg><span>Geri al</span></button>
@@ -27,6 +49,7 @@
 <button id="sound" aria-label="Sesi kapat"><svg><use href="#volume"/></svg></button>
 <button id="info" title="Nasıl kullanılır?" aria-label="Ölçüm rehberi"><svg><use href="#help"/></svg></button></div>
 </header>
+<iframe id="workbench" title="Devremi kur" allowfullscreen></iframe>
 <main id="learn" aria-label="Pil ve ampul deney masası">
 <section id="desk">
  <div id="instruction" role="status"></div>
@@ -102,5 +125,5 @@
 <section id="content"></section>
 </dialog>
 <script src="ses.js?v=79"></script><script src="devre.js?v=79"></script><script src="masa.js?v=79"></script>
-<script src="kesif.js?v=79"></script>
+<script src="kesif.js?v=80"></script>
 </body></html>

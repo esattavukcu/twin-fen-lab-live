@@ -1,0 +1,1348 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Ölçü İstasyonu · Devremi kur · Twin Fen Laboratuvarı</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{height:100%;margin:0;overflow:hidden}body{background:#171816;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;overscroll-behavior:none;user-select:none;-webkit-user-select:none;touch-action:manipulation}button{font:inherit;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:.52em;background:none;color:inherit;border:0;transition:background .15s,box-shadow .15s,transform .12s;white-space:nowrap}button:active{transform:scale(.96)}button:disabled{cursor:default;opacity:.42}button:focus-visible,canvas:focus-visible{outline:3px solid #55e4e2;outline-offset:-3px}svg{display:block;width:1.42em;height:1.42em;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none}#app{width:100vw;height:100%;height:100dvh;display:flex;flex-direction:column;align-items:stretch;justify-content:center;position:relative}
+header{position:relative;z-index:3;min-height:clamp(51px,7.8vh,80px);display:flex;align-items:center;justify-content:space-between;padding:0 1.7vw;background:linear-gradient(#242523,#191b1a);box-shadow:0 3px 16px #29110166;gap:1.5vw;font-size:clamp(14px,1.15vw,22px)}
+.brand,.tools,.stat,.counts,.modes,.slot{display:flex;align-items:center}.brand{gap:1vw}.brand svg{color:#74e0c1;width:2em;height:2em}.brand b{font-size:1.33em;font-weight:650;letter-spacing:-.035em}.stat{font-size:1em;color:#f6f8f6;gap:.66em;margin-right:auto;margin-left:1vw;border-left:1px solid #ffffff35;padding-left:2.25vw;font-weight:550}.stat i{width:.65em;height:.65em;border-radius:50%;background:var(--led);box-shadow:0 0 11px var(--led)}.tools{gap:.52em}.tools button,#dismiss{border:1px solid #ffffff30;border-radius:.68em;height:2.65em;min-width:2.65em;background:#ffffff09;padding:0 .55em}.tools button:hover,.tools button[aria-pressed=true],#dismiss:hover{background:#ffffff20}#science{padding:0 1.05em}#science[aria-pressed=true]{color:#8af3d4;border-color:#5eceaf}
+main{position:relative;overflow:hidden;isolation:isolate;flex:1;max-height:67vw;min-height:0;background:#b8824b}#background{position:absolute;inset:0;width:100%;height:100%;filter:saturate(.76) brightness(.97);z-index:-2}main:before{content:"";position:absolute;inset:0;box-shadow:inset 0 0 7vw #361c0845;z-index:-1}#board{position:absolute;top:0;left:0;width:100%;height:76.1%;touch-action:none;cursor:default}
+#tray{position:absolute;top:79.25%;bottom:6%;left:3.3%;right:3.3%;display:flex;align-items:stretch;justify-content:space-around;color:#311d0d;font-weight:650;font-size:clamp(14px,1.32vw,27px);gap:1vw}.slot{height:100%;justify-content:center;flex-direction:column;gap:.15em;min-width:0;position:relative;line-height:1.12}.slot canvas{height:52%;max-width:10vw;object-fit:contain;pointer-events:none}.slot[aria-pressed=true]:after,.slot:hover:after{content:'';height:3px;position:absolute;bottom:-.25em;border-radius:5px;width:70%;background:#60411e95}.slot[aria-pressed=true]:after{background:#184f41}.slot span{filter:drop-shadow(0px 1px 0px #ffe8c66e)}#wire,#voltm,#loose{min-width:9vw}#wire,#cellpic,#bulbpic{touch-action:none}.counts{gap:.4vw}.counts button.adjust{font-size:1.12em;color:#fff9ef;width:3.25vw;min-width:34px;aspect-ratio:1;padding:0;border-radius:50%;background:linear-gradient(#493528,#312419);box-shadow:inset 0 1px #ffffff55,0px 2px 3px #512f1675}.counts .slot{width:7.65vw;padding:0}.counts .slot canvas{max-width:100%}.counts button:hover:not(:disabled){filter:brightness(1.16)}.sep{align-self:center;width:1px;height:71%;background:#6a40174a;box-shadow:1px 0 #ffedc369}
+.modes{background:#49270925;border-radius:.78em;padding:.18em;gap:.1em;align-self:center;box-shadow:inset 0 1px 4px #5c300e70;height:75%;max-height:5.4em}.modes button{width:7.3vw;flex-direction:column;height:100%;border-radius:.63em;gap:.32em;font-size:.94em}.modes button svg{width:2.18em;height:1.42em;stroke-width:2.4}.modes button[aria-pressed=true]{color:#fff9ef;background:linear-gradient(#4a362a,#302117);box-shadow:0 3px 5px #2e16064d, inset 0 1px #ffefda52}.modes button:hover:not([aria-pressed=true]){background:#fff2d56b}
+#hint,#readout{position:absolute;left:50%;transform:translateX(-50%);z-index:2;background:#1c1915e8;box-shadow:0 4px 10px #24150630;border:1px solid #ffecc036;display:flex;align-items:center;justify-content:center;gap:1.1em;color:#fff9ed;border-radius:.8em;font-size:clamp(14px,1.12vw,22px);font-weight:500;line-height:1.35;padding:.62em 1.2em;max-width:94%;text-align:center;pointer-events:none;text-wrap:balance}#hint{bottom:25%;white-space:nowrap}#readout{top:1.3%;white-space:nowrap}#readout small{font-size:.92em;color:#e7d7c4}#readout b{margin-left:.3em;color:#95f7d8;font-weight:650;font-variant-numeric:tabular-nums}#hint.warn{background:#7c2b19f7}#readout:empty,#hint:empty,[hidden]{display:none!important}dialog{width:min(92vw,600px);color:#f8f8f7;background:#242522;box-shadow:0 22px 90px #0006;border-radius:24px;border:1px solid #ffffff26;padding:clamp(18px,3vw,36px);font-size:clamp(16px,1.1vw,20px);max-height:86vh;overflow:auto}dialog::backdrop{background:#0708048a}dialog h2{margin:0 0 .6em;letter-spacing:-.04em;font-size:1.65em}dialog p{line-height:1.5;color:#e7e3df}dialog p b{color:#93eecd}dialog small{font-size:.86em;line-height:1.45;color:#bcbeb9;display:block;border-top:1px solid #ffffff28;padding-top:1em}#dismiss{margin-top:1.3em;background:#85e6c3;color:#1f2c26;padding:0 1.3em}#dismiss:hover{background:#a8f7da}.sources{display:none}
+@media(max-width:950px){header{min-height:47px;font-size:14px}.brand b{font-size:1.18em}.tools button{height:2.45em;min-width:2.45em}#hint,#readout{font-size:13px;padding:.38em .8em}#tray{font-size:13px;gap:.1vw}.counts button.adjust{min-width:29px}.tools{gap:5px}.stat{margin-left:0}.slot{padding:0}.modes{height:94%}.modes button{gap:1px}.slot canvas{height:49%}}
+@media(max-width:710px),(max-height:500px){.tools #science span,.brand svg,#wide{display:none}#science{padding:0 .5em}header{font-size:12px;min-height:39px}#tray{font-size:11px;gap:0}#readout,#hint{font-size:11px}.counts button.adjust{min-width:24px}.modes button{padding:1px}#hint{white-space:normal;width:max-content}.tools button{border-radius:7px}.modes button svg{height:1.2em}}
+@media(orientation:portrait){#app{justify-content:flex-start}header{min-height:62px;flex-wrap:wrap;padding:6px 3vw;gap:4px}.tools #science span,.brand svg,#wide{display:none}#science{padding:0 .5em}main{max-height:none;flex:1;background:#211d19}#background{height:64%;object-fit:fill;object-position:top;clip-path:inset(0 0 24% 0);transform:scaleY(1.14);transform-origin:top}#board{height:55.4%}#tray{top:56%;bottom:1.2%;left:1%;right:1%;display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(3,1fr);color:#f2e1cf;gap:1vw;font-size:clamp(14px,2.7vw,21px)}.sep{display:none}.counts{grid-column:span 3;justify-content:space-around}.counts .slot{width:21vw;height:12vh}.counts button.adjust{min-width:37px}.slot{grid-column:span 2;max-height:13vh}.slot canvas{max-width:23vw}.modes{grid-row:3;grid-column:1/-1;height:100%;background:#ffffff18}.modes button{width:50%;height:100%;flex-direction:row;gap:1em}.modes button[aria-pressed=true]{background:#a4efd4;color:#202f28}#hint{bottom:45%;font-size:12px;max-width:100%}#readout{font-size:11px;gap:.4em;flex-wrap:wrap;width:96%}#tray .slot[aria-pressed=true]:after{background:#8debd0}.stat{border:0;font-size:.9em;gap:5px;padding:0}.brand b{font-size:1.14em}}
+
+.tools #saveMeasure{background:#a4efd4;color:#142a22;padding:0 .9em;border-color:#a4efd4}
+.tools #saveMeasure:hover{background:#c2f9e6}
+.tools #compareMeasure{padding:0 .8em}
+#saveCount{display:inline-grid;place-items:center;padding:0 .35em;min-width:1.6em;height:1.6em;font-size:.88em;border-radius:.45em;background:#ffffff21;font-variant-numeric:tabular-nums}
+#ampChoose{position:absolute;display:flex;align-items:center;justify-content:center;bottom:24.8%;left:50%;transform:translateX(-50%);background:#191b19f5;color:#fafbf9;border:1px solid #ffffff30;box-shadow:0 6px 18px #28190640;z-index:4;border-radius:1em;padding:.48em;gap:.35em;font-size:clamp(14px,1.09vw,22px);width:max-content;max-width:96%}
+#ampOptions{display:flex;align-items:center;justify-content:center;gap:.32em;flex-wrap:wrap}
+#ampOptions>span{font-weight:600;padding:0 .6em}
+#ampChoose button{border-radius:.68em;background:#ffffff15;min-height:2.65em;padding:0 .83em}
+#ampChoose button:hover{background:#ffffff30}
+#ampChoose button[aria-pressed=true]{color:#132e25;background:#99e8cd}
+#ampChoose #ampDone{background:transparent;font-size:1.35em;padding:0 .45em;min-height:1.8em}
+#ammeter{touch-action:none}
+#tray{gap:.58vw}
+#ammeter,#wire,#loose,#voltm{min-width:8.1vw;max-width:10vw}
+#ammeter canvas,#wire canvas,#loose canvas,#voltm canvas{max-width:8.6vw}
+@media(max-width:1100px){.tools #science span{display:none}.tools #science{padding:0 .55em}.brand svg{display:none}.stat{font-size:.97em;margin-left:0;padding-left:1.4vw}.tools{gap:.38em}header{gap:1.1vw;font-size:clamp(12px,1.4vw,16px)}.tools #compareMeasure{padding:0 .6em}.tools #saveMeasure{padding:0 .7em}#tray{font-size:clamp(11px,1.43vw,16px)}}
+@media(max-width:850px){#saveMeasure svg,#compareMeasure svg,#wide{display:none}#tray{gap:0}#tray button.slot{padding:0}#tray .counts .adjust{min-width:25px}.stat{padding:0;border:0}.brand b{font-size:1.16em}#ampOptions>span{display:none}}
+@media(max-width:680px){header{min-height:44px}.tools button{min-width:2.2em;height:2.35em}.stat i,.brand{display:none}.stat{white-space:nowrap}.tools{gap:.29em}.tools #saveMeasure,.tools #compareMeasure,.tools button{padding:0 .4em}#tray{font-size:clamp(9px,1.55vw,12px)}#tray .counts .adjust{min-width:22px}#ampChoose button{padding:0 .58em;min-height:2.35em}#ampChoose{font-size:12px}}
+@media(orientation:portrait){header{min-height:74px;justify-content:center}.brand{display:flex}.stat{margin:0}.tools{width:100%;justify-content:center}.tools button{min-width:2.15em;min-height:2.6em}.tools #science{padding:0 .25em}#tray{grid-template-columns:repeat(12,1fr);font-size:clamp(11px,2.65vw,22px)}#tray .counts{grid-column:span 6}#tray button.slot{max-width:24vw;grid-column:span 3}#tray button.slot canvas{max-width:21vw}#ampChoose{bottom:46%;font-size:clamp(12px,2.7vw,18px)}#ampOptions>span{display:none}}
+
+#journal{
+  --jMint:#91edcd;--jMuted:#c6cec9;--jEdge:#ffffff22;--jInset:clamp(12px,1.3vw,22px);
+  width:min(96vw,1040px);max-width:98vw;max-height:94vh;max-height:94dvh;
+  padding:0 var(--jInset) var(--jInset);font-size:clamp(16px,1.15vw,20px);
+  line-height:1.3;color:#fcfdfb;background:#191c1a;overscroll-behavior:contain;
+  font-variant-numeric:tabular-nums;touch-action:pan-y;scrollbar-color:#66746c #191c1a
+}
+#journal::backdrop{background:#0e0d0ba3}
+#journal .jHeader{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;padding:.65em 0;background:#191c1a}
+#journal h2{margin:0;font-size:1.38em;font-weight:650;letter-spacing:-.025em}
+#journal button,#journal select{min-height:44px;border:1px solid var(--jEdge);border-radius:.7em;padding:.48em .95em;font-size:1em;background:#ffffff0b;color:inherit;cursor:pointer}
+#journal button:hover,#journal select:hover{background-color:#ffffff19}
+#journal .jHeader button,#journal [data-job="remove"]{height:44px;width:44px;padding:0;flex-shrink:0}
+#journal .jPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--jInset)}
+#journal .jRecord,#journal .jPrompt{display:flex;flex-direction:column;min-width:0;border-radius:1em;border:1px solid var(--jEdge);overflow:hidden;background:#252926}
+#journal .jPick{position:relative;margin:.68em var(--jInset)}
+#journal select{appearance:none;width:100%;font:inherit;font-weight:650;padding:.5em 2em .5em .8em;text-overflow:ellipsis}
+#journal select:focus-visible{outline:3px solid var(--jMint)}
+#journal option{background:#272d29;color:#fff}
+#journal .jPick svg{position:absolute;top:50%;right:.6em;transform:translateY(-50%);pointer-events:none;width:1.2em}
+#journal .jRecord img{width:100%;height:auto;max-height:24vh;object-fit:contain;background:#171a18}
+#journal .jMeta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.18em .5em;color:var(--jMuted);font-size:max(.88em,14px);padding:.7em var(--jInset);border-bottom:1px solid var(--jEdge)}
+#journal .jMeta b{color:#f9f3ea}
+#journal .jReadings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7em;padding:.7em var(--jInset)}
+#journal .jReadings>div{display:grid;align-content:start;gap:.1em}
+#journal .jReadings>div+div{padding-left:.8em;border-left:1px solid var(--jEdge)}
+#journal .jReadings span{color:var(--jMuted);font-size:max(.9em,14px);overflow-wrap:anywhere}
+#journal .jReadings strong{color:var(--jMint);font-size:1.64em;letter-spacing:-.025em;white-space:nowrap;font-weight:650}
+#journal .jCalc{border-top:1px solid var(--jEdge);padding:.8em 0 0;margin:auto var(--jInset) 0;display:grid;gap:.18em;font-size:max(.92em,14px)}
+#journal .jCalc>b{color:#e4eae6;font-weight:600;margin-bottom:.18em}
+#journal .jCalc>div{display:flex;justify-content:space-between;align-items:baseline;gap:.5em;color:var(--jMuted)}
+#journal .jCalc strong{white-space:nowrap;color:#fff;font-weight:600}
+#journal .jBottom,#journal .jConfirm{display:flex;align-items:center;justify-content:flex-end;padding:.82em var(--jInset);gap:.55em}
+#journal [data-job="load"],#journal .jPrompt button{background:var(--jMint);color:#142b23;flex:1}
+#journal [data-job="load"]:hover,#journal .jPrompt button:hover{background:#afffe3}
+#journal [data-job="remove"]:hover,#journal [data-job="delete"]{color:#ffc8b5;background:#762f26}
+#journal .jConfirm{flex-wrap:wrap}
+#journal .jConfirm b{font-size:.92em;margin-right:auto}
+#journal .jDiff{display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:.45em 1.3em;font-size:max(.92em,14px);padding-top:1em}
+#journal .jDiff b{margin-right:auto;font-weight:600}
+#journal .jDiff span{color:var(--jMuted)}
+#journal .jDiff strong{color:var(--jMint);margin-left:.3em;white-space:nowrap}
+#journal .jPrompt{padding:2.1em var(--jInset);text-align:center;justify-content:center;align-items:center;border:1px dashed #ffffff46;background:#212421}
+#journal .jPrompt b{font-size:1.23em}
+#journal .jPrompt p,#journal .jWarn{margin:.7em auto 1.2em;color:var(--jMuted);max-width:36ch;text-wrap:balance}
+#journal .jPrompt button{flex:0 0 auto}
+#journal .jWarn{max-width:72ch;color:#ffd497;text-align:center}
+@media(max-height:790px) and (min-width:721px){
+ #journal{--jInset:14px;width:min(96vw,930px);font-size:16px}
+ #journal .jHeader{padding:.4em 0}
+ #journal .jRecord img{max-height:22vh}
+ #journal .jPick{margin:.55em var(--jInset)}
+ #journal .jMeta,#journal .jReadings,#journal .jBottom,#journal .jConfirm{padding-block:.5em}
+ #journal .jDiff,#journal .jCalc{padding-top:.55em}
+}
+@media(max-width:790px){
+ #journal{--jInset:10px;border-radius:16px;font-size:15px}
+ #journal .jMeta{justify-content:flex-start}
+ #journal .jReadings strong{font-size:1.4em}
+ #journal .jConfirm button{padding:.4em .65em}
+}
+@media(max-width:600px){
+ #journal{--jInset:7px;font-size:14px;width:98vw}
+ #journal h2{font-size:1.2em}
+ #journal .jReadings{grid-template-columns:1fr}
+ #journal .jReadings>div+div{padding-left:0;border:0}
+ #journal .jReadings>div{display:flex;flex-direction:column;justify-content:center}
+ #journal .jMeta,#journal .jCalc>div{flex-direction:column;align-items:flex-start;gap:0}
+ #journal .jCalc{gap:.38em}
+ #journal .jPick select{padding-left:.5em}
+ #journal .jBottom,#journal .jConfirm{gap:4px;flex-wrap:wrap}
+ #journal .jBottom button,#journal .jPrompt button{padding-inline:.35em}
+ #journal .jDiff{display:grid;gap:.25em}
+ #journal .jPrompt{padding-block:1em}
+}
+
+header{padding:0 1.25vw;gap:.85vw;font-size:clamp(13px,1.07vw,22px);background:#0c192b;min-height:clamp(55px,8.1vh,86px)}
+nav{display:flex;gap:.46em}
+nav button{border:1px solid #40536b;color:#dce8fa;background:#14263d;border-radius:.7em;min-height:2.8em;padding:.5em .8em}
+nav button[aria-pressed=true]{background:#113b3b;color:#80f6df;border-color:#76ecda}
+nav button:hover{border-color:#87ebde}
+.stat{white-space:nowrap;border:0;margin:0;padding:0;gap:.5em}
+#speaker[aria-pressed=true] .off,#speaker[aria-pressed=false] .on{display:none}
+.tools #speaker[aria-pressed=true]{background:#ffffff09}
+.tools #speaker[aria-pressed=false]{color:#ffdc94}
+.tools button{height:2.8em;min-width:2.7em}
+.tools #saveMeasure{color:#092927;background:#85ecd5;border-color:#85ecd5}
+@media(max-width:1320px){.tools #science span{display:none}.tools #science{padding:0 .5em}nav button{padding-inline:.65em}.tools{gap:.37em}}
+@media(max-width:1080px){#saveMeasure svg,#compareMeasure svg,#wide{display:none}nav button{padding-inline:.52em}header{font-size:clamp(12px,1.29vw,14px);padding-inline:.7vw}}
+@media(max-width:950px),(orientation:portrait){header{flex-wrap:wrap;gap:5px;padding:5px 1.1vw;justify-content:space-between;min-height:auto;font-size:clamp(12px,1.8vw,16px)}nav{width:100%;gap:.3em}nav button{flex:auto;padding:.3em .25em;min-height:2.7em}.tools{width:auto}.stat{margin:auto}.tools button{min-width:2.65em;height:2.65em}}
+@media(max-width:630px){.stat{position:absolute;left:50%;top:calc(100% + 6px);transform:translateX(-50%);background:#0c192bee;border-radius:1.2em;padding:.38em 1em;pointer-events:none}.stat i{display:block}.tools{width:100%;justify-content:space-between;gap:2px}.tools button{min-width:2.5em}.tools #compareMeasure,.tools #saveMeasure{padding-inline:.45em}.tools button svg{width:1.32em}#hint{max-width:96%;font-size:11px}}
+@media(max-width:374px){header{font-size:11px}nav button{padding-inline:.15em}.tools #compareMeasure,.tools #saveMeasure{padding-inline:.32em}.tools button{min-width:2.3em}}
+@media(max-height:500px) and (min-width:631px){header{flex-wrap:nowrap;font-size:11px;min-height:39px;gap:5px;padding:3px 5px}nav,.tools{width:auto}.stat{position:absolute;left:50%;top:calc(100% + 3px);transform:translateX(-50%);background:#0c192bee;border-radius:1.2em;padding:.38em .8em;pointer-events:none}.tools button{min-width:2.38em}.tools #saveMeasure,.tools #compareMeasure{padding-inline:.3em}}
+#readings{display:none}
+@media(orientation:portrait){
+ main{--work-h:min(46vw,39%);--work-y:calc(29% - var(--work-h)/2);--end:calc(var(--work-y) + var(--work-h));background:#122033}
+ #board{top:var(--work-y);height:var(--work-h)}
+ #background{height:59%;transform:none;clip-path:inset(0 0 0 0);object-fit:cover;object-position:center 22%}
+ #hint{white-space:normal;bottom:auto;top:calc(var(--end) + 4px);padding:.4em .7em;max-width:96%;font-size:clamp(11px,2.8vw,16px);width:max-content}
+ #readout{top:auto;bottom:calc(100% - var(--work-y) + 3px);padding:5px .6em;gap:2px 10px;width:max-content;max-width:97%;font-size:clamp(10px,2.6vw,15px)}
+ #readout span{display:flex;align-items:center;flex-direction:column}
+ #readout b{margin:0}
+ #readings:not(:empty){display:flex;gap:8px;align-items:center;justify-content:space-evenly;position:absolute;top:59%;left:0;right:0;height:8%;background:#0c192b;color:#c5d4e7;font-size:clamp(12px,2.9vw,17px);line-height:1.3}
+ #readings span{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 .5em}
+ #readings b{color:#85ecd5;font-variant-numeric:tabular-nums;font-size:1.3em}
+ #tray{top:68%;bottom:1%;grid-template-rows:1fr 1fr .76fr;align-items:center;color:#f5f6fb}
+ #tray .counts{height:100%}
+ #tray .counts .slot{height:95%;width:20vw}
+ #tray button.adjust{min-width:clamp(33px,8.6vw,48px);background:#283f57;border:1px solid #526b84;box-shadow:none}
+ #tray .modes{max-height:100%;height:95%;font-size:1.15em}
+ #tray .slot canvas{max-height:56%;max-width:19vw}
+ #tray .slot{font-size:clamp(11px,2.8vw,18px)}
+ #tray .slot span{filter:none}
+ #tray .slot[aria-pressed=true]:after{bottom:0}
+ #tray .counts button.adjust{min-width:clamp(33px,8.6vw,48px)}
+ #tray .modes{align-self:end}
+ #background{object-position:center 3%;clip-path:inset(0 0 16% 0);height:70.25%}
+ #ampChoose{top:auto;bottom:41.4%}
+}
+@media(orientation:portrait) and (max-aspect-ratio:3/5){#tray{top:67.8%;grid-template-rows:1fr 1fr .7fr}#readings span{flex-direction:column}}
+@media(orientation:portrait) and (min-aspect-ratio:3/5){
+ #hint{top:auto;bottom:41%;font-size:clamp(10px,1.85vw,16px)}
+ #readout{font-size:clamp(10px,1.8vw,16px);bottom:auto;top:3px}
+ .stat{display:flex;position:static;transform:none;background:transparent;margin:0;padding:0}
+ header{min-height:0;flex-wrap:wrap}
+ .tools{width:auto;margin-left:auto}
+}
+@media(orientation:portrait) and (min-aspect-ratio:3/5) and (max-width:479px){
+ .tools{width:100%}.stat{display:none}
+}
+@media(orientation:landscape) and (min-aspect-ratio:7/4){
+ #board{width:min(100%, 200vh);max-width:100%;left:50%;transform:translateX(-50%)}
+}
+</style></head><body>
+<div id="app">
+<header><nav aria-label="Deney seç"><button data-mode="serbest" aria-pressed="true">Devremi kur</button><button data-mode="pil" aria-pressed="false">Pil deneyi</button><button data-mode="sir" aria-pressed="false">Ampul değiştir</button><button data-mode="kur" aria-pressed="false">Adım adım</button></nav><div class="stat" role="status"><i></i><span id="state">Devre hazırlanıyor</span></div>
+<div class="tools"><button id="saveMeasure" aria-label="Ölçümü kaydet"><svg viewBox="0 0 24 24"><path d="M5 3h14v18l-7-4.5L5 21zM9 9h6M12 6v6"/></svg><span>Ölçümü kaydet</span></button><button id="compareMeasure" aria-label="Karşılaştır"><svg viewBox="0 0 24 24"><path d="M3 20v-8h5v8zM10 20V4h5v16zM17 20V8h5v12z"/></svg><span class="comptxt">Karşılaştır</span><span id="saveCount">0</span></button>
+<button id="science" aria-label="Bilim gözlüğü" aria-pressed="false" title="Bilim gözlüğü"><svg viewBox="0 0 24 24"><path d="M2 13l2-7q.3-1 2-1h1M22 13l-2-7q-.3-1-2-1h-1M2 13q4-3 8-1l-1 5q-4 4-7-1zM22 13q-4-3-8-1l1 5q4 4 7-1zM10 13q2-2 4 0"/></svg><span>Bilim gözlüğü</span></button>
+<button id="undo" aria-label="Geri al" title="Geri al"><svg viewBox="0 0 24 24"><path d="M9 5l-6 6 6 6M4 11h10q7 0 7 8"/></svg></button>
+<button id="reset" aria-label="Baştan başla" title="Baştan başla"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1.2 7M4 4v6h6"/></svg></button>
+<button id="speaker" aria-label="Sesi kapat" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 9H7L12 4V20L7 15H3Z"/><path class="on" d="M16 9q3 3 0 6M19 5q6 7 0 14"/><path class="off" d="M16 9l6 6m0-6-6 6"/></svg></button>
+<button id="help" aria-label="Nasıl kullanılır?" title="Nasıl kullanılır?"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 5 2.3c-1.3 1-2 1.2-2 3M12 17h.01"/></svg></button>
+<button id="wide" aria-label="Tam ekran" title="Tam ekran"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></svg></button>
+</div></header>
+<main><img id="background" alt="" draggable="false" src="background.webp">
+<canvas id="board" width="1600" height="720" tabindex="0" aria-label="Deney masası. Anahtarı açıp kapatmak için boşluk tuşuna, yardım için soru işaretine bas."></canvas>
+<div id="readings" aria-live="polite"></div><div id="readout" aria-live="polite"></div><div id="hint" role="status"></div>
+<div id="ampChoose" hidden><div id="ampOptions"></div><button id="ampDone" aria-label="Kapat">×</button></div>
+<div id="tray">
+<div class="counts"><button class="adjust" id="fewer" aria-label="Pil azalt">−</button><button class="slot" id="cellpic" aria-label="Pil ekle"><canvas width="208" height="130"></canvas><span id="ncell">2 pil</span></button><button class="adjust" id="more" aria-label="Pil ekle">+</button></div>
+<span class="sep"></span>
+<div class="counts"><button class="adjust" id="less" aria-label="Ampul azalt">−</button><button class="slot" id="bulbpic" aria-label="Ampul ekle veya yerine tak"><canvas width="208" height="130"></canvas><span id="nbulb">1 ampul</span></button><button class="adjust" id="plus" aria-label="Ampul ekle">+</button></div>
+<span class="sep"></span>
+<button class="slot" id="wire" aria-pressed="false"><canvas width="208" height="130"></canvas><span>Kablo ekle</span></button>
+<button class="slot" id="loose"><canvas width="208" height="130"></canvas><span>Kabloları sök</span></button>
+<span class="sep"></span>
+<div class="modes"><button id="series" aria-pressed="false"><svg viewBox="0 0 46 27"><path d="M1 14h6m12 0h8m12 0h6"/><circle cx="13" cy="14" r="6"/><circle cx="33" cy="14" r="6"/></svg>Seri</button>
+<button id="parallel" aria-pressed="false"><svg viewBox="0 0 46 30"><path d="M1 15h8M37 15h8M18 7H9v16h9M28 7h9v16h-9"/><circle cx="23" cy="7" r="5"/><circle cx="23" cy="23" r="5"/></svg>Paralel</button></div>
+<span class="sep"></span>
+<button class="slot" id="ammeter" aria-haspopup="true" title="Akım ölçülecek yeri seç"><canvas width="208" height="130"></canvas><span>Ampermetre</span></button>
+<button class="slot" id="voltm" aria-pressed="true"><canvas width="208" height="130"></canvas><span>Voltmetre</span></button>
+</div></main></div>
+<dialog id="manual"><h2>Devreni dene</h2>
+<p><b>Anahtara dokun.</b> Kolu kaldırınca devre açılır. Ampule dokunarak onu duydan çıkarabilir, tekrar dokunarak takabilirsin.</p>
+<p><b>Kabloları bağla.</b> “Kablo ekle”ye dokun ve iki metal bağlantı noktası seç. Bir kıskacı başka bir vidaya sürükle. Boşluğa bırakırsan kabloyu sökersin.</p>
+<p><b>Gerilimi ölç.</b> Probları saplarından tutup sivri uçlarını iki metal noktaya değdir. Kırmızı ucun potansiyelinden siyah ucunkini çıkararak gerilimi ölçersin. Uçları değiştirince işaret değişir.</p>
+<p><b>Akımı ölç.</b> Tepsiden ampermetreyi seç. Ana kola veya bir ampulün koluna dokun. Seçtiğin bağlantı açılır ve ampermetre araya seri olarak girer. Bir kabloyu doğrudan seçmek için cihazı tepsiden o kablonun üzerine sürükleyebilirsin.</p>
+<p><b>Sonuçları kaydet.</b> “Ölçümü kaydet”e dokun. Bir değişkeni değiştirip tekrar kaydet. “Karşılaştır” ile iki ölçümü yan yana incele.</p>
+<p><b>Karşılaştır.</b> Pil veya ampul ekle. Seri ve paralel düğmeleri örnek devreyi yeniden bağlar. Bilim gözlüğü ile toplam akımı ve eşdeğer direnci incele.</p>
+<small>Bu modelde her pil 1,5 V değerindedir. Özdeş ampullerin direnci hesaplamayı kolaylaştırmak için 15 Ω kabul edilir. Gerçekte filaman ısındıkça direnci değişir. Ölçü aletleri idealdir. Ampermetre, seçtiğin bağlantıdan geçen akımın büyüklüğünü gösterir. Işık şiddeti temsilîdir. Kısa devre olursa simülasyon akımı keser.</small>
+<button id="dismiss">Masaya dön</button></dialog>
+<div class="sources"><img id="clipPhoto" alt="" src="kiskac.webp"><img id="ampPhoto" src="ampPhoto.webp" alt=""><img id="kit" src="kit.webp" alt=""><img id="photo" src="photo.webp" alt=""><img id="ref" src="yuvasi.webp" alt=""></div>
+<script>// points = [start, control1, control2, end, ...]. Draw before the plug and handle.
+window.drawCable = function drawCable(ctx, points, red, diameter = 9.5) {
+  if (!points || points.length < 4 || !(diameter > 0)) return;
+  const path = new Path2D();
+  path.moveTo(...points[0]);
+  for (let i = 1; i + 2 < points.length; i += 3) {
+    path.bezierCurveTo(...points[i], ...points[i+1], ...points[i+2]);
+  }
+  ctx.save();
+  ctx.lineCap = ctx.lineJoin = 'round';
+  ctx.shadowColor = 'transparent';
+  const d = diameter;
+  // Translating the entire curve projects the same light direction onto
+  // each local cross-section, even through bends. Offsets scale with the wire.
+  let offsetX = 0, offsetY = 0;
+  function coat(width, x, y, color) {
+    ctx.translate((x - offsetX) * d, (y - offsetY) * d);
+    offsetX = x;
+    offsetY = y;
+    ctx.lineWidth = width * d;
+    ctx.strokeStyle = color;
+    ctx.stroke(path);
+  }
+  // Penumbra to contact. Nested translucent paths avoid large blur buffers.
+  coat(2.88, .29, .60, 'rgba(48,20,6,.023)');
+  coat(2.38, .26, .55, 'rgba(42,17,5,.043)');
+  coat(1.98, .22, .48, 'rgba(42,17,5,.070)');
+  coat(1.66, .18, .41, 'rgba(37,16,5,.091)');
+  coat(1.38, .14, .33, 'rgba(31,13,5,.129)');
+  coat(1.19, .09, .23, 'rgba(26,11,5,.189)');
+  coat(1.06, .05, .14, 'rgba(20,8,3,.248)');
+  // Dark edge, faint tabletop bounce, diffuse vinyl and cool reflected sky.
+  coat(1.00, 0, 0, red ? '#59100f' : '#100e0d');
+  coat(.93, .004, .008, red ? '#851815' : '#211b18');
+  coat(.85, -.012, -.022, red ? '#9d1515' : '#161515');
+  coat(.74, -.033, -.061, red ? '#b51c1d' : '#1e1f20');
+  coat(.63, -.053, -.099, red ? '#c82224' : '#292b2d');
+  coat(.50, -.074, -.133, red ? '#d52f2e' : '#333639');
+  coat(.37, -.087, -.159, red ? '#e13f3c' : '#3d4146');
+  coat(.24, -.099, -.179, red ? '#e8544d' : '#494e52');
+  // A narrow window reflection. Keep it anchored to the bench as the lead moves.
+  const sheen = ctx.createLinearGradient(0, 0, 1450, 495);
+  for (const [stop, alpha] of [[0,.07],[.22,.21],[.32,.08],[.49,.24],[.64,.10],[.81,.18],[1,.06]]) {
+    sheen.addColorStop(stop, 'rgba(255,248,235,' + alpha + ')');
+  }
+  coat(.145, -.105, -.193, sheen);
+  coat(.065, -.108, -.198, sheen);
+  ctx.restore();
+};
+
+(() => {
+  // Coordinates in the original 1536 x 1024 photograph. The cutouts exclude
+  // the wood and photographed cast shadows so the scene can supply its own.
+  const meter = new Path2D(`M1102 154
+    C1102 111 1123 92 1168 86 Q1253 70 1344 85
+    C1388 92 1408 108 1409 153 L1409 202 Q1409 209 1406 212
+    L1403 317 Q1403 327 1399 331 L1397 358 Q1394 363 1395 367 L1395 398
+    Q1397 400 1397 405 L1397 424 Q1391 430 1397 439 L1397 453
+    Q1392 460 1397 469 L1397 482 Q1392 490 1397 498 L1398 531
+    Q1402 550 1401 566 L1399 625 C1398 670 1376 683 1327 688
+    Q1256 693 1186 688 C1138 682 1116 674 1113 628 L1110 564
+    Q1110 550 1113 532 L1113 500 Q1117 493 1113 485 L1113 471
+    Q1118 464 1113 456 L1113 442 Q1118 435 1113 427 L1113 406
+    L1114 372 Q1110 366 1112 358 L1110 334 Q1107 329 1107 318
+    L1104 214 Q1101 210 1102 201 Z`);
+  const probes = [
+    new Path2D(`M564 921.5 L592 916.5 L676 916.5 L677 910
+      C714 906 743 896 763 894.5 L816 894 L817 879
+      Q817 872 824 872 Q831 872 831 879 L832 894
+      L894 896 Q902 895 910 897 L1212 897 L1244 897
+      L1281 903 L1284 910 L1286 903 L1296 904 L1300 911 L1301 905
+      L1313 905 L1316 912 L1318 906 L1330 906 L1333 913 L1335 907
+      L1346 908 Q1350 914 1349 925 Q1349 932 1346 934
+      L1336 935 L1335 929 L1332 935 L1320 936 L1319 930 L1315 937
+      L1304 938 L1302 932 L1299 939 L1288 940 L1286 934 L1282 941
+      L1243 946 L1212 946 L899 945 L832 948 L831 963 Q831 970 824 970
+      Q818 970 817 964 L816 948 L763 948 C736 945 714 937 677 933
+      L676 927 L592 926.5 Z`),
+    new Path2D(`M564 796.5 L593 791 L676 791 L677 785
+      C708 782 735 773 758 770 L787 769 L815 769 L816 753
+      Q817 747 823 747 Q829 747 830 753 L831 769 L896 771
+      L1210 773 L1244 773 L1277 778 L1280 784 L1282 778
+      L1293 779 L1297 786 L1298 780 L1310 781 L1313 788 L1315 782
+      L1327 782 L1330 789 L1332 783 L1343 784 Q1347 794 1344 809
+      L1333 811 L1332 805 L1328 812 L1317 813 L1315 807 L1312 814
+      L1301 814 L1299 808 L1296 815 L1285 815 L1284 810 L1280 815
+      L1242 822 L1208 822 L894 822 L831 823 L830 840
+      Q828 846 822 845 Q816 845 816 839 L815 823 L759 822
+      C731 817 706 810 677 808 L676 802 L593 802 Z`)
+  ];
+  window.drawProbe = function drawProbe(ctx, photo, red) {
+    const y = red ? 796.5 : 921.5;
+    ctx.save();
+    ctx.scale(782 / (red ? 781.5 : 785.5), 1);
+    ctx.translate(-564, -y);
+    ctx.clip(probes[red ? 1 : 0]);
+    ctx.drawImage(photo, 563, y-52.5, 790, 105, 563, y-52.5, 790, 105);
+    ctx.restore();
+  };
+
+  // Rounded mitres on seven individually switchable LCD electrodes.
+  const electrodes = [
+    'M5 1 H39 L35 6 L33 8 H11 Z', 'M41 3 L43 5 V34 L39 38 L35 34 V10 Z',
+    'M39 40 L43 44 V73 L41 75 L35 68 V44 Z', 'M5 77 L11 70 H33 L39 77 Z',
+    'M1 44 L5 40 L9 44 V68 L3 75 L1 73 Z', 'M1 5 L3 3 L9 10 V34 L5 38 L1 34 Z',
+    'M6 39 L10 35 H34 L38 39 L34 43 H10 Z'
+  ].map(d => new Path2D(d));
+  const codes = [63,6,91,79,102,109,125,7,127,111];
+  function lcd(ctx, value) {
+    const valid = Number.isFinite(value);
+    const whole = valid ? Math.round(Math.abs(value)*100) : 0;
+    const digits = String(whole).padStart(3,'0');
+    ctx.save();
+    ctx.fillStyle = '#131e18';
+    ctx.font = 'bold 15px Arial, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillText('DC',1167,169);
+    ctx.font = 'bold 21px Arial, sans-serif';
+    ctx.fillText('V',1339,250);
+    ctx.translate(1183,175);
+    ctx.transform(1,0,-.055,1,0,0);
+    if (value < 0 && whole > 0) ctx.fillRect(-19,35,16,7);
+    const alpha = ctx.globalAlpha;
+    for (let i = 0; i < 3; i++) {
+      const bits = valid ? codes[Number(digits[i])] : 64;
+      for (let j = 0; j < 7; j++) {
+        ctx.globalAlpha = alpha * ((bits & (1 << j)) ? .983 : .045);
+        ctx.fill(electrodes[j]);
+      }
+      ctx.globalAlpha = alpha;
+      if (i === 0 && valid) ctx.fillRect(46,69,8,8);
+      ctx.translate(i === 0 ? 58 : 50,0);
+    }
+    ctx.restore();
+  }
+
+  // Angled insulated plugs, leaving the original COM and V inscriptions free.
+  // Cable centres at (-83,273) and (89,273) in meter-local coordinates.
+  const plugBody = new Path2D(`M-13 -10 Q-7 -20 5 -17 C24 -13 43 6 46 22
+    L48 41 Q38 46 24 45 L22 32 Q18 22 -7 15 Q-20 9 -13 -10 Z`);
+  function plug(ctx, red) {
+    ctx.save();
+    ctx.translate(red ? 1307 : 1211, 593);
+    if (!red) ctx.scale(-1,1);
+    const colors = red ? ['#700b09','#af1615','#ff6255','#dc2523','#991210','#4d0606']
+                       : ['#0c0c0c','#252424','#696a6b','#37383a','#1e1e1e','#070707'];
+    function vinyl(x1,y1,x2,y2) {
+      const grad = ctx.createLinearGradient(x1,y1,x2,y2);
+      colors.forEach((c,i) => grad.addColorStop([0,.14,.31,.5,.82,1][i],c));
+      return grad;
+    }
+    ctx.fillStyle = 'rgba(0,0,0,.52)';
+    ctx.translate(red ? 3 : -3, 4);
+    ctx.fill(plugBody);
+    ctx.translate(red ? -3 : 3, -4);
+    ctx.fillStyle = vinyl(-13,-8,14,12);
+    ctx.beginPath(); ctx.arc(0,0,18,0,Math.PI*2); ctx.fill();
+    ctx.save();
+    ctx.translate(38,64);
+    ctx.rotate(-.09);
+    ctx.fillStyle = vinyl(-10,0,10,0);
+    ctx.fillRect(-9,-32,18,40);
+    for (let i = 0; i < 5; i++) {
+      const w = 13-i*.67, y = -27+i*7;
+      ctx.fillStyle = vinyl(-w,0,w,0);
+      ctx.fillRect(-w,y,w*2,4.9);
+      ctx.fillStyle = 'rgba(0,0,0,.42)';
+      ctx.fillRect(-w,y+4.9,w*2,1.4);
+    }
+    ctx.restore();
+    ctx.fillStyle = vinyl(3,26,31,1);
+    ctx.fill(plugBody);
+    ctx.restore();
+  }
+  window.drawMeter = function drawMeter(ctx, photo, value) {
+    ctx.save();
+    ctx.translate(-1256,-384);
+    ctx.clip(meter);
+    ctx.drawImage(photo,1096,74,320,622,1096,74,320,622);
+    lcd(ctx,value);
+    plug(ctx,false);
+    plug(ctx,true);
+    ctx.restore();
+  };
+})();
+
+// Ideal DC source, ideal conductors and identical fixed-resistance bulbs.
+window.solveCircuit = function solveCircuit({cells, closed, lamps, wires}) {
+  const volts = 1.5 * cells, ohms = 15;
+  const bulbs = lamps.map((_, i) => ['a' + i, 'b' + i]);
+  const keys = ['p', 'n', 's', 't', ...bulbs.flat()];
+  const net = new Map(keys.map(k => [k, k]));
+  function join(a, b) {
+    if (!net.has(a) || !net.has(b)) return; // dangling wire or removed holder
+    const from = net.get(a), to = net.get(b);
+    for (const k of keys) if (net.get(k) === from) net.set(k, to);
+  }
+  for (const wire of wires) if (wire) join(wire[0], wire[1]);
+  if (closed) join('s', 't');
+  const plus = net.get('p'), minus = net.get('n');
+  if (plus === minus) {
+    return {volts, short: true, current: null, resistance: 0, currents: lamps.map(() => 0),
+      potentials: Object.fromEntries(keys.map(k => [k, null])), voltage: () => null};
+  }
+
+  // Repeated edges represent parallel bulbs. Exclude open or bypassed holders.
+  const graph = new Map([...net.values()].map(k => [k, []]));
+  const edges = bulbs.map(([a, b]) => [net.get(a), net.get(b)]);
+  edges.forEach(([a, b], i) => {
+    if (!lamps[i] || a === b) return;
+    graph.get(a).push(b);
+    graph.get(b).push(a);
+  });
+  const island = new Map();
+  for (const start of graph.keys()) {
+    if (island.has(start)) continue;
+    const queue = new Set([start]);
+    for (const k of queue) {
+      island.set(k, start);
+      for (const neighbor of graph.get(k)) queue.add(neighbor);
+    }
+  }
+
+  // A component touching only one rail is equipotential. A disconnected
+  // passive component has no absolute reference, but zero internal voltage.
+  const v = new Map([[plus, volts], [minus, 0]]);
+  const unknown = [];
+  for (const k of graph.keys()) {
+    if (v.has(k)) continue;
+    const high = island.get(k) === island.get(plus);
+    const low = island.get(k) === island.get(minus);
+    if (high && low) unknown.push(k);
+    else v.set(k, high ? volts : low ? 0 : null);
+  }
+  // Kirchhoff's current law, divided by the common conductance. After
+  // eliminating the rails the matrix is positive definite.
+  const n = unknown.length;
+  const rows = unknown.map((k, i) => {
+    const row = Array(n + 1).fill(0);
+    for (const j of graph.get(k)) {
+      row[i]++;
+      if (v.has(j)) row[n] += v.get(j);
+      else row[unknown.indexOf(j)]--;
+    }
+    return row;
+  });
+  for (let i = 0; i < n; i++) {
+    const pivot = rows[i][i];
+    for (let j = i; j <= n; j++) rows[i][j] /= pivot;
+    for (let k = 0; k < n; k++) if (k !== i) {
+      const factor = rows[k][i];
+      for (let j = i; j <= n; j++) rows[k][j] -= factor * rows[i][j];
+    }
+  }
+  unknown.forEach((k, i) => v.set(k, rows[i][n]));
+  const potentials = Object.fromEntries(keys.map(k => [k, v.get(net.get(k))]));
+  function voltage(red, black) {
+    if (!net.has(red) || !net.has(black)) return null;
+    const a = net.get(red), b = net.get(black);
+    if (v.get(a) == null || v.get(b) == null)
+      return island.get(a) === island.get(b) ? 0 : null;
+    const difference = v.get(a) - v.get(b);
+    return Math.abs(difference) < 1e-12 ? 0 : difference;
+  }
+  const currents = bulbs.map(([a,b], i) => lamps[i] ? Math.abs(voltage(a,b)) / ohms : 0);
+  const current = island.get(plus) === island.get(minus)
+    ? graph.get(plus).reduce((sum, k) => sum + (volts - v.get(k)) / ohms, 0)
+    : 0;
+  return {volts, short: false, current, resistance: current ? volts/current : Infinity,
+    currents, potentials, voltage};
+};
+
+(() => {
+  'use strict';
+
+  // Remove just the measured cable, retaining the original circuit solution.
+  // Traverse only zero-resistance connections, never a lamp or the battery.
+  function cut(S, index) {
+    const wire = S.wires[index];
+    if (!Number.isInteger(index) || !wire) return null;
+    const graph = new Map(['p','n','s','t'].map(k => [k, []]));
+    S.lamps.forEach((_, i) => {
+      graph.set('a'+i, []);
+      graph.set('b'+i, []);
+    });
+    const [a,b] = wire;
+    if (!graph.has(a) || !graph.has(b)) return null;
+    const link = (u,v) => {
+      if (!graph.has(u) || !graph.has(v)) return;
+      graph.get(u).push(v);
+      graph.get(v).push(u);
+    };
+    S.wires.forEach((w,i) => { if (w && i !== index) link(w[0],w[1]); });
+    if (S.closed) link('s','t');
+    function side(start) {
+      const set = new Set([start]);
+      for (const k of set) for (const next of graph.get(k)) set.add(next);
+      return set;
+    }
+    const left = side(a);
+    // An ideal zero-resistance loop does not determine the current split.
+    if (left.has(b)) return null;
+    return [left,side(b)];
+  }
+
+  window.wireCurrent = function wireCurrent(S, sim, index, signed = false) {
+    if (!sim || sim.short || !Number.isFinite(sim.current)) return null;
+    const sides = cut(S,index);
+    if (!sides) return null;
+    const [left] = sides;
+    const crosses = (a,b) => Number(left.has(a)) - Number(left.has(b));
+    // The source injects current at p, lamps draw from their higher terminal.
+    let balance = crosses('p','n') * sim.current;
+    for (let i=0; i<S.lamps.length; i++) {
+      const a = 'a'+i, b = 'b'+i, direction = crosses(a,b);
+      if (!S.lamps[i] || !direction || sim.currents[i] === 0) continue;
+      const v = sim.voltage(a,b);
+      if (!Number.isFinite(v) || !Number.isFinite(sim.currents[i])) return null;
+      balance -= direction * Math.sign(v) * sim.currents[i];
+    }
+    return Math.abs(balance) < 1e-12 ? 0 : signed ? balance : Math.abs(balance);
+  };
+
+  function terminal(k) {
+    const names = {p:'Pil (+)',n:'Pil (−)',s:'Anahtar sol',t:'Anahtar sağ'};
+    if (/^[ab]\d+$/.test(k)) return (Number(k.slice(1))+1)+'. ampul '+(k[0]==='a'?'sol':'sağ');
+    return names[k] || 'Boş uç';
+  }
+  window.currentName = function currentName(S, index) {
+    const wire = S.wires[index];
+    if (!wire) return 'Kablo seç';
+    if (S.mode === 'series') return 'Ana kol';
+    if (S.mode === 'parallel') {
+      const sides = cut(S,index);
+      // The branch side contains only bulb terminals, even with the switch open.
+      const branch = sides?.find(set => !['p','n','s','t'].some(k => set.has(k)));
+      if (branch) {
+        const nums = [];
+        S.lamps.forEach((_,i) => {
+          if (branch.has('a'+i) !== branch.has('b'+i)) nums.push((i+1)+'.');
+        });
+        if (!nums.length || nums.length === S.lamps.length) return 'Ana kol';
+        if (nums.length === 1) return nums[0]+' ampul kolu';
+        return nums.slice(0,-1).join(', ')+' ve '+nums[nums.length-1]+' ampul kolları';
+      }
+      if (sides) return 'Ana kol';
+    }
+    return terminal(wire[0])+' – '+terminal(wire[1]);
+  };
+})();
+
+// Insert an ideal ammeter by splitting exactly one wire, or one lead at a lamp.
+// The ideal instrument has no voltage drop, so both ends remain on the same net.
+let ampPart=null, ampPicking=false, ampHover=null, effectiveState, ampGrab=null, ampLeads=[];
+const ampDigits=[63,6,91,79,102,109,125,7,127,111];
+function prepareAmp(){
+ const photo=$('ampPhoto');
+ textures.ampBody=imageWithShadow(make(800,390,g=>{g.imageSmoothingQuality='high';g.drawImage(photo,0,0,800,390)}),1.35);
+ const tray=$('ammeter').querySelector('canvas').getContext('2d');
+ art(tray,textures.ampBody,103,63,.224,-.09);
+}
+function getAmpReading(){
+ if(S.ampLamp!=null && S.ampLamp<S.lamps.length){
+  let j=S.ampLamp;
+  return {label:(j+1)+'. ampul kolu',value:sim.short?null:sim.currents[j]}
+ }
+ if(S.amp!=null&&S.wires[S.amp]){
+  return {label:currentName(S,S.amp),value:wireCurrent(effectiveState||S,sim,S.amp)}
+ }
+ return null
+}
+function unplug(i){
+ if(S.amp===i){S.amp=null;S.ampPos=null}
+ else if(S.amp!=null&&S.amp>i)S.amp--;
+ S.wires.splice(i,1)
+}
+function ampLayout(){
+ ampLeads=[];ampPart=null;const reading=getAmpReading();if(!reading)return;
+ let w=119, a,b, x,y, branch=S.ampLamp!=null, backward=false, ai=S.amp;
+ if(branch){
+   const j=S.ampLamp;
+   a=nodes['b'+j];b=point(a.x+(S.column?368:425),a.y);b.dir=-1;
+   x=(a.x+b.x)/2;y=a.y;
+   if(S.meter&&S.probes.some(p=>p.key==='b'+j)&&(!S.column||j>0)){
+     // Leave clear space for a probe handle at the same lamp terminal.
+     y-=54;
+   }
+   if(x>1370 || b.x>1560){b.x=a.x-450;b.dir=1;x=a.x-225}
+   const v=sim.voltage('a'+j,'b'+j);
+   backward=(v==null||v<=0)===(a.x<b.x);
+ }else{
+   [a,b]=S.wires[ai].map(k=>nodes[k]);if(!a||!b)return;
+   x=(a.x+b.x)/2;y=(a.y+b.y)/2;
+   if(a.dir===b.dir){
+     let right=a.dir>0;
+     x=right?Math.max(a.x,b.x)+235:Math.min(a.x,b.x)-226;
+     if(x<151){x=Math.max(215,Math.min(a.x,b.x)+56);y=Math.max(323,Math.max(a.y,b.y)-74)}
+     if(x>1080&&S.meter){x=1038;y=Math.max(y,321)}
+   }
+   if(Math.abs(b.x-a.x)<318 && a.dir!==b.dir)y-=145;
+   if(a.key[0]==='b'&&b.key[0]==='a'||a.key[0]==='a'&&b.key[0]==='b')y=Math.min(314,y);
+   let signed=wireCurrent(effectiveState,sim,ai,true);
+   let forward=signed==null||signed===0?a.key!=='n'&&b.key!=='p':signed>0;
+   backward=forward?b.x<a.x:a.x<b.x;
+ }
+ if(S.ampPos){x=S.ampPos.x;y=S.ampPos.y}
+ const o={x:clamp(x,w+21,1600-w-21),y:clamp(y,77,626),w,h:58,reading,backward,a,b,branch};
+ o.l={x:o.x-w*.804,y:o.y+1,dir:-1};o.r={x:o.x+w*.804,y:o.y+1,dir:1};
+ ampPart=o;
+}
+function ampNode(key){
+ if(S.ampLamp!=null&&ampPart?.branch&&key==='b'+S.ampLamp)return {...ampPart.b,dir:1,key};
+ return nodes[key]
+}
+function drawAmp(){
+ const o=ampPart;if(!o)return;
+ const {x,y,w,backward,reading}=o;
+ c.save();c.translate(x,y);
+ c.save();if(backward)c.scale(-1,1);art(c,textures.ampBody,0,0,w/400);c.restore();
+ const v=reading.value,valid=Number.isFinite(v),str=valid?v.toFixed(3):'----';
+ const d=str.replace('.','');
+ c.translate(-55,-25);c.transform(1,0,-.035,1,0,0);
+ const segs=[[3,0,17,4],[20,3,4,16],[20,23,4,16],[3,38,17,4],[0,23,4,16],[0,3,4,16],[3,19,17,4]];
+ c.fillStyle='#0e1e1a';
+ for(let i=0;i<4;i++){
+   let code=valid?ampDigits[+d[i]]:64;
+   for(let j=0;j<7;j++){c.globalAlpha=code&(1<<j)?.98:.07;c.beginPath();c.roundRect(...segs[j],1.3);c.fill()}
+   if(i===0&&valid){c.globalAlpha=1;c.fillRect(26,37,5,5)}
+   c.translate(i===0?34:28,0)
+ }
+ c.restore();
+}
+function ampClip(p,gap,i,end){
+ let q=point(p.x+p.dir*gap,p.y+2);
+ clips.push({p,e:q,i,end,len:gap,cap:end<0});
+ return q
+}
+function ampLeg(u,v,i,idx,red,freeEnd=false){
+ const gap=clamp(Math.abs(v.x-u.x)*.32,32,72);
+ let pa=ampClip(u,gap,i,freeEnd?-1:idx),pb=ampClip(v,gap,i,-1);
+ let pts;
+ if(u.dir!==v.dir && (pb.x-pa.x)*u.dir>0){
+  let slack=(pb.x-pa.x)*.45;
+  pts=[xy(pa),[pa.x+slack,pa.y+3],[pb.x-slack,pb.y+2],xy(pb)]
+ }else if(u.dir===v.dir){
+  let x=clamp((u.dir>0?Math.max(pa.x,pb.x):Math.min(pa.x,pb.x))+u.dir*68,20,1580);
+  pts=[xy(pa),[x,pa.y],[x,pb.y],xy(pb)];
+ }else{
+  let ym=(pa.y+pb.y)/2;
+  let bend=Math.abs(pb.y-pa.y)<110?Math.max(32,Math.min(pa.y,pb.y)-93):ym;
+  pts=[xy(pa),[pa.x+u.dir*62,pa.y],[pa.x+u.dir*62,bend],[(pa.x+pb.x)/2,bend],[pb.x+v.dir*62,bend],[pb.x+v.dir*62,pb.y],xy(pb)]
+ }
+ ampLeads.push({pts,red});
+ const path=new Path2D;path.moveTo(...pts[0]);for(let j=1;j<pts.length;j+=3)path.bezierCurveTo(...pts[j],...pts[j+1],...pts[j+2]);
+ if(i>=0)paths.push({i,path})
+}
+function ampCord(w,i,a,b){
+ const o=ampPart;
+ let rev=b.x<a.x;
+ ampLeg(a,rev?o.r:o.l,i,0,rev===o.backward);
+ ampLeg(b,rev?o.l:o.r,i,1,rev!==o.backward)
+}
+function ampBranch(){
+ let o=ampPart;if(!o?.branch)return;
+ let {a,b}=o;
+ art(c,textures.contact,b.x,b.y,.54);
+ let rev=b.x<a.x;
+ ampLeg(a,rev?o.r:o.l,-1,0,rev===o.backward,true);ampLeg(b,rev?o.l:o.r,-1,1,rev!==o.backward,true)
+}
+function stopPicking(){ampPicking=false;ampHover=null;$('ampChoose').hidden=true}
+function ampAt(p){
+ for(let o of items)if(o.id.startsWith('lamp')&&Math.abs(o.x-p.x)<o.w+9&&Math.abs(o.y-p.y)<o.h+7)return {lamp:o.i};
+ c.save();c.resetTransform();c.lineWidth=56;
+ for(let rec of paths)if(c.isPointInStroke(rec.path,p.x,p.y)){c.restore();return {wire:rec.i}}
+ c.restore();
+ let cl=clips.find(k=>!k.cap&&lineDist(p,k.p,k.e)<24);return cl?{wire:cl.i}:null
+}
+function ampTargets(){
+ c.save();c.lineCap='round';c.lineJoin='round';
+ for(let a of paths){
+  c.strokeStyle=ampHover?.wire===a.i?'#7dffdbb0':'#fff8bb47';c.lineWidth=ampHover?.wire===a.i?31:23;c.stroke(a.path)
+ }
+ for(let o of items.filter(o=>o.id.startsWith('lamp'))){
+  c.beginPath();c.ellipse(o.x,o.y,o.w+12,o.h+8,0,0,pi*2);c.strokeStyle=ampHover?.lamp===o.i?'#87ffde':'#fff8d3dc';c.lineWidth=3;c.setLineDash([9,7]);c.stroke()
+ }
+ c.restore()
+}
+function mainWire(){
+ let i=S.wires.findIndex(w=>w.includes('p'));
+ if(i<0)i=S.wires.findIndex(w=>w.includes('n'));
+ if(i<0)i=S.wires.length?0:-1;
+ return i
+}
+function insertAmp(t){
+ if(!t||(!Number.isInteger(t.wire)&&!Number.isInteger(t.lamp))){cancel();return}
+ if(t.wire!=null&&(!S.wires[t.wire]||wireCurrent(S,sim,t.wire)==null)){
+    cancel();hint(sim.short?'Önce kısa devreyi gider.':'Bu kablodaki akım tek başına belirlenemiyor. Başka bir kablo seç.',3800);return
+ }
+ action(()=>{
+   const j=t.lamp;
+   S.ampPos=null;S.ampLamp=null;S.amp=null;
+   if(j!=null&&S.mode==='series'){
+     S.amp=mainWire()
+   }else if(j!=null){
+     if(!S.wires.some(w=>w.includes('b'+j))){hint('Önce ampulün sağ ucuna bir kablo bağla.',3200);return}
+     S.ampLamp=j
+   }else S.amp=t.wire;
+   let title=S.ampLamp!=null?(S.ampLamp+1)+'. ampul kolu':currentName(S,S.amp);
+   hint(title+' · Ampermetre seri bağlandı.',3100)
+ })
+}
+function chooseAt(p){
+ let target=ampAt(p);
+ if(target)insertAmp(target);else cancel()
+}
+function togglePicker(){
+ if(ampPicking){cancel();return}
+ cancel();
+ if(!S.wires.length){hint('Önce iki bağlantı noktası arasına kablo ekle.',3200);return}
+ if(sim.short){hint('Önce kısa devreyi gider.',3000,true);return}
+ ampPicking=true;
+ let box=$('ampOptions');box.replaceChildren();
+ let caption=document.createElement('span');caption.textContent='Akımı nerede ölçelim?';box.append(caption);
+ function add(text,act,pressed=false){let b=document.createElement('button');b.textContent=text;b.onclick=act;b.setAttribute('aria-pressed',String(pressed));box.append(b)}
+ const i=mainWire();
+ if(i>=0)add(S.mode==='manual'?'Pil kablosu':'Ana kol',()=>insertAmp({wire:i}),S.amp===i);
+ if(S.mode!=='series')for(let j=0;j<S.lamps.length;j++)add((j+1)+'. ampul',()=>insertAmp({lamp:j}),S.ampLamp===j);
+ if(ampPart)add('Cihazı çıkar',()=>action(()=>{S.amp=S.ampLamp=S.ampPos=null;hint('Ampermetre çıkarıldı. Kablo yeniden bağlandı.',2800)}));
+ $('ampChoose').hidden=false;draw()
+}
+function bindAmp(){
+ const b=$('ammeter');let block=false;
+ $('ampDone').onclick=cancel;
+ b.onpointerdown=e=>{if(input||e.button!==0)return;block=false;ampGrab={x:e.clientX,y:e.clientY};b.setPointerCapture(e.pointerId)};
+ b.onpointermove=e=>{
+   if(!ampGrab)return;
+   if(Math.hypot(e.clientX-ampGrab.x,e.clientY-ampGrab.y)>10){
+     if(!ampGrab.ghost){cancel();ampPicking=true;block=true;
+      let ghost=ampGrab.ghost=make(208,130,g=>g.drawImage(b.querySelector('canvas'),0,0));
+      ghost.style.cssText='position:fixed;z-index:12;transform:translate(-50%,-114%);width:135px;pointer-events:none';document.body.append(ghost);
+      hint('Ampermetreyi bir devre kablosunun veya ampulün üzerine bırak.')
+     }
+     ampGrab.ghost.style.left=e.clientX+'px';ampGrab.ghost.style.top=e.clientY+'px';ampHover=ampAt(coords(e));enqueue()
+   }
+ };
+ b.onpointerup=e=>{if(!ampGrab)return;if(ampGrab.ghost){
+    ampGrab.ghost.remove();const t=ampAt(coords(e));
+    if(t)insertAmp(t);else{cancel();hint('Ölçmek istediğin devre kablosunu veya ampulü seç.',3000)}
+ }ampGrab=null};
+ b.onpointercancel=()=>{ampGrab?.ghost?.remove();ampGrab=null;cancel()};
+ b.onclick=e=>{if(!block||e.detail===0)togglePicker();block=false};
+ for(let id of ['saveMeasure','compareMeasure','help'])$(id).addEventListener('click',()=>{if(ampPicking)cancel()},true)
+}
+
+// A measurement is a snapshot of the circuit and the two instruments at save time.
+window.initJournal = function initJournal(){
+  if ($('journal')) return;
+  const storeKey='twin.devremi-kur.measurements.v1';
+  const save=$('saveMeasure'), compare=$('compareMeasure'), count=$('saveCount');
+  const dialog=document.createElement('dialog');
+  dialog.id='journal';
+  dialog.setAttribute('aria-labelledby','journalName');
+  document.body.appendChild(dialog);
+  let records=[], selected=[], removing=0, persistent=true, serial=1;
+  const esc=v=>String(v).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const snap=x=>JSON.parse(JSON.stringify(x));
+  const reading=(x,u,d=3)=>Number.isFinite(x)?fmt(x,d)+' '+u:'—';
+  const icon=(d)=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>';
+  const bin=icon('M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7');
+  const valid=r=>{
+    const o=r?.scene;
+    return Number.isSafeInteger(r?.id)&&r.id>0&&Number.isInteger(o?.cells)&&o.cells>=1&&o.cells<=5&&
+      Array.isArray(o.lamps)&&o.lamps.length>=1&&o.lamps.length<=3&&o.lamps.every(x=>typeof x==='boolean')&&
+      Array.isArray(o.wires)&&o.wires.every(w=>Array.isArray(w)&&w.length===2&&w.every(k=>typeof k==='string'))&&
+      ['pack','key','meter',...o.lamps.map((_,i)=>'lamp'+i)].every(k=>Number.isFinite(o.loc?.[k]?.x)&&Number.isFinite(o.loc[k].y))&&
+      Array.isArray(o.probes)&&o.probes.length===2&&o.probes.every(p=>p&&(typeof p.key==='string'||(Number.isFinite(p.x)&&Number.isFinite(p.y))))&&
+      Number.isFinite(r.volts)&&Number.isFinite(r.current)&&typeof r.target==='string';
+  };
+  try{
+    const data=JSON.parse(localStorage.getItem(storeKey)||'[]');
+    if(Array.isArray(data))records=data.filter(valid);
+  }catch{persistent=false}
+  for(const r of records)serial=Math.max(serial,r.id+1);
+  function sync(){
+    count.textContent=records.length;
+    compare.title=records.length?'Karşılaştır · '+records.length+' kayıt':'Ölçümleri karşılaştır';
+    compare.setAttribute('aria-label','Karşılaştır');
+    count.setAttribute('aria-hidden','true');
+  }
+  function persist(){
+    sync();
+    try{
+      localStorage.setItem(storeKey,JSON.stringify(records));persistent=true;
+    }catch{
+      // Retain the actual results even when image storage exceeds the browser's quota.
+      try{
+        localStorage.setItem(storeKey,JSON.stringify(records.map(({picture,...rest})=>rest)));persistent=true;
+      }catch{persistent=false}
+    }
+  }
+  function snapshot(){
+    try{
+      const base=$('background'), pic=document.createElement('canvas');
+      pic.width=540;pic.height=243;
+      const g=pic.getContext('2d');
+      g.filter='saturate(.76) brightness(.97)';
+      g.drawImage(base,0,0,base.naturalWidth,base.naturalHeight*.761,0,0,pic.width,pic.height);
+      g.filter='none';
+      g.drawImage(board,0,0,pic.width,pic.height);
+      return pic.toDataURL('image/jpeg',.79);
+    }catch{return ''}
+  }
+  function target(scene){
+    const [black,red]=scene.probes.map(x=>x.key);
+    if(!scene.meter)return 'Masada yok';
+    if(!red||!black)return 'Prob boşta';
+    if(red===black)return 'Aynı bağlantı noktası';
+    const pair=[black,red].sort().join('');
+    if(pair==='np')return 'Pil grubu';
+    if(pair==='st')return 'Anahtar';
+    if(/^a([012])b\1$/.test(pair))return (Number(pair[1])+1)+'. '+(scene.lamps[+pair[1]]?'ampul':'boş duy');
+    const name=x=>({n:'Pil −',p:'Pil +',s:'Anahtar sol',t:'Anahtar sağ'})[x]||((+x[1]+1)+'. duy '+(x[0]==='a'?'sol':'sağ'));
+    return name(red)+' / '+name(black)
+  }
+  const mode=o=>o.mode==='manual'?'Serbest':o.lamps.length===1?'Tek ampul':o.mode==='parallel'?'Paralel':'Seri';
+  const lampCount=o=>o.lamps.filter(Boolean).length;
+  function saveNow(){
+    if(input||pending){hint('Önce bağlantıyı tamamla veya iptal et.',3000);return}
+    if(sim.short){hint('Ölçüm için önce kısa devreyi gider.',3300,true);return}
+    const amp=getAmpReading();
+    const voltage=S.meter?sim.voltage(S.probes[1].key,S.probes[0].key):null;
+    const entry={id:serial++,scene:snap(S),picture:snapshot(),voltage,target:target(S),amp:amp?{value:amp.value,label:amp.label}:null,
+      volts:sim.volts,current:sim.current,ohms:Number.isFinite(sim.resistance)?sim.resistance:null};
+    records.push(entry);persist();
+    const next=records.length===1?'Devreyi değiştir ve tekrar kaydet.':'Karşılaştır düğmesine dokun.';
+    hint(entry.id+'. ölçüm kaydedildi. '+(persistent?next:'Kayıtlar bu sekme kapanana kadar saklanacak.'),3700);
+  }
+  function differences(a,b){
+    if(!b)return '';
+    const changes=[];
+    function difference(n,m,title,unit,places){
+      if(!Number.isFinite(n)||!Number.isFinite(m))return;
+      const delta=+(m.toFixed(places))-(+n.toFixed(places));
+      changes.push('<span>'+title+' <strong>'+(Math.abs(delta)<1e-8?'değişmedi':(delta>0?'+':'−')+reading(Math.abs(delta),unit,places))+'</strong></span>')
+    }
+    if(a.amp&&b.amp&&a.amp.label===b.amp.label)difference(a.amp.value,b.amp.value,'Ampermetre','A',3);
+    if(a.target===b.target)difference(a.voltage,b.voltage,'Voltmetre','V',2);
+    difference(a.current,b.current,'Toplam akım','A',3);
+    return '<div class="jDiff"><b>Sağdaki ölçümün farkı</b>'+changes.join('')+'</div>';
+  }
+  function card(r,i){
+    if(!r)return '<section class="jPrompt"><b>İkinci ölçümü ekle</b><p>Masaya dön, pil sayısını veya bağlantıyı değiştir. Ardından “Ölçümü kaydet”e dokun.</p><button data-job="close">Masaya dön</button></section>';
+    const o=r.scene, n=lampCount(o), empty=o.lamps.length-n;
+    const options=records.map(m=>'<option value="'+m.id+'" '+(m.id===r.id?'selected':'')+'>'+m.id+'. ölçüm · '+m.scene.cells+' pil · '+mode(m.scene)+'</option>').join('');
+    const pic=/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(r.picture||'')?'<img src="'+r.picture+'" alt="'+r.id+'. ölçümdeki devre" draggable="false">':'';
+    const meter=(name,val,detail)=>'<div><span>'+name+'</span><strong>'+val+'</strong><span>'+esc(detail)+'</span></div>';
+    const del=removing===r.id?'<div class="jConfirm"><b>Bu ölçüm silinsin mi?</b><button data-job="cancel">Vazgeç</button><button data-job="delete">Sil</button></div>':
+      '<div class="jBottom"><button data-job="load" aria-label="'+r.id+'. ölçümü masaya getir">Masaya getir</button><button data-job="remove" title="Ölçümü sil" aria-label="'+r.id+'. ölçümü sil">'+bin+'</button></div>';
+    return '<section class="jRecord" data-id="'+r.id+'">'+
+      '<div class="jPick"><select aria-label="'+(i?'Sağdaki':'Soldaki')+' ölçüm" data-side="'+i+'">'+options+'</select>'+icon('M6 9l6 6 6-6')+'</div>'+pic+
+      '<div class="jMeta"><b>'+n+' ampul'+(empty?' · '+empty+' boş duy':'')+'</b><span>Anahtar '+(o.closed?'kapalı':'açık')+'</span><span>Devre '+(r.current>0?'kapalı':'açık')+'</span></div>'+
+      '<div class="jReadings">'+meter('Voltmetre',reading(r.voltage,'V',2),r.target)+meter('Ampermetre',reading(r.amp?.value,'A'),r.amp?.label||'Bağlı değil')+'</div>'+
+      '<div class="jCalc"><b>Hesaplanan değerler</b>'+
+        '<div>Pil grubu <strong>'+reading(r.volts,'V',1)+'</strong></div>'+
+        '<div>Toplam akım <strong>'+reading(r.current,'A')+'</strong></div>'+
+        '<div>Eşdeğer direnç <strong>'+(r.ohms==null?'∞':reading(r.ohms,'Ω',1))+'</strong></div></div>'+del+'</section>';
+  }
+  function render(){
+    const [a,b]=selected.map(id=>records.find(x=>x.id===id));
+    dialog.innerHTML='<div class="jHeader"><h2 id="journalName">Ölçümleri karşılaştır</h2><button data-job="close" aria-label="Kapat">'+icon('M5 5l14 14M19 5L5 19')+'</button></div>'+
+      (a?'<div class="jPair">'+card(a,0)+card(b,1)+'</div>'+differences(a,b):
+       '<section class="jPrompt"><b>Henüz ölçüm yok</b><p>“Ölçümü kaydet”e dokun. Devreyi değiştirip ikinci ölçümü kaydettiğinde ikisini yan yana görebilirsin.</p><button data-job="close">Masaya dön</button></section>')+
+      (persistent?'':'<p class="jWarn">Tarayıcı kalıcı kayda izin vermedi. Bu oturumdaki değişiklikler sayfa kapanınca kaybolabilir.</p>');
+  }
+  function latest(){
+    removing=0;selected=records.slice(-2).map(r=>r.id);render()
+  }
+  dialog.onchange=e=>{
+    if(!e.target.matches('select'))return;
+    const side=+e.target.dataset.side, id=+e.target.value;
+    if(selected[1-side]===id)selected[1-side]=selected[side];
+    selected[side]=id;removing=0;render();
+    dialog.querySelector('[data-side="'+side+'"]').focus({preventScroll:true})
+  };
+  dialog.onclick=e=>{
+    const btn=e.target.closest('button[data-job]');if(!btn)return;
+    const job=btn.dataset.job, id=Number(btn.closest('[data-id]')?.dataset.id);
+    if(job==='close'){dialog.close();return}
+    if(job==='load'){
+      const entry=records.find(r=>r.id===id);
+      dialog.close();action(()=>{S=snap(entry.scene)});
+      hint(id+'. ölçümdeki devre masada.',2300);return
+    }
+    if(job==='delete'&&removing===id){
+      records=records.filter(r=>r.id!==id);persist();latest();return
+    }
+    removing=job==='remove'?id:0;render();
+    const focus=dialog.querySelector('[data-id="'+id+'"] [data-job="'+(removing?'cancel':'remove')+'"]');
+    focus?.focus({preventScroll:true})
+  };
+  dialog.addEventListener('keydown',e=>e.stopPropagation());
+  save.onclick=saveNow;
+  compare.onclick=()=>{latest();dialog.showModal();dialog.scrollTop=0};
+  sync()
+};
+
+'use strict';
+const $=q=>document.getElementById(q), board=$('board'), c=board.getContext('2d'), kit=$('kit'), photo=$('photo'), ref=$('ref');
+const W=1600,H=720,pi=Math.PI,clamp=(a,l,h)=>Math.max(l,Math.min(h,a)),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),xy=p=>[p.x,p.y],vec=(p,d,r)=>({x:p.x+d*Math.cos(r),y:p.y+d*Math.sin(r)}),point=(x,y)=>({x,y});
+const scene = () => ({cells:2,closed:true,lamps:[true],mode:'series',wires:[],amp:0,ampLamp:null,ampPos:null,meter:true,lens:false, probes:[{key:'a0'},{key:'b0'}],loc:{}});
+let S=scene(), undo=[], nodes={}, items=[], handles=[], clips=[], paths=[], sim, input=null,pending=null,hot=null,tipTimer,queue=0, ready=false;
+const textures={}, cache={}, make=(w,h,paint)=>{let el=document.createElement('canvas');el.width=w;el.height=h;paint(el.getContext('2d'));return el};
+function shadow(g,dx,dy,r,opacity){g.shadowColor='rgba(32,13,3,'+opacity+')';g.shadowBlur=r;g.shadowOffsetX=dx;g.shadowOffsetY=dy}
+function imageWithShadow(src,pr=1){
+ let p=64;let tmp=make(src.width+p*2,src.height+p*2,g=>{shadow(g,11*pr,25*pr,23*pr,.58);g.drawImage(src,p,p);shadow(g,4*pr,6*pr,6*pr,.72);g.drawImage(src,p,p)});
+ tmp.pad=p;tmp.w=src.width;tmp.h=src.height;return tmp
+}
+function art(g,pic,x,y,sc,angle=0){
+ g.save();g.translate(x,y);g.rotate(angle);g.scale(sc,sc);g.drawImage(pic,-pic.width/2,-pic.height/2);g.restore()
+}
+function photoObjects(){
+ const portion=(x,y,w,h)=>make(w,h,g=>g.drawImage(kit,x,y,w,h,0,0,w,h));
+ textures.lamp=imageWithShadow(portion(49,545,366,424));
+ textures.on=imageWithShadow(portion(458,523,537,404));
+ textures.off=imageWithShadow(portion(1011,523,490,404));
+ textures.empty=imageWithShadow(make(366,424,g=>{
+    g.drawImage(kit,49,545+180,366,244,0,180,366,244);
+    let rad=g.createRadialGradient(179,202,4,183,207,71);['#e3c06e','#3a2008','#140d08','#3b2914','#080503','#b38a48','#ffe4a0','#896633'].forEach((v,i)=>rad.addColorStop([0,.24,.26,.6,.76,.81,.89,1][i],v));g.save();g.translate(183,204);g.scale(1,.62);g.translate(-183,-204);g.fillStyle=rad;g.beginPath();g.arc(183,204,66,0,pi*2);g.fill();g.restore();
+ }));
+ const packs=[null,portion(523,206,477,178),portion(27,131,452,307),portion(1039,70,452,396)];
+ for(let i=1;i<=3;i++) textures['pack'+i]=imageWithShadow(packs[i]);
+ // The reference holder is a movable layer with independently wired terminals.
+ textures.pack2=imageWithShadow(make(374,219,g=>{
+ g.translate(-485,-260);
+ g.clip(new Path2D('M490 289 Q490 263 502 263 L840 263 Q854 265 854 282 L856 451 Q856 474 846 474 L503 474 Q489 472 489 452 Z'));
+ g.drawImage(ref,480,256)}),1.06);
+ for(let n of [4,5]){
+ let src=packs[3];textures['pack'+n]=imageWithShadow(make(452,396+(n-3)*124,g=>{
+ g.drawImage(src,0,0,452,136,0,0,452,136);
+ for(let j=1;j<n-1;j++){if(j%2===1)g.drawImage(src,0,136,452,124,0,136+(j-1)*124,452,124);
+ else g.drawImage(packs[2],0,145,452,124,0,136+(j-1)*124,452,124)}
+ g.save();if(n===4){g.translate(452,0);g.scale(-1,1)}g.drawImage(src,0,260,452,136,0,136+(n-2)*124,452,136);g.restore()
+ }))
+ }
+ // A photographic crocodile clip from the supplied experiment, jaws at the right.
+ textures.clip=imageWithShadow(make(178,65,g=>{g.translate(-780,-853);g.clip(new Path2D('M783 893 L800 893 804 887 809 885 820 889 839 891 839 878 829 871 806 867 802 858 808 857 919 875 951 881 953 888 947 885 943 889 940 885 935 889 931 884 925 888 920 883 913 886 906 883 901 883 897 889 903 895 921 895 920 902 877 906 840 908 821 909 817 913 811 913 807 908 784 907 Z'));g.drawImage($('clipPhoto'),780,852)}),.51);
+ textures.contact=imageWithShadow(make(80,75,g=>{g.beginPath();g.ellipse(40,37,38,31,0,0,pi*2);g.clip();g.drawImage(kit,55,767,80,75,0,0,80,75)}),.36);
+ for(let i=0;i<2;i++)textures['probe'+i]=imageWithShadow(make(788,110,g=>{g.translate(3,55);drawProbe(g,photo,!!i)}),1.32);
+ textures.gauge=imageWithShadow(make(324,626,g=>{g.translate(162,313);drawMeter(g,photo,null)}),1.15);
+}
+function tray(){
+ prepareAmp();
+ const gc=id=>$(id).querySelector('canvas').getContext('2d');
+ art(gc('cellpic'),textures.pack1,104,65,.365,-.16);art(gc('bulbpic'),textures.lamp,104,62,.275,.18);
+ let g=gc('wire');drawCable(g,[[25,91],[64,82],[25,21],[90,26],[157,31],[135,105],[184,81]],true,10);
+ function clipOn(g,x,y,d,scale){g.save();g.translate(x,y);g.scale(d*scale,scale);g.drawImage(textures.clip,-223,-97);g.restore()}
+ clipOn(g,105,90,1,.53);clipOn(g,113,81,-1,.48);
+ g=gc('loose');drawCable(g,[[-2,62],[9,62],[18,62],[25,62]],false,9);drawCable(g,[[182,62],[188,62],[196,62],[209,62]],true,9);clipOn(g,87,62,1,.48);clipOn(g,121,62,-1,.48);
+ g=gc('voltm');art(g,textures.gauge,97,63,.184,.16);art(g,textures.probe1,146,63,.132,-1.24);
+}
+const clamps={pack:[142,142,135,119,107],bulb:[0,103,87,73]};
+function arrange(){
+ const k=S.lamps.length, parallel=S.mode==='parallel' && k>1, dx=S.meter?0:190;
+ S.column=parallel;
+ S.loc={pack:point((parallel?291:298)+dx,parallel?160:178),key:point((parallel?910:909)+dx,178),meter:point(1367,285)};
+ if(parallel){
+   for(let j=0;j<k;j++)S.loc['lamp'+j]=point(636+dx+(j-(k-1)/2)*12,(k===2?333:297)+j*(k===2?193:133));
+ }else{
+   const xs=[[],[553],[390,831],[264,568,880]][k];
+   for(let i=0;i<k;i++)S.loc['lamp'+i]=point(xs[i]+dx,438+(k===3?[29,-12,25][i]:k===2?[16,-10][i]:0));
+ }
+}
+function connect(){
+ if(S.amp!=null){S.amp=0;S.ampPos=null} if(S.ampLamp!=null&&(S.ampLamp>=S.lamps.length||S.mode==='series')){S.ampLamp=null;S.amp=0;S.ampPos=null}
+ const k=S.lamps.length;S.wires=[['p','s'],['n','a0']];
+ if(S.mode==='parallel'){
+  S.wires.push(['t','b0']);for(let j=1;j<k;j++)S.wires.push(['a'+(j-1),'a'+j],['b'+(j-1),'b'+j])
+ }else{
+  for(let j=1;j<k;j++)S.wires.push(['b'+(j-1),'a'+j]);S.wires.push(['t','b'+(k-1)])
+ }
+}
+function home(){S=scene();arrange();connect()}
+function layout(){
+ nodes={};items=[];clips=[];paths=[];handles=[];
+ const k=S.lamps.length, par=k>1&&S.column;
+ const node=(id,center,x,y,dir)=>{nodes[id]={key:id,x:center.x+x,y:center.y+y,dir}};
+ let u=S.loc.pack,w=clamps.pack[S.cells-1]*(par&&S.cells>2?.83:1),p= textures['pack'+S.cells],scale=(2*w)/p.w;
+ items.push({id:'pack',...u,w:w+6,h:p.h*scale/2,scale});node('p',u,w+9,0,1);node('n',u,-w-9,0,-1);
+ let t=S.loc.key;items.push({id:'key',...t,w:158,h:76});node('s',t,-77,0,-1);node('t',t,77,0,1);
+ for(let i=0;i<k;i++){
+  let loc=S.loc['lamp'+i],z=par?(k===2?.44:.308):[0,.575,.49,.433][k];
+  items.push({id:'lamp'+i,i,...loc,w:175*z,h:205*z,scale:z});
+  node('a'+i,loc,-136*z,45*z,-1);node('b'+i,loc,135*z,45*z,1);
+ }
+ if(S.meter) items.push({id:'meter',...S.loc.meter,w:132,h:234});
+}
+function polarity(w){
+ let k=w.join('');if(k.includes('n'))return false;if(k.includes('p'))return true;
+ if(k.includes('t')||k.includes('s')) return true;
+ if(w.every(x=>x.startsWith('b')))return true;
+ return false
+}
+function cord(w,i){
+ let [a,b]=w.map(key=>ampNode(key));if(!a||!b)return;
+ const free=input?.type==='clip'&&input.move&&input.i===i;
+ if(free){let v=input.to||input.last;let fake={...v,dir:input.end?(v.x>a.x?-1:1):(v.x>b.x?-1:1)};if(input.end)b=fake;else a=fake}
+ if(i===S.amp&&!free&&ampPart){ampCord(w,i,a,b);return}
+ const eq=a.dir===b.dir,d=dist(a,b),len=eq?clamp(d*.39,51,90):clamp(d*.31,30,99);
+ let pa=point(a.x+a.dir*len,a.y+3),pb=point(b.x+b.dir*len,b.y+3);
+ function end(p,e,j){
+   clips.push({p,e,i,end:j,len});
+ }
+ end(a,pa,0);end(b,pb,1);
+ let pts;
+ if(eq){
+   let sign=a.dir,r=clamp(Math.abs(a.y-b.y)*.37,45,128);
+   const maxX=Math.max(pa.x,pb.x);
+   const routeLimit=S.meter&&S.column&&maxX<1190?Math.max(1190,maxX+20):1562;
+   let xx=sign>0?Math.min(routeLimit,maxX+r):Math.max(36,Math.min(pa.x,pb.x)-r);
+   let ym=(pa.y+pb.y)*.5,sy=Math.sign(pb.y-pa.y)||1,dy=Math.abs(pa.y-pb.y);
+   if(dy<53)pts=[xy(pa),[pa.x+sign*87,pa.y-90],[pb.x+sign*87,pb.y-95],xy(pb)];
+   else pts=[xy(pa),[xx,pa.y+sy*2],[xx+3,ym-dy*.27*sy],[xx,ym],[xx-3,ym+sy*dy*.30],[xx,pb.y+sy*8],xy(pb)];
+ } else if((pb.x-pa.x)*a.dir>0){
+   let slack=clamp(Math.abs(pb.x-pa.x)*.41,8,150);pts=[xy(pa),[pa.x+a.dir*slack,pa.y+2],[pb.x+b.dir*slack,pb.y+Math.min(11,slack*.12)],xy(pb)]
+ } else {
+   let y=Math.max(40,Math.min(pa.y,pb.y)-142),mid=(pa.x+pb.x)*.5;
+   pts=[xy(pa),[pa.x+122*a.dir,pa.y],[pa.x+125*a.dir,y],[mid,y],[pb.x+121*b.dir,y-8],[pb.x+112*b.dir,pb.y],xy(pb)]
+ }
+ let path=new Path2D;path.moveTo(...pts[0]);for(let z=1;z<pts.length;z+=3)path.bezierCurveTo(...pts[z],...pts[z+1],...pts[z+2]);paths.push({i,path});
+ drawCable(c,pts,polarity(w),10)
+}
+function paintClip({p,e,len}){c.save();c.translate(p.x,p.y);c.scale(-p.dir*len/156,Math.min(.69,Math.max(.355,len/156)));c.drawImage(textures.clip,-223,-97);c.restore()}
+function light(x,y,r,a,cols){
+ c.save();c.globalCompositeOperation='lighter';c.globalAlpha=clamp(a,0,1);
+ let g=c.createRadialGradient(x,y,0,x,y,r);for(const st of cols)g.addColorStop(...st);
+ c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r);c.restore()
+}
+function drawLamp(o){
+ const {x,y,i,scale:z}=o, b=Math.pow(Math.min(1,sim.currents[i]/.5),.75),cx=x+3*z,cy=y-117*z;
+ if(b) light(cx,cy,515*z,b,[[0,'#ffb635'],[.25,'#fe981cbb'],[.65,'#ff8e1127'],[1,'#ff831000']]);
+ art(c,S.lamps[i]?textures.lamp:textures.empty,x,y,z);
+ if(b>0){
+   light(cx,cy,205*z,b*.75,[[0,'#ffed9a'],[.23,'#ffba59ec'],[.55,'#ff900c88'],[1,'#ffa91100']]);
+   light(cx,cy,102*z,Math.min(.74,b*.86),[[0,'#ffffff'],[.36,'#ffd672cf'],[1,'#ffa71000']]);
+   c.save();c.translate(cx,cy);c.scale(z,z);c.lineWidth=4;c.shadowBlur=10;c.shadowColor='#ffa81f';c.strokeStyle='rgba(255,255,222,'+Math.min(1,b*2.5)+')';c.beginPath();c.moveTo(-34,0);for(let j=0;j<=20;j++)c.lineTo(-33+j*3.3,j%2===0?-4:4);c.stroke();c.restore()
+ }
+}
+function device(o){
+ const {x,y,id}=o;
+ if(id==='pack'){
+  art(c,textures['pack'+S.cells],x,y,o.scale);
+  for(let key of ['n','p']){let a=nodes[key];art(c,textures.contact,a.x,a.y,.48);
+    c.save();c.font='bold 25px Arial';c.textAlign='center';c.fillStyle='#2f221a';c.fillText(key==='p'?'+':'−',a.x+a.dir*14,a.y-24);c.restore()}
+ }else if(id==='key'){
+ let sc=154/(S.closed?271:268);art(c,S.closed?textures.on:textures.off,x+(S.closed?28:11)*sc,y-83*sc,sc);
+ }else if(id.startsWith('lamp'))drawLamp(o);
+}
+function caption(g,x,y,str,bg='#201f1df1',fg='#fff7e5'){
+ g.save();g.font='600 20px system-ui';let w=g.measureText(str).width+26;x=clamp(x,6+w/2,1594-w/2);y=clamp(y,26,685);g.fillStyle=bg;g.beginPath();g.roundRect(x-w/2,y-17,w,36,10);g.fill();g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';g.fillText(str,x,y);g.restore()
+}
+function ring(n,highlight=false){
+ c.save();c.beginPath();c.arc(n.x,n.y,highlight?25:20,0,pi*2);c.strokeStyle=highlight?'#84ffe0':'#fff5c5';c.lineWidth=highlight?5:3;c.shadowColor='#311507';c.shadowBlur=5;c.stroke();c.restore()
+}
+const ms=.748, mr=.095;
+function meter(){
+ if(!S.meter)return;let m=S.loc.meter;
+ let val=sim.voltage(S.probes[1].key,S.probes[0].key);
+ let key='g'+val;
+ if(Object.keys(cache).length>10)delete cache[Object.keys(cache)[0]];
+ if(!cache[key]) cache[key]=imageWithShadow(make(324,626,g=>{g.translate(162,313);drawMeter(g,photo,val)}),1.14);
+ art(c,cache[key],m.x,m.y,ms,mr);
+ for(let j=0;j<2;j++){
+   let p=S.probes[j],ori=nodes[p.key]||p, tip=point(ori.x,ori.y+(!p.key?0:3));
+   let a=p.angle??(j?.45:2.62),z=.35;
+   if(p.key==='p')a=.53;if(p.key==='n')a=1.43;
+   if(p.key==='s')a=1.16;if(p.key==='t')a=.84;
+   if(p.key?.length===1&&S.probes[0].key===S.probes[1].key)a+=j?-.28:.28;
+   if(p.key?.length===2){
+     let left=ori.dir<0;
+     if(S.probes[0].key===S.probes[1].key)left=!j;
+     const ample=tip.x>361, angle=Math.asin(clamp((629-tip.y)/274,.12,.82));
+     a=left&&ample?pi-angle:angle*(left?1.11:.84);
+     if(tip.x<362&&left)a=Math.asin(clamp((634-tip.y)/274,.18,.84));
+     if(tip.x>1240)a=pi-angle;
+   }
+   if(tip.x>1285&&Math.cos(a)>0)a=pi-a;
+   if(tip.x<296&&Math.cos(a)<0)a=pi-a;
+   if(tip.y>624&&Math.sin(a)>0)a=-a;
+   if(tip.y>335&&Math.sin(a)*274>659-tip.y)a=Math.cos(a)<0?pi-.13:.13;
+   let end=vec(tip,782*z,a), start=vec(vec(m,(j?89:-83)*ms,mr),273*ms,mr+pi/2),sign=j?1:-1;
+   let r=clamp((m.x-end.x)*.18,52,135), yy=clamp(Math.max(start.y+98,end.y+(j?34:55)),550,684),midX=(start.x+end.x)*.5;
+   const out=point(start.x+sign*10-7,Math.min(698,start.y+Math.max(52,(yy-start.y)*.95)));
+   const q=vec(end,r,a);q.y=clamp(q.y,17,697);
+   let span=clamp((start.x-end.x)*.25,12,218);
+   let pts=[xy(start),xy(out),[midX+span,yy+4],[midX,yy],[midX-span,yy-4],xy(q),xy(end)];
+   if(Math.cos(a)<0){
+      let curlX=Math.max(22,end.x-63),curlY=Math.min(664,end.y+Math.max(28,(678-end.y)*.63));
+      let cY=Math.min(686,curlY+35),u=Math.max(11,Math.min(78,(end.x-curlX)*.9)),ss=clamp((start.x-end.x)*.31,15,290);
+      pts=[xy(start),xy(out),[start.x-60,cY-10],[start.x-ss,cY-5],[start.x-ss-100,cY],[curlX,Math.min(700,cY+10)],[curlX,curlY],[curlX,curlY-18],[end.x-22,Math.min(curlY,end.y+22*Math.tan(pi-a))],xy(end)];
+   }
+   drawCable(c,pts,!!j,8.4);
+   handles.push({tip,end,a,i:j});
+ }
+ for(let h of handles){let center=vec(h.tip,391*.35,h.a);art(c,textures['probe'+h.i],center.x,center.y,.35,h.a)}
+}
+function draw(){
+ if(!ready)return;layout();
+ effectiveState={...S,wires:S.wires.map((w,i)=>input?.move&&input.type==='clip'&&input.i===i?null:w)};
+ sim=solveCircuit(effectiveState);ampLayout();
+ c.setTransform(board.width/W,0,0,board.height/H,0,0);c.clearRect(0,0,W,H);
+ c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
+ S.wires.forEach(cord);ampBranch();items.forEach(device);drawAmp();
+ ampLeads.forEach(({pts,red})=>drawCable(c,pts,red,9.6));
+ clips.forEach(paintClip);
+ meter();
+ if(pending||input?.type==='new'||input?.type==='clip'&&input.move||input?.type==='probe'&&input.move){
+    if(pending?.start&&pending.point){
+      let p=nodes[pending.start],q=pending.point;drawCable(c,[xy(p),[p.x+69*p.dir,p.y],[q.x-40,q.y+40],xy(q)],pending.start!=='n',9)
+    }
+    for(let a of Object.values(nodes))ring(a,a===hot||a.key===hot?.key||a.key===pending?.start);
+ }
+ if(S.lens&&!sim.short) {
+  for(let o of items.filter(o=>o.id.startsWith('lamp'))){
+    let yy=o.y-o.h-26;
+    const side=S.lamps.length>1&&S.column;
+    const compact=side&&S.lamps.length===3;
+    const labelOffset=compact&&o.i===0?-139:compact||S.ampLamp!=null?-306:324;
+    caption(c,side?o.x+labelOffset:o.x,side?o.y-(compact?40:31):yy,(S.lamps[o.i]?'15 Ω   ·   '+fmt(sim.currents[o.i],3)+' A':'Duy boş'));
+  }
+ }
+ if(ampPicking)ampTargets();
+ let st=sim.short?'Kısa devre':sim.current>0?'Devre kapalı':'Devre açık';
+ $('state').textContent=st;$('state').parentElement.style.setProperty('--led',sim.short?'#ff6f4d':sim.current>0?'#66eab4':'#ffcb6c');
+ let m=sim.voltage(S.probes[1].key,S.probes[0].key);
+ $('readout').innerHTML=S.lens&&!sim.short?'<span><small>Pil grubu</small><b>'+fmt(sim.volts,1)+' V</b></span><span><small>Toplam akım</small><b>'+fmt(sim.current,3)+' A</b></span><span><small>Eşdeğer direnç</small><b>'+(isFinite(sim.resistance)?fmt(sim.resistance,1)+' Ω':'∞')+'</b></span>':'';
+ const ar=getAmpReading();
+ const strip=$('readings');
+ const current=ar?(ar.value==null?'—':fmt(ar.value,3)+' A'):'';
+ const voltage=S.meter?(m==null?'—':fmt(m,2)+' V'):'';
+ const pair=[ar?[ar.label,current]:null,S.meter?['Voltmetre',voltage]:null].filter(Boolean);
+ const signature=JSON.stringify(pair);
+ if(strip.dataset.reading!==signature){
+  strip.dataset.reading=signature;strip.replaceChildren();
+  for(const [name,value] of pair){
+    const span=document.createElement('span'),b=document.createElement('b');
+    b.textContent=value;span.append(name,b);strip.append(span);
+  }
+ }
+ board.setAttribute('aria-label',st+'. '+(ar?'Ampermetre '+ar.label+' '+(ar.value!=null?fmt(ar.value,3)+' A':'ölçüm yok')+'. ':'')+(S.meter&&m!=null?'Voltmetre '+fmt(m,2)+' V. ':'')+'Anahtarı açıp kapatmak için boşluk tuşuna, yardım için soru işaretine bas.');
+ if(sim.short&&!pending)hint('Kısa devre! Koruma akımı kesti. Bir kabloyu sök veya geri al.',0,true);
+ else if($('hint').classList.contains('warn'))hint('');
+ refresh();
+}
+const fmt=(n,d)=>Number(n.toFixed(d)).toLocaleString('tr-TR',{minimumFractionDigits:Math.min(d,2),maximumFractionDigits:d});
+function refresh(){
+ $('ncell').textContent=S.cells+' pil';const installed=S.lamps.filter(Boolean).length;
+ $('nbulb').textContent=installed===S.lamps.length?installed+' ampul':installed+'/'+S.lamps.length+' takılı';
+ $('bulbpic').title=installed+' ampul takılı, '+(S.lamps.length-installed)+' boş duy';
+ $('fewer').disabled=S.cells===1;$('more').disabled=S.cells>=5;$('less').disabled=S.lamps.length===1;$('plus').disabled=S.lamps.length>=3;
+ $('ammeter').setAttribute('aria-pressed',String(S.amp!=null||S.ampLamp!=null||ampPicking));
+ $('undo').disabled=undo.length===0;$('loose').disabled=!S.wires.length;
+ for(let [id,v] of Object.entries({science:S.lens,series:S.lamps.length>1&&S.mode==='series',parallel:S.lamps.length>1&&S.mode==='parallel',voltm:S.meter,wire:!!pending}))$(id).setAttribute('aria-pressed',String(v));
+}
+function enqueue(){if(!queue)queue=requestAnimationFrame(()=>{queue=0;draw()})}
+function hint(t,ms=0,warn=false){
+ clearTimeout(tipTimer);$('hint').textContent=t;$('hint').classList.toggle('warn',warn);
+ if(ms)tipTimer=setTimeout(()=>{if(!pending&&!sim.short)hint('')},ms)
+}
+let audioCtx;
+let soundControl;
+try{if(parent!==window) soundControl=parent.document.getElementById('sound')}catch{}
+function syncAudio(){
+ const active=soundControl?soundControl.getAttribute('aria-pressed')==='true':$('speaker').getAttribute('aria-pressed')==='true';
+ $('speaker').setAttribute('aria-pressed',String(active));
+ $('speaker').title=active?'Sesi kapat':'Sesi aç';
+ $('speaker').setAttribute('aria-label',$('speaker').title);
+}
+syncAudio();
+window.addEventListener('station-visible',syncAudio);
+$('speaker').onclick=()=>{
+ if(soundControl) soundControl.click();
+ else $('speaker').setAttribute('aria-pressed',String($('speaker').getAttribute('aria-pressed')!=='true'));
+ syncAudio();
+};
+document.querySelectorAll('nav [data-mode]').forEach(b=>b.onclick=()=>{
+ const mode=b.dataset.mode;
+ if(mode==='serbest')return;
+ if(soundControl)parent.document.getElementById(mode+'Mod').click();
+ else location.href='../index.html#'+(mode==='kur'?'adim':mode);
+});
+function sound(hz=750){
+ if($('speaker').getAttribute('aria-pressed')!=='true')return;
+ try{if(!window.AudioContext)return;
+ let ac=audioCtx??=new AudioContext();if(ac.state==='suspended')ac.resume();
+ let v=ac.createGain(),a=ac.createOscillator(),start=ac.currentTime;a.type='triangle';a.frequency.setValueAtTime(hz,start);a.frequency.exponentialRampToValueAtTime(hz*.25,start+.047);
+ v.gain.setValueAtTime(.065,start);v.gain.exponentialRampToValueAtTime(.0001,start+.061);a.connect(v);v.connect(ac.destination);a.start(start);a.stop(start+.069);
+ }catch{}
+}
+function remember(old=JSON.stringify(S)){undo.push(old);if(undo.length>48)undo.shift()}
+function cancel(){stopPicking();if(input?.old)S=JSON.parse(input.old);input=null;pending=null;hot=null;hint('');draw()}
+function action(fn){cancel();remember();fn();sound();draw()}
+function resetProbes(){
+ let j=S.mode==='parallel'?S.lamps.length-1:Math.floor((S.lamps.length-1)/2);
+ S.probes=[{key:'a'+j},{key:'b'+j}]
+}
+function preset(mode){
+ action(()=>{S.mode=mode;if(S.lamps.length===1)S.lamps.push(true);
+ arrange();connect();resetProbes();hint(!S.lamps.every(Boolean)?'Boş duya dokun. Ampulü takınca akım nasıl değişiyor?':!S.closed?'Anahtarı kapat. Ampullerin parlaklıklarını karşılaştır.':mode==='parallel'?'Paralel bağlı ampullerden birini çıkarıp diğerini gözle.':'Seri bağlı ampullerden birini çıkarıp diğerini gözle.',3800)})
+}
+function cells(d){if(S.cells+d<1||S.cells+d>5)return;action(()=>{S.cells+=d;let u=S.loc.pack;u.y=clamp(u.y,S.column?155:170,522);u.x=clamp(u.x,198,1380)})}
+function changeBulb(d,refill=false){
+ let j=S.lamps.indexOf(false);if(refill&&j!==-1){action(()=>S.lamps[j]=true);return}
+ if(S.lamps.length+d<1||S.lamps.length+d>3)return;
+ action(()=>{if(d===1)S.lamps.push(true);else S.lamps.pop();
+ if(S.mode==='manual'){let measured=S.wires[S.amp];S.wires=S.wires.filter(w=>!w.includes('a'+S.lamps.length)&&!w.includes('b'+S.lamps.length));if(S.amp!=null)S.amp=S.wires.includes(measured)?S.wires.indexOf(measured):null;if(S.ampLamp>=S.lamps.length)S.ampLamp=null;arrange();if(d===1)hint('Yeni duyu bağlamak için “Kablo ekle”ye dokun.',3600)}
+ else {if(S.lamps.length===1)S.mode='series';arrange();connect()}
+ resetProbes()})
+}
+function lens(){action(()=>{S.lens=!S.lens})}
+function switchTap(){action(()=>{S.closed=!S.closed});sound(S.closed?1030:469)}
+function last(){cancel();if(undo.length){S=JSON.parse(undo.pop());draw();sound()}}
+function startWire(){
+ if(pending){cancel();return}
+ cancel();pending={start:null};hint('Kablo için iki metal bağlantı noktası seç.');draw()
+}
+function completeWire(first,last){
+ if(!last||last===first||S.wires.some(w=>w.includes(first)&&w.includes(last))){hint('İki farklı nokta seç. Aynı iki noktaya tek kablo yeter.',3200);pending=null;draw();return}
+ action(()=>{S.wires.push([first,last]);S.mode='manual'});
+}
+function nearest(p,r=37){let s=Object.values(nodes).sort((a,b)=>dist(p,a)-dist(p,b))[0];return s&&dist(s,p)<r?s:null}
+function lineDist(p,a,b){
+ let u=clamp(((p.x-a.x)*(b.x-a.x)+(p.y-a.y)*(b.y-a.y))/Math.max(1,dist(a,b)**2),0,1);
+ return dist(p,point(a.x+(b.x-a.x)*u,a.y+(b.y-a.y)*u))
+}
+const coords=e=>{let r=board.getBoundingClientRect();return point((e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height)};
+function hit(p){
+ if(ampPicking)return {type:'pick'};
+ if(pending)return {type:'new'};
+ for(let h of [...handles].reverse())if(lineDist(p,vec(h.tip,21,h.a),h.end)<30 && dist(p,h.tip)>18)return {type:'probe',i:h.i,...h};
+ for(let q of [...clips].reverse())if(lineDist(p,q.p,q.e)<24)return q.cap?{type:'amp',o:ampPart}:{type:'clip',...q};
+ if(ampPart&&Math.abs(p.x-ampPart.x)<ampPart.w&&Math.abs(p.y-ampPart.y)<ampPart.h)return {type:"amp",o:ampPart};
+ let n=nearest(p,23);if(n)return {type:'node',key:n.key};
+ for(let o of [...items].reverse()){
+  if(Math.abs(p.x-o.x)<o.w&& (Math.abs(p.y-o.y)<o.h||(o.id==='key'&&!S.closed&&p.y<o.y&&p.y>o.y-161)))return {type:'object',o}
+ }
+ c.save();c.resetTransform();c.lineWidth=34;for(let e of paths){if(c.isPointInStroke(e.path,p.x,p.y)){c.restore();return {type:'line',i:e.i}}}c.restore();
+ return null
+}
+board.onpointerdown=e=>{
+ if(input||e.button!==0)return;e.preventDefault();let p=coords(e);let h=hit(p);
+ if(!h){if(!sim.short)hint('');return}
+ board.setPointerCapture(e.pointerId);input={...h,start:p,last:p,pid:e.pointerId,old:JSON.stringify(S),move:false};
+ if(!pending&&!sim.short)hint('');
+ if(h.type==='new'||h.type==='node'){
+ let n=nearest(p,47);if(!pending)pending={start:null};
+ input.prior=pending.start;if(n&&!pending.start){pending.start=n.key;hint('Şimdi kablonun diğer ucunu bir vidaya bağla.')}
+ if(!n&&!input.prior){cancel();return}input.type='new';draw()
+ }
+};
+board.onpointermove=e=>{
+ const p=coords(e);let d=input;
+ if(!d){let h=hit(p);board.style.cursor=pending?'crosshair':h?(h.type==='line'?'pointer':'grab'):'default';return}
+ if(d.pid!==e.pointerId)return;
+ d.last=p;let dx=p.x-d.start.x,dy=p.y-d.start.y;
+ if(!d.move&&Math.hypot(dx,dy)<7)return;
+ d.move=true;board.style.cursor='grabbing';
+ if(d.type==='pick'){ampHover=ampAt(p);enqueue();return}
+ if(d.type==='amp'){S.ampPos={x:clamp(d.o.x+dx,142,W-142),y:clamp(d.o.y+dy,75,H-88)};enqueue();return}
+ if(d.type==='object'){
+  let o=d.o;let pad=o.id==='pack'?75:o.id==='meter'?18:37;
+  S.loc[o.id]={x:clamp(o.x+dx,o.w+pad,W-o.w-pad),y:clamp(o.y+dy,o.id==='key'?164:o.h+13,H-o.h-35)};
+ }else if(d.type==='probe'){
+  let t=point(clamp(d.tip.x+dx,8,W-8),clamp(d.tip.y+dy,15,H-25));hot=nearest(t,45)||nearest(p,33);d.to=hot;
+  S.probes[d.i]={x:hot?hot.x:t.x,y:hot?hot.y:t.y,angle:d.a};
+ }else if(d.type==='new'){hot=nearest(p,45);pending.point=hot||p}
+ else if(d.type==='clip'){d.to=hot=nearest(p,44)}
+ enqueue()
+};
+board.onpointerup=e=>{
+ let d=input;if(!d||d.pid!==e.pointerId)return;let p=coords(e);input=null;hot=null;board.style.cursor='default';
+ if(d.type==='pick'){chooseAt(p);return}
+ if(d.type==='amp'){if(d.move){remember(d.old);draw()}else togglePicker();return}
+ if(d.type==='new'){
+   let n=nearest(p,48);if((d.prior||d.move)&&pending.start&&n&&n.key!==pending.start){completeWire(pending.start,n.key);return}
+   if(!n||d.prior===n?.key)cancel();else{pending.point=null;draw()}return
+ }
+ if(d.type==='probe'){
+  if(d.move){d.to=nearest(point(d.tip.x+p.x-d.start.x,d.tip.y+p.y-d.start.y),45)||nearest(p,36)||d.to;remember(d.old);if(d.to){S.probes[d.i]={key:d.to.key};sound(1170)}
+  else{let t=S.probes[d.i];t.x=clamp(t.x,45,1490);t.y=clamp(t.y,52,628);if(t.x>1210)t.angle=2.54;if(t.y>530)t.angle=t.x>1230?3.42:-.28;hint('Ölçmek için probun sivri ucunu metal bir noktaya taşı.',3500)}}
+  else hint('Probu sapından tut. Sivri ucunu bir vidaya sürükle.',3000)
+ }else if(d.type==='clip'){
+   let w=S.wires[d.i],k=nearest(p,45)?.key;
+   if(!d.move){hint('Kıskacı başka bir vidaya sürükle veya sökmek için boşluğa bırak.',3500)}
+   else if(k!==w[d.end]){
+    remember(d.old);S.mode='manual';let other=w[1-d.end];
+    if(!k){unplug(d.i);hint('Kablo söküldü. Yeniden bağlamak için “Kablo ekle”ye dokun.',3500)}
+    else if(k!==other&&!S.wires.some((w,i)=>i!==d.i&&w.includes(k)&&w.includes(other)))w[d.end]=k;
+    else {S=JSON.parse(undo.pop());hint('Bu iki ucu farklı noktalara bağla.',2500)}sound(520)
+   }
+ }else if(d.type==='object'){
+   let o=d.o;if(d.move){remember(d.old);sound(260)}
+   else if(o.id==='key'){switchTap();return}
+   else if(o.id.startsWith('lamp')){action(()=>{S.lamps[o.i]=!S.lamps[o.i];if(!S.lamps[o.i])hint('Ampulü yeniden takmak için boş duya dokun.',3300)});return}
+   else if(o.id==='meter'){action(()=>{resetProbes();hint('Problar ampulün iki ucunda. Birini başka bir vidaya taşı.',3400)});return}
+   else if(o.id==='pack'&&S.meter){action(()=>{S.probes=[{key:'n'},{key:'p'}];hint('Voltmetre şimdi pil grubunun gerilimini ölçüyor.',3200)});return}
+ }else if(d.type==='line'&&!d.move){action(()=>{unplug(d.i);S.mode='manual';hint('Kablo söküldü.',2000)});return}
+ draw()
+};
+board.onpointercancel=cancel;
+const bind=(k,f)=>$(k).onclick=f;
+bind('undo',last);bind('reset',()=>action(home));bind('fewer',()=>cells(-1));bind('more',()=>cells(1));bind('less',()=>changeBulb(-1));bind('plus',()=>changeBulb(1));bind('series',()=>preset('series'));bind('parallel',()=>preset('parallel'));
+bind('loose',()=>action(()=>{S.wires=[];S.amp=S.ampLamp=S.ampPos=null;S.mode='manual';hint('“Kablo ekle”ye dokun, ardından iki metal nokta seç.',4100)}));
+bind('voltm',()=>action(()=>{S.meter=!S.meter;S.ampPos=null;if(S.meter)resetProbes();let dx=S.meter?-190:190;
+ for(let o of items)if(o.id!=='meter'){let v=S.loc[o.id];v.x=clamp(v.x+dx,o.w+80,W-o.w-80)}}));
+bind('science',lens);bind('help',()=>{$('manual').showModal()});bind('dismiss',()=>$('manual').close());
+bind('wide',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{hint('Tam ekran için dosyayı tarayıcıda aç.',2400)}});
+function trayDrag(id,fn){
+ const b=$(id);let drag=null,prevent=false;
+ b.onpointerdown=e=>{if(input||e.button!==0)return;prevent=false;drag={x:e.clientX,y:e.clientY};b.setPointerCapture(e.pointerId)};
+ b.onpointermove=e=>{if(!drag)return;if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>9){
+ if(!drag.icon){let g=b.querySelector('canvas');let r=g.getBoundingClientRect();drag.icon=make(g.width,g.height,gg=>gg.drawImage(g,0,0));drag.icon.style.cssText='pointer-events:none;position:fixed;z-index:10;transform:translate(-50%,-50%);width:'+Math.max(85,r.width)+'px';document.body.append(drag.icon)}
+ drag.icon.style.left=e.clientX+'px';drag.icon.style.top=e.clientY+'px';prevent=true;
+ if(id==='wire'){hot=nearest(coords(e),45);if(!pending)pending={start:null};enqueue()}
+ }};
+ b.onpointerup=e=>{if(!drag)return;if(drag.icon){drag.icon.remove();let p=coords(e);if(p.y>0&&p.y<H){
+ if(id==='wire'){let n=nearest(p,52);pending={start:n?.key||null};hot=null;hint(n?'Şimdi kablonun diğer ucunu bir vidaya bağla.':'Kablo için iki metal nokta seç.');draw()}else fn()
+ }else cancel()}
+ drag=null};
+ b.onpointercancel=()=>{drag?.icon?.remove();drag=null;cancel()};
+ b.onclick=e=>{if(!prevent||e.detail===0)fn();prevent=false}
+}
+trayDrag('cellpic',()=>cells(1));trayDrag('bulbpic',()=>changeBulb(1,true));trayDrag('wire',startWire);
+window.addEventListener('keydown',e=>{if(document.querySelector('dialog[open]')||!ready)return;
+ if(e.key==='Escape')cancel();else if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();switchTap()}
+ else if(e.key==='?')$('manual').showModal();else if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();last()}});
+function resize(){let r=board.getBoundingClientRect(),scale=clamp(r.width*window.devicePixelRatio/W,.9,1.6);board.width=Math.round(W*scale);board.height=Math.round(H*scale);draw()}
+window.addEventListener('resize',()=>{if(board.clientWidth) resize()});
+if(window.ResizeObserver)new ResizeObserver(()=>{if(board.clientWidth&&ready)resize()}).observe(board);
+Promise.all([photo,kit,ref,$('background'),$('ampPhoto'),$('clipPhoto')].map(img=>img.decode())).then(()=>{
+ photoObjects();tray();home();ready=true;resize();bindAmp();if(window.initJournal)initJournal();hint('İkinci ampulü bağlamak için Seri veya Paralel’i seç.',6500)
+}).catch(err=>{$('state').textContent='Açılamadı';hint('Görseller yüklenemedi. Dosyayı tarayıcıda yeniden aç.');console.error(err)});
+</script></body></html>
