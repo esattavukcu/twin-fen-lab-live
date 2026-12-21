@@ -16,7 +16,14 @@ details{padding:.7em 0;line-height:1.6}
 @media(max-width:830px){header,footer{padding:.6em}.bar{gap:.7em}.row{gap:.2em}.bar button{font-size:1em;padding:.45em}header nav{order:4;width:100%}output{width:4.8em}footer nav{order:4;width:100%}main{min-height:32vh}}
 @media(max-width:510px){.bar .row{flex-direction:column}.bar{gap:2em}.row button{width:64px}#scene{height:auto;min-width:100%}main{min-height:0}}
 </style><style>button,#aim{min-width:48px;min-height:48px}#pathway{color:#ffbadd}footer label{display:flex;align-items:center;gap:6px}
-@media(min-width:1040px) and (max-width:1450px){footer{padding:6px 1vw;gap:6px}footer nav{gap:6px}footer button{padding-inline:.55em}#aim{width:10vw}}nav{flex-wrap:wrap}</style></head>
+@media(min-width:1040px) and (max-width:1450px){footer{padding:6px 1vw;gap:6px}footer nav{gap:6px}footer button{padding-inline:.55em}#aim{width:10vw}}nav{flex-wrap:wrap}
+@media(min-width:1040px) and (orientation:landscape){
+ body{height:100vh;height:100dvh}
+ header,footer,.bar,#status{flex:none}
+ main{min-height:0;flex:1 1 0}
+ #scene{min-width:0;width:auto;height:auto;max-width:100%;min-height:0;aspect-ratio:2240/1000;flex:0 1 auto;object-fit:contain}
+}
+</style></head>
 <body data-key="isin">
 <header><h1><b>✦</b>Işık Tüneli</h1><nav>
 <button id="torch"><img src="../yansima/fener.webp" alt="">El feneri</button><button id="point"><img src="../golge/lamba.webp" alt="">Noktasal kaynak</button></nav>

@@ -3,6 +3,7 @@ grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
 layers:'m2 7 10-5 10 5-10 5L2 7Zm0 5 10 5 10-5M2 17l10 5 10-5',
 mark:'M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-7-5z',
 book:'M12 6q-5-4-10-2v15q5-2 10 2 5-4 10-2V4q-5-2-10 2v15',
+shrink:'M9 3v6H3m12-6v6h6M9 21v-6H3m12 6v-6h6',
 full:'M3 9V3h6m6 0h6v6m0 6v6h-6M9 21H3v-6',
 search:'M18 10.5A7.5 7.5 0 1 1 3 10.5a7.5 7.5 0 0 1 15 0ZM16 16l5 5',
 chev:'m6 9 6 6 6-6',x:'m6 6 12 12M18 6 6 18',play:'M6 4v16l14-8Z',
@@ -24,11 +25,11 @@ const start=l=>btn('Deneyi başlat','start',l.id,'play','primary')
 const video=l=>btn('Giriş videosu','video',l.id,'video','soft')
 const info=l=>'<div class="meta"><em>'+lookup(l.code).u.g+'. sınıf</em><span>'+labels(l)+'</span><span>'+ico('clock',17)+l.minutes+' dk</span></div>'
 function hero(){
- let l=lessons[slide];$('hero').innerHTML='<img src="'+l.id+'.webp'+(l.id==='lamba'?'?v=74':l.id==='ses'?'?v=40':l.id==='surtunme'?'?v=31':l.id==='denge'?'?v=6149e51981':'')+'" alt=""><div class="copy">'+info(l)+'<h1>'+l.title+'</h1><p>'+l.lead+'</p><div class="links">'+start(l)+video(l)+'</div></div><div class="switch">'+Array.from({length:7},(_,i)=>(slide+i-3+lessons.length)%lessons.length).map(j=>'<button aria-pressed="'+(j===slide)+'" aria-label="'+lessons[j].title+' kapağını göster" data-op="show" data-id="'+j+'" class="'+(j===slide?'on':'')+'"></button>').join('')+'</div>'
+ let l=lessons[slide];$('hero').innerHTML='<img src="'+l.id+'.webp'+(l.id==='lamba'?'?v=81':l.id==='ses'?'?v=40':l.id==='surtunme'?'?v=31':l.id==='denge'?'?v=6149e51981':'')+'" alt=""><div class="copy">'+info(l)+'<h1>'+l.title+'</h1><p>'+l.lead+'</p><div class="links">'+start(l)+video(l)+'</div></div><div class="switch">'+Array.from({length:7},(_,i)=>(slide+i-3+lessons.length)%lessons.length).map(j=>'<button aria-pressed="'+(j===slide)+'" aria-label="'+lessons[j].title+' kapağını göster" data-op="show" data-id="'+j+'" class="'+(j===slide?'on':'')+'"></button>').join('')+'</div>'
 }
 function tile(l){
  const pinned=saved.includes(l.id)
- return '<article class="tile"><button class="cover" data-op="guide" data-id="'+l.id+'" aria-label="'+l.title+' ders planı"><img src="'+l.id+'.webp'+(l.id==='lamba'?'?v=74':l.id==='ses'?'?v=40':l.id==='surtunme'?'?v=31':l.id==='denge'?'?v=6149e51981':'')+'" alt=""><span class="tag">'+lookup(l.code).u.g+'. sınıf</span><span class="txt"><strong>'+l.title+'</strong><span class="meta"><span>'+l.name+'</span><span>'+ico('clock',16)+l.minutes+' dk</span></span></span></button><button class="pin" data-op="pin" data-id="'+l.id+'" aria-pressed="'+pinned+'" aria-label="'+l.title+(pinned?' kaydını kaldır':' kaydet')+'">'+ico('mark')+'</button><div class="bottom">'+btn('Ders planı','guide',l.id,'book')+'<button aria-label="'+l.title+' deneyini başlat" title="Deneyi başlat" data-op="start" data-id="'+l.id+'">'+ico('play',18)+'</button></div></article>'
+ return '<article class="tile"><button class="cover" data-op="guide" data-id="'+l.id+'" aria-label="'+l.title+' ders planı"><img src="'+l.id+'.webp'+(l.id==='lamba'?'?v=81':l.id==='ses'?'?v=40':l.id==='surtunme'?'?v=31':l.id==='denge'?'?v=6149e51981':'')+'" alt=""><span class="tag">'+lookup(l.code).u.g+'. sınıf</span><span class="txt"><strong>'+l.title+'</strong><span class="meta"><span>'+l.name+'</span><span>'+ico('clock',16)+l.minutes+' dk</span></span></span></button><button class="pin" data-op="pin" data-id="'+l.id+'" aria-pressed="'+pinned+'" aria-label="'+l.title+(pinned?' kaydını kaldır':' kaydet')+'">'+ico('mark')+'</button><div class="bottom">'+btn('Ders planı','guide',l.id,'book')+'<button aria-label="'+l.title+' deneyini başlat" title="Deneyi başlat" data-op="start" data-id="'+l.id+'">'+ico('play',18)+'</button></div></article>'
 }
 const source=u=>'<a target="_blank" rel="noopener" href="https://tymm.meb.gov.tr/fen-bilimleri-dersi/unite/'+u.id+'">MEB öğretim programında incele</a>'
 const grade=()=>+$('grade').value,q=()=>norm($('find').value.trim())
@@ -86,7 +87,7 @@ const challenges={
  "mevsim": "Aynı tarih ve aynı yerde çubuğun boyunu yarıya indir. Arkadaşın gölgenin ucunu tahmin etsin. Gölge boyu, ışın açısı ve gündüz süresinden hangileri değişti?",
  "golge": "10 cm’lik kuklayı kaynaktan 44 cm uzağa koy ve gölgeyi sabitle. Arkadaşın 5 cm’lik kuklayla aynı boyda gölge yapsın. İki kuklanın ışık kaynağına uzaklıklarını karşılaştırın.",
  "denge": "Mataralar’dan 30 °C kupa hedefini aç. İki suyu ayrı ayrı ölç. Kupaya 50 g’lık porsiyonlarla su ekleyerek hedefi tuttur. Arkadaşın aynı iki suyla başka miktarda 30 °C su hazırlasın. İki tarifteki sıcak ve soğuk su miktarlarını karşılaştırın.",
- "lamba": "A çadırında ışığı ayarla. Gizemli çadır içinden A’yı gizle. Arkadaşın B’de aynı parlaklığı yakalayınca A’yı açın. Başka bir düzenek de aynı sonucu verebilir mi?",
+ "lamba": "Gizemli kutu içinden Kutu hazırla’yı seç. Bir devre kur, gizle ve sırayı arkadaşına ver. Aynı parlaklık için aynı sayıda pil ve ampul mü gerekir? Kutuyu açıp kontrol edin.",
  "kollar": "İki ampulü çalıştır. Fırtına’dan sonra hangi yolun açık kaldığını parmağınla izle. Arkadaşın Çizimler’den bağlantıyı değiştirsin. Pil sayısını koruyup aynı arızada hangi ampullerin yandığını karşılaştırın.",
  "surtunme": "Buzda ilk sürati sabit tutup matı ser. Arkadaşın yalnızca matın uzunluğunu değiştirsin. Matın başladığı yeri değiştirmeden, uzun matla kısa matın aynı yerde durdurabildiği bir sürat bulabilir misiniz?",
  "direnc": "Tel uzunluğunu ve kalınlığını seçip ölçüm al. Telimi gizle’ye dokun. Arkadaşın bu iki ayarı koruyarak hangi makaranın aynı gösterge değerini verdiğini bulsun. Uzunluğu da değiştirseydi sonuçtan ne kadar emin olabilirdi?",
@@ -116,7 +117,7 @@ function guide(l,tab='guide'){
  modal(l.title,info(l)+tabs+html+'<div class="links">'+(current?btn('Deneye dön','return',l.id,'','primary'):start(l))+video(l)+'</div>')
 }
 function clip(l){
- modal(l.title+' · Giriş','<video controls muted playsinline autoplay src="'+l.id+'.mp4'+(l.id==='lamba'?'?v=74':l.id==='ses'?'?v=40':l.id==='surtunme'?'?v=31':l.id==='denge'?'?v=2fefc28da3':'')+'" aria-label="'+l.name+' giriş videosu"></video><details><summary>Yazılı anlatım · 24 sn</summary><p>'+l.caption+'</p></details><h3>'+l.question+'</h3><div class="links">'+(current?btn('Deneye dön','return',l.id,'','primary'):start(l))+btn('Ders planı','guide',l.id,'book','soft')+'</div>')
+ modal(l.title+' · Giriş','<video controls muted playsinline autoplay src="'+l.id+'.mp4'+(l.id==='lamba'?'?v=81':l.id==='ses'?'?v=40':l.id==='surtunme'?'?v=31':l.id==='denge'?'?v=2fefc28da3':'')+'" aria-label="'+l.name+' giriş videosu"></video><details><summary>Yazılı anlatım · 24 sn</summary><p>'+l.caption+'</p></details><h3>'+l.question+'</h3><div class="links">'+(current?btn('Deneye dön','return',l.id,'','primary'):start(l))+btn('Ders planı','guide',l.id,'book','soft')+'</div>')
 }
 function launch(id){
  if(current===id){
@@ -125,11 +126,11 @@ function launch(id){
  }
  current=id;oldtop=scrollY;$('playing').textContent=(id==='akim'?'Ölçü İstasyonu · ':'')+labels(lesson(id))+' · '+lesson(id).name
  $('stage').hidden=false;document.body.classList.add('live');document.querySelector('main').inert=true;document.querySelector('header').inert=true
- const frame=document.createElement('iframe');frame.id='sim';frame.title=lesson(id).title;frame.allowFullscreen=true;frame.src=id==='golge'?'golge/index.html?v=70':id==='mevsim'?'mevsim/index.html?v=70':id==='enerji'?'enerji/index.html?v=70':id==='tutulma'?'tutulma/index.html?v=70':id==='renk'?'renk/index.html?v=71':id==='optik'?'optik/index.html?v=70':id==='isi'?'isi/index.html?v=70':id==='yogunluk'?'yogunluk/index.html?v=70':id==='ay'?'ay/index.html?v=70':id==='ayirac'?'ayirac/index.html?v=70':id==='isin'?'isin/index.html?v=70':id==='kutle'?'kutle/index.html?v=70':id==='buz'?'buz/index.html?v=70':id==='genlesme'?'genlesme/index.html?v=73':id==='sogurma'?'sogurma/index.html?v=72':id==='tepkime'?'tepkime/index.html?v=72':id==='ses'?'ses/index.html?v=72':id==='mercek'?'mercek/index.html?v=72':id==='is'?'is/index.html?v=72':id==='akim'?'akim/index.html?v=80'+(/^#deney\/akim\/(pil|sir|adim|kur)$/.test(location.hash)?'#'+location.hash.split('/')[2]:''):id==='seker'?'seker/index.html?v=72':id==='yansima'?'yansima/index.html?v=72':id==='bezelye'?'bezelye/index.html?v=72':id==='hal'?'hal/index.html?v=72':id==='direnc'?'direnc/index.html?v=73':id==='surtunme'?'surtunme/index.html?v=73':id==='kollar'?'kollar/index.html?v=72':id==='lamba'?'lamba/index.html?v=74':id==='denge'?'denge/index.html?v=70':id==='gol'?'gol/index.html?v=70'+(location.hash.endsWith('/iskele')?'#iskele':''):id==='kuvvet'?'kuvvet/?v=70':id==='stadyum'?'stadyum/?v=70'+(location.hash.endsWith('/serbest')?'#serbest':''):id+'/index.html';$('sim').replaceWith(frame);$('leave').focus()
+ const frame=document.createElement('iframe');frame.id='sim';frame.title=lesson(id).title;frame.allowFullscreen=true;screenView.attach(frame);frame.src=id==='golge'?'golge/index.html?v=70':id==='mevsim'?'mevsim/index.html?v=70':id==='enerji'?'enerji/index.html?v=70':id==='tutulma'?'tutulma/index.html?v=70':id==='renk'?'renk/index.html?v=71':id==='optik'?'optik/index.html?v=70':id==='isi'?'isi/index.html?v=70':id==='yogunluk'?'yogunluk/index.html?v=70':id==='ay'?'ay/index.html?v=70':id==='ayirac'?'ayirac/index.html?v=70':id==='isin'?'isin/index.html?v=82':id==='kutle'?'kutle/index.html?v=70':id==='buz'?'buz/index.html?v=70':id==='genlesme'?'genlesme/index.html?v=73':id==='sogurma'?'sogurma/index.html?v=72':id==='tepkime'?'tepkime/index.html?v=72':id==='ses'?'ses/index.html?v=72':id==='mercek'?'mercek/index.html?v=72':id==='is'?'is/index.html?v=72':id==='akim'?'akim/index.html?v=80'+(/^#deney\/akim\/(pil|sir|adim|kur)$/.test(location.hash)?'#'+location.hash.split('/')[2]:''):id==='seker'?'seker/index.html?v=72':id==='yansima'?'yansima/index.html?v=72':id==='bezelye'?'bezelye/index.html?v=72':id==='hal'?'hal/index.html?v=72':id==='direnc'?'direnc/index.html?v=73':id==='surtunme'?'surtunme/index.html?v=73':id==='kollar'?'kollar/index.html?v=72':id==='lamba'?'lamba/index.html?v=81':id==='denge'?'denge/index.html?v=70':id==='gol'?'gol/index.html?v=70'+(location.hash.endsWith('/iskele')?'#iskele':''):id==='kuvvet'?'kuvvet/?v=70':id==='stadyum'?'stadyum/?v=70'+(location.hash.endsWith('/serbest')?'#serbest':''):id+'/index.html';$('sim').replaceWith(frame);screenView.fit();($('playerBar').inert?$('barHandle'):$('leave')).focus({preventScroll:true})
 }
 function finish(){
  if(!current)return
- current='';const blank=document.createElement('span');blank.id='sim';$('sim').replaceWith(blank);$('stage').hidden=true;document.body.classList.remove('live');document.querySelector('main').inert=false;document.querySelector('header').inert=false;scrollTo(0,oldtop)
+ screenView.leave();current='';const blank=document.createElement('span');blank.id='sim';$('sim').replaceWith(blank);$('stage').hidden=true;document.body.classList.remove('live');document.querySelector('main').inert=false;document.querySelector('header').inert=false;scrollTo(0,oldtop)
 }
 function route(){
  $('sheet').close()
@@ -146,7 +147,123 @@ $('sheet').onclick=e=>{if(e.target===$('sheet')){let b=$('sheet').getBoundingCli
 $('find').oninput=render;$('grade').onchange=()=>{tools();render()}
 $('help').onclick=()=>guide(lesson(current))
 $('leave').onclick=()=>modal('Atölyeden çıkılsın mı?','<p>'+(['tutulma','kuvvet','stadyum','gol'].includes(current)?'Düzenek sıfırlanır. Defterin bu sekmedeki oturum boyunca saklanır.':current==='akim'?'Düzenek ve oturum defteri sıfırlanır. Devremi kur’da tarayıcıya kaydedilen ölçümleri Karşılaştır’dan açabilirsin.':'Çıkınca bu deneydeki düzenek ve oturum notları sıfırlanır.')+'</p><div class="links">'+btn('Deneye dön','return','','','soft')+btn('Atölyelere dön','exit','','','primary')+'</div>')
-$('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{notify('Tam ekran için tarayıcı menüsünü kullan.')}} 
+// The outer document owns fullscreen, including its lesson dialogs.
+// Resizing the same iframe preserves pending measurements and pointer targets.
+const screenView=(()=>{
+ const root=document.documentElement,stage=$('stage'),area=$('experiment')
+ const bar=$('playerBar'),handle=$('barHandle')
+ const controls=[$('full'),$('stageFull')]
+ const element=()=>document.fullscreenElement||document.webkitFullscreenElement
+ let pending=false,fromStage=false,windowMode=false,barTimer
+ const presenting=()=>element()===root||windowMode
+ function fit(){
+  const frame=$('sim')
+  if(stage.hidden||!frame||frame.tagName!=='IFRAME')return
+  const w=area.clientWidth,h=area.clientHeight
+  if(!w||!h)return
+  const minHeight=presenting()?720:672
+  const scale=w>h?Math.min(1,w/1280,h/minHeight):1
+  const width=Math.floor(w/scale+.001),height=Math.floor(h/scale+.001)
+  const transform=scale<1?'scale('+scale+')':'none'
+  if(frame.width===String(width)&&frame.height===String(height)&&frame.style.transform===transform)return
+  frame.width=width;frame.height=height
+  frame.style.width=width+'px';frame.style.height=height+'px';frame.style.transform=transform
+ }
+ function reveal(show,autoHide=false){
+  clearTimeout(barTimer)
+  bar.inert=presenting()&&!show
+  stage.classList.toggle('barOpen',show&&presenting())
+  handle.setAttribute('aria-expanded',String(show))
+  handle.title=show?'Üst çubuğu gizle':'Ders planı ve ekran seçenekleri'
+  handle.setAttribute('aria-label',handle.title)
+  if(autoHide)barTimer=setTimeout(()=>{
+   if(presenting()&&!$('sheet').open&&!bar.contains(document.activeElement)&&!bar.matches(':hover'))reveal(false)
+  },2400)
+ }
+ function sync(){
+  if(element()===root)windowMode=false
+  const on=presenting()
+  if(!on)fromStage=false
+  stage.classList.toggle('presenting',on)
+  for(const b of controls){
+   b.title=on?(windowMode?'Pencere görünümünden çık':'Tam ekrandan çık'):'Tam ekran'
+   b.setAttribute('aria-label',b.title)
+   b.setAttribute('aria-pressed',String(on))
+   b.innerHTML=ico(on?'shrink':'full',22)
+  }
+  if(on&&current){
+   if(document.activeElement===$('stageFull'))handle.focus({preventScroll:true})
+   reveal(false)
+  }else reveal(!on)
+  fit()
+ }
+ async function toggle(){
+  if(pending)return
+  pending=true
+  const exiting=!!element()
+  try{
+   if(windowMode)windowMode=false
+   else if(exiting)await (document.exitFullscreen||document.webkitExitFullscreen).call(document)
+   else{
+    fromStage=!!current
+    if(root.requestFullscreen)await root.requestFullscreen()
+    else if(root.webkitRequestFullscreen)root.webkitRequestFullscreen()
+    else throw Error('Fullscreen unavailable')
+   }
+  }catch{
+   if(current&&!exiting){
+    windowMode=true
+    notify('Tarayıcı tam ekrana izin vermedi. Deney pencereye sığdırıldı.')
+   }else notify(exiting?'Çıkmak için Esc tuşunu kullan.':'Tam ekran için tarayıcı menüsünü kullan.')
+  }finally{pending=false;sync()}
+ }
+ function leave(){
+  if(windowMode){windowMode=false;sync()}
+  if(fromStage&&element()===root)toggle()
+ }
+ function escape(e){
+  if(e.key!=='Escape'||e.defaultPrevented||$('sheet').open||!windowMode)return
+  if(e.currentTarget.querySelector('dialog[open]'))return
+  windowMode=false;sync();$('stageFull').focus({preventScroll:true})
+ }
+ function bindDoc(doc){
+  if(!doc)return
+  doc.addEventListener('pointerdown',()=>{if(presenting())reveal(false)},{passive:true})
+  doc.addEventListener('keydown',escape)
+  // Standalone labs keep their own control. Only suppress the duplicate in this player.
+  const old=doc.querySelector('button#full,button#wide[aria-label="Tam ekran"]')
+  if(old)old.style.setProperty('display','none','important')
+ }
+ function attach(frame){
+  frame.addEventListener('load',()=>{
+   if(!frame.isConnected)return
+   const doc=frame.contentDocument
+   if(!doc)return
+   bindDoc(doc)
+   const bench=doc.getElementById('workbench')
+   if(bench){
+    const update=()=>bindDoc(bench.contentDocument)
+    bench.addEventListener('load',update)
+    update()
+   }
+   fit()
+  })
+ }
+ handle.onclick=()=>{
+  const open=!stage.classList.contains('barOpen')
+  reveal(open,true)
+  if(open&&handle.matches(':focus-visible'))$('stageFull').focus({preventScroll:true})
+ }
+ bar.addEventListener('pointerleave',()=>{if(presenting()&&!bar.inert)reveal(true,true)})
+ document.addEventListener('keydown',escape)
+ for(const b of controls)b.addEventListener('click',toggle)
+ for(const name of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(name,sync)
+ if(typeof ResizeObserver==='function')new ResizeObserver(fit).observe(area)
+ window.addEventListener('resize',fit)
+ sync()
+ return {attach,fit,leave}
+})()
+
 document.addEventListener('click',e=>{
  let a=e.target.closest('[data-op],[data-book]');if(!a)return
  let {op,id}=a.dataset,l=lesson(id)

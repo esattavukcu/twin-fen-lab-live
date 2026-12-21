@@ -1,56 +1,55 @@
-
 'use strict'
-;(()=>{
- const btn=document.getElementById('sound'),Audio=window.AudioContext||window.webkitAudioContext
- let ctx,on=true,master
- try{on=localStorage.getItem('twin-efektler')!=='off'}catch{}
- function paint(){btn.title=!Audio?'Ses yok':on?'Sesi kapat':'Sesi aç';btn.setAttribute('aria-label',btn.title);btn.setAttribute('aria-pressed',String(on&&!!Audio));btn.disabled=!Audio}
- function arm(){
-  if(!Audio||!on)return
+const Ses=(()=>{
+ let enabled=true,ctx,mix
+ try{enabled=localStorage.getItem('twin-efektler')!=='off'}catch{}
+ const button=document.getElementById('speaker')
+ function paint(){
+  button.setAttribute('aria-pressed',String(enabled))
+  button.title=enabled?'Sesi kapat':'Sesi aç';button.setAttribute('aria-label',button.title)
+  button.querySelector('use').setAttribute('href',enabled?'#audio':'#mute')
+ }
+ function start(){
+  if(!enabled)return
   try{
-   if(!ctx){ctx=new Audio();master=ctx.createGain();master.gain.value=.55;master.connect(ctx.destination)}
+   if(!ctx){const AC=window.AudioContext||window.webkitAudioContext;ctx=new AC();mix=ctx.createGain();mix.gain.value=.55;mix.connect(ctx.destination)}
    if(ctx.state==='suspended')ctx.resume().catch(()=>{})
   }catch{}
  }
- function fx(...notes){
-  if(!on||!Audio)return
-  arm();if(!ctx||!master)return
-  try{
-   for(const [freq,dur,amp=.10,delay=0,last=freq,type='sine'] of notes){
-    const start=ctx.currentTime+.005+delay,g=ctx.createGain()
-    g.gain.setValueAtTime(.00001,start);g.gain.exponentialRampToValueAtTime(amp,start+Math.min(.009,dur/5));g.gain.exponentialRampToValueAtTime(.00001,start+dur)
-    let o
-    if(type==='noise'){
-     const b=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*dur),ctx.sampleRate),arr=b.getChannelData(0)
-     for(let j=0;j<arr.length;j++)arr[j]=Math.random()*2-1
-     o=ctx.createBufferSource();o.buffer=b
-     const f=ctx.createBiquadFilter();f.type='bandpass';f.Q.value=.9;f.frequency.setValueAtTime(freq,start);f.frequency.exponentialRampToValueAtTime(last,start+dur)
-     o.connect(f);f.connect(g)
-    }else{
-     o=ctx.createOscillator();o.type=type;o.frequency.setValueAtTime(freq,start);o.frequency.exponentialRampToValueAtTime(last,start+dur);o.connect(g)
-    }
-    g.connect(master);o.start(start);o.stop(start+dur+.01)
-   }
-  }catch{}
+ function voice(t,offset,length,f,volume,end=f,q=1){
+  const v=ctx.createGain(),at=ctx.currentTime+offset
+  let o
+  if(t==='dust'){
+   const b=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*length),ctx.sampleRate)
+   const pcm=b.getChannelData(0)
+   for(let j=0;j<pcm.length;j++)pcm[j]=Math.random()*2-1
+   o=ctx.createBufferSource();o.buffer=b
+   const filt=ctx.createBiquadFilter();filt.type='bandpass';filt.Q.value=q;filt.frequency.setValueAtTime(f,at);filt.frequency.exponentialRampToValueAtTime(end,at+length)
+   o.connect(filt);filt.connect(v)
+  }else{
+   o=ctx.createOscillator();o.type=t;o.frequency.setValueAtTime(f,at);o.frequency.exponentialRampToValueAtTime(end,at+length);o.connect(v)
+  }
+  v.gain.setValueAtTime(.0001,at);v.gain.exponentialRampToValueAtTime(volume,at+.002)
+  v.gain.exponentialRampToValueAtTime(.0001,at+length)
+  v.connect(mix);o.start(at);o.stop(at+length+.01)
  }
- window.temas=fx
- btn.onclick=()=>{on=!on;if(master)master.gain.value=on?.55:0;paint();try{localStorage.setItem('twin-efektler',on?'on':'off')}catch{}if(on)fx([1120,.09,.07],[880,.07,.035,.03])}
- document.addEventListener('pointerdown',arm,{passive:true})
- paint()
-})()
-
-;(()=>{
- const click=[2500,.036,.24,0,450,'noise'],tap=[450,.081,.15,0,128,'triangle']
- const bank={
-  switch:[click,tap,[1250,.044,.11,.039,320,'noise']],
-  cell:[[680,.122,.115,0,208,'triangle'],[3210,.047,.18,.039,680,'noise'],[1640,.12,.035,.045]],
-  uncell:[[1620,.076,.089,0,2310,'noise'],[675,.059,.125,.03,129,'triangle']],
-  lamp:[[1400,.13,.105,0,600,'noise'],[750,.086,.09,.053,2040,'noise'],[2310,.21,.046,.095],[3260,.12,.026,.095]],
-  glass:[[2250,.17,.05],[3450,.094,.035],[560,.096,.108,.025,1150,'noise']],
-  book:[[585,.24,.10,0,3210,'noise'],[2610,.36,.085,.13,510,'noise'],[235,.091,.085,.238,103]],
-  trace:[[1100,.08,.1,0,250,'noise'],[3100,.06,.11,.055,750,'noise'],tap],
-  match:[[523,.24,.081],[659,.23,.065,.115],[784,.46,.073,.224]],
-  ready:[[620,.09,.06,0,790]], done:[[833,.13,.09],[1250,.19,.065,.10]]
+ const wood=['sine',0,.10,290,.24,118],snap=['dust',0,.044,3100,.65,980,1.3]
+ const fx={
+  on:[snap,wood,['dust',.037,.07,1450,.49,480],['sine',.033,.1,920,.095,665]],
+  off:[['dust',0,.062,1280,.68,3600],['triangle',.008,.067,550,.18,320],['dust',.062,.06,2750,.42,530]],
+  cell:[['dust',0,.17,570,.38,2230],['sine',.016,.15,870,.05,555],['dust',.09,.062,2640,.69,810],['sine',.094,.127,285,.29,128]],
+  remove:[['dust',0,.112,1800,.42,3650],['triangle',.017,.056,290,.17,512],['dust',.071,.113,480,.29,1190]],
+  bulb:[['dust',0,.13,2100,.22,1240],['dust',.083,.12,1650,.27,2900],['sine',.145,.14,832,.11],['sine',.145,.26,2550,.047],['sine',.148,.20,3180,.028]],
+  loose:[['sine',0,.13,1990,.065],['dust',.01,.11,1920,.28,3460],['dust',.086,.14,1640,.23,2820]],
+  clip:[snap,['sine',.005,.074,1090,.085,780],['dust',.03,.056,4700,.4,1550]],
+  save:[['dust',0,.054,2200,.42,665],['triangle',.01,.063,380,.18,170],['dust',.074,.065,2600,.47,1640]],
+  meter:[['sine',0,.1,1320,.08],['sine',.055,.08,1760,.053]],
+  lift:[wood,['dust',0,.073,560,.26,850]], success:[['sine',0,.22,587,.13],['sine',.09,.24,740,.13],['sine',.18,.34,880,.13]]
  }
- window.ses=k=>{if(bank[k])window.temas(...bank[k])}
+ function play(name){
+  start();if(!ctx||!enabled)return
+  try{for(let v of fx[name]||fx.lift)voice(...v)}catch{}
+ }
+ button.onclick=()=>{enabled=!enabled;if(mix)mix.gain.value=enabled?.55:0;paint();try{localStorage.setItem('twin-efektler',enabled?'on':'off')}catch{}if(enabled)play('on')}
+ document.addEventListener('pointerdown',start,{passive:true});paint()
+ return {play}
 })()
