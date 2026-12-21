@@ -1,0 +1,38 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Buzdan Buhara</title><link rel="stylesheet" href="buz.css?v=929334a659"/><link rel="stylesheet" href="../tahta.css?v=69"></head>
+<body data-key="buz"><header><h1>Buzdan Buhara</h1>
+<button id="thermal">Isı masası</button><button id="pane">Pencerem</button><button id="notes">Defterim <b id="count"></b></button>
+<button id="reset" aria-label="Düzeneği başa al">⟲</button><button id="info" aria-label="Deney rehberi">ⓘ</button></header>
+<main>
+<section id="desk">
+<div id="sample"><div id="glass"><div id="liquid"></div><div id="ice"></div><div id="bubbles"></div><img src="../yogunluk/vessel.webp" alt="Numunenin katı ve sıvı kısmı"/></div><div id="plate"></div></div>
+<div id="gauge"><strong id="temp"></strong><b id="phase"></b></div>
+<div id="bucket"><button id="cube"><img src="kup.webp" alt="">Buz ekle<br><small>5 g · 0 °C</small></button><button id="preMix" hidden>Önceye dön</button><span id="clue"></span></div><div id="caption">Saf su · 25 g · 1 atm</div>
+</section>
+<section id="view" hidden><div id="panes"><div><img id="before" alt="Pencerenin ilk görünümü"/><span>Önce</span></div><div><img id="after" alt="Pencerenin sonraki görünümü"/><div id="iceDot" hidden></div><span id="veil">Tahminin ne?</span><div id="micro" hidden><b>Cam yüzeyi · Tanecik modeli</b><svg id="slice" viewBox="0 0 320 178" role="img"></svg><strong id="microHint"></strong><div id="phases"><button id="early">Önce</button><button id="mid">Ara an</button><button id="late">Sonra</button></div></div></div></div></section>
+<aside><div id="water"><h2>Örneğin içinde</h2>
+<div class="mass"><span id="solid"></span><span id="fluid"></span><span id="vapor"></span></div>
+<p id="amounts"></p><h2 id="time"></h2><div id="trail"></div></div>
+<div id="case" hidden><h2 id="title"></h2><p id="prompt"></p><button id="drop">Damlalı camla dene</button><div id="choices"></div></div>
+<div role="status" id="result"></div><button id="save">Ölçümü al</button>
+</aside></main>
+<footer><div id="heatControls">
+<label>Başlangıç <select id="origin"><option>Buz</option><option>Su</option><option>Su buharı</option></select></label><button id="hot">Isıt</button><button id="cold">Soğut</button><button id="power">250 W</button></div>
+<div id="paneControls" hidden><button id="low">−12 °C</button><button id="high">20 °C</button><button id="dry">Kuru hava</button><button id="wet">Nemli hava</button></div>
+<button id="stop">Sonraki ölçüm</button><button id="run">Başlat</button></footer>
+<dialog id="book"><form method="dialog"><button aria-label="Kapat">×</button></form><h2>Hâl değişimi defterim</h2>
+<p>Isı masasında birden fazla ölçüm al. Sıcaklık değişmezken örnekte değişen ne oldu? Penceredeki olayları hangi kanıtla açıklarsın?</p>
+<label>Önceki düşüncem ve ölçümden sonraki yorumum<textarea id="note" rows="2" maxlength="500" placeholder="Önce … sanıyordum. Ölçümümde … gördüm."></textarea></label>
+<h3>Geçiş haritam</h3><div id="arrows"></div><p>Bir satırdaki ilk düğme düzeneği geri getirir.</p>
+<div class="scroll"><table><thead><tr><th>Deney</th><th>Isı</th><th>Sıcaklık</th><th>Gözlem</th><th></th></tr></thead><tbody id="records"></tbody></table></div><div id="old"></div></dialog>
+<dialog id="guide"><form method="dialog"><button aria-label="Kapat">×</button></form><h2>Isı alan su hep ısınır mı?</h2>
+<p>Bir arkadaşın “Isı verdiğim sürece sıcaklık artar” diyor. Önce kendi düşünceni deftere yaz. Buzla başla. Sonraki ölçüm düğmesiyle adım adım ilerle. Erime sürerken iki sıcaklık ve kütle kaydı al. Sıvı miktarı değişti mi?</p>
+<p>Isı akışını tersine çevir. Donma sırasında neler oluyor? Aynı denemeyi kaynama ve yoğuşma için yap. Isıtma gücünü değiştirince süre ve sıcaklıktan hangisinin değiştiğine bak.</p>
+<p>25 g saf suyla başla. Başlangıçtan Su’yu seç ve 5 g buz bırak. Bir küp daha bırakırsan ikisi de erir mi? Küp eklerken ısıtıcı ve soğutucu durur. Kap ısı alışverişine katılmaz. Model dengeyi doğrudan gösterir. Saat yalnızca ısıtma ve soğutma süresini sayar. Basınç 1 atm’dir. Düzenek buharı da toplar. Çevreye enerji kaybı ve kaynamadan önceki yüzey buharlaşması bu masada ihmal edilir. Kapta kalan buz ve su temsili çizilir. Buz yüzerken büyük bölümü suyun içinde kalır. Erime ve donma arasında tersinir bir kütle modeli kullanılır. Gerçek buzun şekli ve donma sırasında oluşacağı yer farklı olabilir. Kütleleri renkli şeritten ve sayılardan izle. Su buharı görünmez. Beyaz sis çok küçük sıvı damlacıklarıdır.</p>
+<h3>Haritanı tamamla</h3>
+<p>Her ölçümden sonra değişimin yönünü bir okla defterine çiz. Katıdan sıvıya ve sıvıdan gaza giden yolu, sonra tersini göster. Pencere deneyinde doğrudan katı ile gaz arasındaki iki oku da ara. Hangi oklarda su ısı alıyor, hangilerinde ısı veriyor?</p>
+<p>Güç, her saniye aktarılan enerji miktarıyla ilgilidir. Süre hızlandırılmıştır. Sonraki ölçüm düğmesi en yakın gözlem anına götürür. Farklı gözlemler arasındaki süre eşit olmak zorunda değildir.</p>
+<h3>Kış penceresi</h3>
+<p>Camın sıcaklığı sabit tutulur. Nemli hava seçildiğinde başlangıçta kuru olan cam yüzeyinde su buharı fazladır. Kuru hava seçildiğinde camın üzerinde önceden su damlaları veya kırağı vardır. Hava yüzeyden su alabilir. Görünümler örnektir, süre ve miktar ölçülmez.</p>
+<p>Buharlaşma sıvının yüzeyinde kaynamadan da gerçekleşebilir. Kaynama sıvının içinde de buhar kabarcıklarının oluşmasıdır. Sabit basınçta saf su belirli bir sıcaklıkta kaynar. Buz doğrudan gaz hâline geçerse süblimleşme, gazdan doğrudan buz oluşursa kırağılaşma olur.</p></dialog>
+<script src="../hal/enerji.js"></script><script src="su.js?v=b02d428d02"></script><script src="buz.js?v=d74eeb13df"></script></body></html>

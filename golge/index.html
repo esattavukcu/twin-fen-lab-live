@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="tr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gölge Perdesi</title>
+<link rel="stylesheet" href="../enerji/enerji.css"><style>
+/* Reserve the two views and limit cutout size during the first paint. */
+main{background:#30171b;grid-template-columns:56% 44%;grid-template-rows:100%}
+#rig,#theatre{position:relative;min-height:0;min-width:0}
+#light,#screen{position:absolute;inset:0;width:100%;height:100%}
+#props{display:flex;flex:1;min-width:0}
+#props img{max-height:3.4em;max-width:100%;object-fit:contain}
+</style>
+<link rel="stylesheet" href="golge.css?v=1745c9b07a">
+<script defer src="model.js?v=a8f980f027"></script><script defer src="golge.js?v=a4a6a501aa"></script>
+<style>@media(min-width:1100px) and (min-height:640px){header nav,.tools{gap:8px}}</style><link rel="stylesheet" href="../tahta.css?v=69"></head>
+<body>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5Q17 3 12 6v15"/></symbol>
+<symbol id="restart" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 9"/></symbol>
+<symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 11v6M12 7v.1"/></symbol>
+<symbol id="camera" viewBox="0 0 24 24"><path d="M9 4h6l2 3h5v13H2V7h5z"/><circle cx="12" cy="13" r="4"/></symbol>
+<symbol id="cross" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+<symbol id="rays" viewBox="0 0 24 24"><path d="m4 12 17-8M4 12h17M4 12l17 8"/><circle cx="4" cy="12" r="2"/></symbol>
+<symbol id="trace" viewBox="0 0 24 24"><rect x="3" y="3" width="13" height="13" rx="3" stroke-dasharray="3 4"/><rect x="9" y="9" width="12" height="12" rx="3"/></symbol>
+</svg>
+<header>
+<h1><svg viewBox="0 0 46 36"><path stroke="var(--gold)" d="M4 18 39 3M4 18l35 15M39 3v30" stroke-width="3"/><circle fill="var(--gold)" stroke="none" cx="5" cy="18" r="5"/><path d="M24 10v16" stroke="var(--mint)" stroke-width="5"/></svg>Gölge Perdesi</h1>
+<nav><button id="bench" aria-pressed="true">Düzenek</button><button id="front" aria-pressed="false">Perdeyi büyüt</button><button id="sketch">Işın çiz</button></nav>
+<div class="tools">
+<button id="bookBtn" aria-label="Defterim"><svg><use href="#book"/></svg><span>Defterim</span><b id="count">0</b></button>
+<button id="reset" aria-label="Düzeneği sıfırla"><svg><use href="#restart"/></svg></button>
+<button id="help" aria-label="Nasıl kullanılır?"><svg><use href="#info"/></svg></button>
+</div></header>
+<main>
+<div id="rig">
+ <h3>Yandan görünüm</h3>
+ <canvas id="light" aria-label="Yandan görünümde ışık kaynağını ve cismin tutacağını sürükle. Alt sürgülerle de konum seçebilirsin."></canvas>
+ <button id="grow">Boy · 10 cm</button><button id="lock">Sabitle</button><div id="tip">Cismi veya lambayı sürükle</div>
+</div>
+<div id="theatre">
+ <h3>Perdeye önden bakış</h3>
+ <canvas id="screen" aria-label="Perdede oluşan tam gölge"></canvas>
+ <div id="measure">Gölge <b id="size"></b></div>
+</div>
+<div id="alert" role="status"></div>
+</main>
+<section class="review" aria-label="Uzaklıklar">
+ <label>Işık kaynağı <output id="distance" for="lamp object"></output><input type="range" min="0" max="75" value="10" id="lamp" aria-label="Işık kaynağının raydaki yeri"></label>
+ <label>Cisim <output id="behind" for="object"></output><input type="range" min="30" max="110" value="55" id="object" aria-label="Cismin raydaki yeri"></label>
+ <button id="raysBtn" aria-pressed="true"><svg><use href="#rays"/></svg>Işınlar</button>
+</section>
+<footer>
+ <div id="props" role="group" aria-label="Cisimler"></div>
+ <button id="compare" title="Önceki gölgenin izini göster veya kaldır" aria-pressed="false"><svg><use href="#trace"/></svg><span>İz bırak</span></button>
+ <button id="save" aria-label="Ölçümü al"><svg><use href="#camera"/></svg><span>Ölçümü al</span></button>
+</footer>
+<dialog aria-labelledby="heading"><div class="head"><h2 id="heading"></h2><button id="close" aria-label="Kapat"><svg><use href="#cross"/></svg></button></div><div id="body"></div></dialog>
+<template id="instructions">
+<b>Gölgeyi büyüt</b>
+<p>Bir kukla seç. Işık kaynağını sabit tut ve kuklayı ona yaklaştır. Solda ışığın kenarlardan nasıl geçtiğini, perdede de gölgenin boyunu izle. Bu defa kuklayı sabit tutup yalnızca ışığı taşı.</p>
+<b>Aynı ekranı iki yönden gör</b>
+<p>Yandan görünümde ince, opak kuklanın kenarını görürsün. İki sarı ışın, en üst ve en alt noktalardan geçen ışınların yandan görünümüdür. Sağdaki perdeye ışık kaynağının olduğu taraftan bakıyorsun. Çubuk ve tutacaklar modelde ışığı engellemez.</p>
+<b>İki gölgeyi karşılaştır</b>
+<p>İz bırak ile o anki gölgeyi turkuaz renkle işaretle. Boy düğmesiyle kuklayı küçült. Lambaya dokunmadan gölgeyi turkuaz ize tam oturtabilir misin? Turkuaz iz, önceki konumu gösterir. Ölçümü al ile iki denemeni kaydet. Defterde bir kayda dokunarak düzeneğini yeniden kurabilirsin.</p>
+<b>Gölgeyi ışınlarla çiz</b>
+<p>Kare veya daireyi seç. Işın çiz’e dokun. Yandan görünümdeki ışık noktasından başlayıp perdeye doğru sürükle. İstersen doğrudan perde üzerinde iki noktayı işaretle. Işık noktasından çıkan iki ışını cismin üst ve alt uçlarına değecek şekilde perdeye kadar uzat. Karede veya dairede perdedeki iki nokta arasını karala. Işınlar düğmesiyle çizimini karşılaştır.</p>
+<b>Modelin sınırları</b>
+<p>Tek noktasal ışık kaynağı kullanılır. Kuklalar ve perde birbirine paraleldir. Cisim boyunu 5, 10 veya 12 cm seçebilirsin. Cisim, üzerine düşen ışığı geçirmez. Işığın doğrudan ulaşamadığı bölgede tam gölge oluşur. Yandan görünüm ile önden görünümün ekrandaki büyütmeleri farklı olabilir.</p>
+</template>
+</body></html>

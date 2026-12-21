@@ -1,0 +1,50 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ayna Sahnesi</title><link rel="stylesheet" href="ayna.css?v=017a3c3c1d"><link rel="stylesheet" href="../tahta.css?v=69"></head>
+<body data-key="yansima">
+<header><h1><svg viewBox="0 0 32 32"><path d="M2 24h28M4 7l12 17L28 7M16 2v4m0 5v4m6-7 6-1 1 6"/></svg>Ayna Sahnesi</h1>
+<nav><button id="free">Serbest</button><button id="draw">Işını çiz</button><button id="aim">Yıldızı yak</button></nav>
+<button id="book"><svg viewBox="0 0 24 24"><path d="M12 6Q7 2 2 5v15q5-3 10 0 5-3 10 0V5q-5-2-10 1v14"/></svg><span>Defterim</span><b id="count">0</b></button>
+<button id="undo" aria-label="Geri al" title="Geri al">↶</button><button id="reset" aria-label="Sıfırla" title="Sıfırla">↻</button><button id="help" aria-label="Deney rehberi">?</button>
+</header>
+<main id="stage">
+<canvas id="scene" aria-label="Sürüklenebilir fener, düz ayna ve yüzeye dik normal"></canvas>
+<div id="in"><span>Gelme</span><b id="inc"></b></div>
+<div id="out"><span>Yansıma</span><b id="ref"></b></div>
+<button id="pulse">Işığı izle</button><div id="normal">Aynaya dik çizgi (normal)</div><button id="special" hidden>Tahminimi sına</button><button id="fx" aria-pressed="false">Efekt kapalı</button>
+</main>
+<div id="bar"><span id="message" role="status"></span><button id="pinStar" hidden>Yıldızı kilitle</button><button id="trace">İzi tut</button><button id="align">Dik gönder</button><button id="toggle">Açıölçer</button></div>
+<footer><label>Fener<input id="angle" type="range" step="1" min="-60" max="60"></label>
+<label>Ayna<input type="range" id="mirror" step="1" min="-12" max="12"></label>
+<label id="student">Çizimim<input type="range" id="guess" step="1" min="-86" max="86"></label>
+<label id="deco">Yıldız<input type="range" id="star" step="1" min="22" max="65"></label>
+<button id="save">Ölçümü al</button></footer>
+<dialog id="panel" aria-labelledby="heading">
+<div class="top"><h2 id="heading">Ölçüm defterim</h2><button id="close" aria-label="Kapat">×</button></div>
+<section id="guide">
+<h3>Bir ışık gösterisi tasarla</h3>
+<p>İzi tut ile ilk ışının yolunu ve eski normali kesikli çizgilerle bırak. Tek bir ayarı değiştirip karşılaştır. Feneri tutup sağa veya sola taşı. Aynanın ucundaki halkaları sürükleyerek aynayı eğ. Ekranın altındaki ayarları da kullanabilirsin. Sarı ok aynaya gelen, turkuaz ok aynadan ayrılan ışının yönünü gösterir. İki renk, aynı ışığın izlediği yolu ayırt etmek içindir.</p>
+<h3>Yansıyan ışını önce sen çiz</h3>
+<p>Işını çiz’e dokun. Yansıyan ışının geçeceğini düşündüğün yere dokun veya beyaz noktadan başlayarak çiz. Mor kesikli çizgi senin tahminin. Tahminimi sına ile ışını görünür yap. Tahminini ve ölçümü birlikte kaydet.</p>
+<h3>Yıldızı yak</h3>
+<p>Yıldızı sağdaki hareket alanında sürükle. Feneri solda bırakıp yalnız aynayı çevir. Yansıyan ışını yıldızın orta halkasına yönelt. Hedefe yaklaşamazsan fenerin yerini değiştir. Aynı hedefe farklı fener ve ayna konumlarıyla ulaşabilir misin?</p>
+<h3>Arkadaşının çizimine bak</h3>
+<p>Biriniz feneri sabit tutsun. Diğeriniz önce aynayı döndürsün, sonra ışının yolunu çizsin. Aynı fener konumunda iki ayrı ayna eğimi için çizimleri saklayın. Defterde iki küçük çizimi yan yana düşünün. Hangi doğru yer değiştirdi? Işının yönünü açıklamak için hangi ölçümleri kullanabilirsiniz?</p>
+<h3>Bir veri seti oluştur</h3>
+<p>En az üç farklı açıyla ölçüm al. Bir arkadaşınla defterde satırları seçin. Açıyı ölçerken aynayı mı, yüzeye dik doğruyu mu başlangıç almak gerekir? Aynayı eğdiğinde bu doğruya ne olur? Dik gönder ile ışının geliş ve dönüş yollarına bak.</p>
+<details><summary>Terimler ve sınırlar</summary>
+<p>Normal, ışının aynaya değdiği noktada yüzeye dik olan doğrudur. Ekrandaki iki açı normalden ölçülür. Işınlar ve normal aynı düzlemdedir. Burada tek ışın ve düz, düzgün yansıtıcı bir yüzey kullanılır. Görüntü oluşumu ve ışığın şiddeti modellenmez. Yıldızın ortasındaki halka sonlu genişlikte bir hedeftir.</p>
+<p>Fenerin, aynanın ve yıldızın boyutları dokunmayı kolaylaştırmak için büyütüldü. Açıölçerde iki büyük çizgi arası 10°, küçük çizgiler arası 5°’dir. Dik gelen ışın aynı yoldan geri döner. Bu durumda okların yönüne dikkat et.</p></details>
+</section>
+<section id="journal">
+<label>Ölçmeden önce tahminim<textarea id="idea" rows="2" maxlength="350" placeholder="Aynayı çevirirsem normal ve yansıyan ışın…"></textarea></label>
+<button id="resume">Sahneye dön</button>
+<h3>Ölçümlerim</h3>
+<p>Birlikte inceleyeceğin satırların numaralarına dokun. Küçük çizimde sarı gelen, turkuaz yansıyan ışın, varsa mor çizgi senin tahminin. Kur ile bir denemeyi yeniden açabilirsin.</p>
+<div id="rows"></div>
+<p id="feedback" role="status"></p>
+<label>Kanıtım ve açıklamam<textarea rows="3" id="comment" maxlength="540" placeholder="Ölçümlerimde hangi örüntüyü gördüm? Normal ve iki ışın arasındaki ilişkiyi kayıtlarımla nasıl açıklarım?"></textarea></label>
+<button id="write">Veri setini ve yorumumu sakla</button>
+<p id="storage"></p><section id="notes"></section>
+</section></dialog>
+<script src="aynam.js?v=63c9c4fb40"></script><script src="sahne.js?v=5fe45e02da"></script>
+</body></html>

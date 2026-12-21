@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="tr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tutulma Atölyesi · Twin</title>
+<link rel="stylesheet" href="lab.css?v=dcb8f79ef1">
+<script defer src="geometry.js?v=f503c2730b"></script><script defer src="camera.js"></script><script defer src="scene.js?v=f089f25934"></script><script defer src="lab.js?v=37c42bc50c"></script><link rel="stylesheet" href="../tahta.css?v=69"></head>
+<body>
+<svg aria-hidden="true" width="0" height="0" style="position:absolute">
+<defs>
+<symbol id="eye" viewBox="0 0 24 24"><path d="M2 12Q12-4 22 12Q12 28 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="cube" viewBox="0 0 24 24"><path d="m2.8 7 9.2-5 9.2 5v10l-9.2 5-9.2-5ZM3 7l9 5 9-5m-9 5v10M7.5 4.5l9 5"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M5 18V5q0-2 2-2h13v18H7q-4-1-1-4h14M3 7h4m-4 4h4M3 15h4m4-8h5m-5 4h4"/></symbol>
+<symbol id="reset" viewBox="0 0 24 24"><path d="M3.2 10A9 9 0 1 1 4 17M3 4v6h6"/></symbol>
+<symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 16v-5h-1m1-3.5v-.1"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol>
+<symbol id="swap" viewBox="0 0 24 24"><path d="M3 8h17l-5-5m6 13H4l5 5"/></symbol>
+<symbol id="x" viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19"/></symbol>
+<symbol id="target" viewBox="0 0 24 24"><path d="M2 12h20M9 5l3 3 3-3m-6 14 3-3 3 3"/></symbol>
+</defs></svg>
+<main>
+<nav><div class="modes" aria-label="Çalışma alanı">
+<button id="observe"><svg><use href="#eye"/></svg>Gözlem</button>
+<button id="model"><svg><use href="#cube"/></svg>Model kur</button></div>
+<div class="actions"><button id="ruler" aria-label="Ölçüler" title="Çapları ve uzaklıkları karşılaştır"><svg viewBox="0 0 24 24"><path d="M2 7h20v10H2zM6 7v5m4-5v3m4-3v5m4-5v3"/></svg><span>Ölçüler</span></button>
+<button id="notebook" aria-label="Defterim"><svg><use href="#book"/></svg><span>Defterim</span><b id="count">0</b></button>
+<button id="again" aria-label="Düzeneği sıfırla" title="Düzeneği sıfırla"><svg><use href="#reset"/></svg></button>
+<button id="about" aria-label="Model hakkında" title="Model hakkında"><svg><use href="#info"/></svg></button></div>
+</nav>
+<section class="lab">
+<div id="space">
+<canvas id="system" aria-label="Güneş, Dünya ve Ay’ın yandan görünümü"></canvas>
+<header><button id="scale" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6m-14-11h6"/><path id="zoomIn" d="M10 7v6"/></svg><span>Gerçek ölçek</span></button>
+<label id="orbit">Dünya–Ay<select id="distance" aria-label="Dünya ile Ay arasındaki uzaklık"><option value="0">363.300 km</option><option value="1">384.400 km</option><option value="2">405.500 km</option></select></label>
+<button id="shade" aria-pressed="true"><i></i>Gölge</button><button id="wide" hidden>Güneş’i göster</button></header>
+<div class="scaleNote" id="scaleNote" role="status">Deney görünümü · Boyutlar ve uzaklıklar temsilidir.</div>
+<div class="hint" id="hint"></div>
+</div>
+<div id="sky">
+<canvas id="view" aria-hidden="true"></canvas>
+<header><strong id="skyTitle">Dünya’dan</strong><button id="rim">İzi tut</button><select id="observer" aria-label="Gözlem noktası"><option value="0">Merkez</option><option value="15">Üst 15°</option><option value="-15">Alt 15°</option><option value="45">Üst 45°</option><option value="-45">Alt 45°</option></select><span id="filter">Güneş filtreli</span></header>
+<div id="finding" aria-live="polite" aria-atomic="true"><strong id="result"></strong><span id="detail"></span></div>
+</div>
+</section>
+<footer>
+<div class="phase"><label id="phaseLabel">Ay’ın evresi</label>
+<div class="toggle"><button id="near"><i></i><span>Yeni ay</span></button><button id="far"><i></i><span>Dolunay</span></button></div></div>
+<div id="height"><label for="move">Hizadan sapma <span id="position" aria-hidden="true"></span></label>
+<div class="slider"><button id="lower" aria-label="Ay’ı aşağı kaydır">↓</button>
+<div class="track"><input type="range" min="-11000" max="11000" step="1" value="1700" id="move"></div>
+<button id="higher" aria-label="Ay’ı yukarı kaydır">↑</button>
+<button id="align" title="Ay’ı hizala"><svg><use href="#target"/></svg>Hizala</button></div></div>
+<div id="build" hidden><label id="buildLabel">Önce hangi cisim gelsin?</label>
+<div class="toggle"><button id="earth"><i></i>Dünya</button><button id="moon"><i></i>Ay</button></div></div>
+<div id="submit"><button id="switch" hidden><svg><use href="#swap"/></svg>Yer değiştir</button>
+<button id="save" class="gold"><svg><use href="#plus"/></svg><span>Gözlemi kaydet</span></button></div>
+</footer>
+</main>
+<dialog id="sheet" aria-labelledby="title"><header><strong id="title"></strong><button id="close" aria-label="Kapat"><svg><use href="#x"/></svg></button></header><div id="content"></div></dialog>
+<div id="message" role="status" hidden></div>
+<template id="explain">
+<h3>Gölge kimin üzerine düşüyor?</h3>
+<p><b>Güneş tutulması</b> yeni ayda, Ay’ın gölgesi Dünya’ya düştüğünde gerçekleşir. Gündüz tarafında gölgenin geçtiği dar bir alanda tam ya da halkalı, çevresinde parçalı tutulma görülebilir. Başka bir yerde Güneş hiç örtülmeyebilir.</p>
+<p><b>Ay tutulması</b> dolunayda, Ay Dünya’nın gölgesinden geçerken gerçekleşir. Dünya’nın gece tarafında Ay’ın ufkun üzerinde olduğu yerlerden izlenebilir. Ay’ın normal evrelerini Dünya’nın gölgesi oluşturmaz. Evreler, Ay’ın aydınlık yarısının ne kadarını gördüğümüze bağlıdır.</p>
+<h3>Neden her ay olmuyor?</h3>
+<p>Ay’ın yörünge düzlemi, Dünya’nın Güneş çevresindeki yörünge düzlemine göre yaklaşık 5,1° eğiktir. Bu iki düzlemin kesişim çizgisine yakın bir yerde yeni ay ya da dolunay olduğunda tutulma gerçekleşebilir. Diğer aylarda gölge hedefi ıskalar.</p>
+<p>Ay’ı sürükleyerek farklı aylarda mümkün olan hizalanmaları karşılaştırıyorsun. Ay gerçekte aşağı yukarı düz bir çizgide hareket etmez. Sürgü, ekliptik düzlemine olan dik uzaklığın sadece tutulma çevresindeki ±11.000 km’lik bölümünü gösterir. Yörünge eğimi bu sırada değişmez.</p>
+<h3>Güneş çok büyük. Ay onu nasıl örtebilir?</h3>
+<p>Ay çok daha yakın olduğu için gökyüzünde Güneş’le neredeyse aynı büyüklükte görünür. Yeni ayı seçip hizala. Ay’ı uzaklaştır. Ay’ın gerçek çapı sabit kalırken görünür çapı küçülür. Güneş’in kenarı halka olarak kalabilir.</p>
+<p>Doğrudan Güneş ışığının kesildiği yer tam gölgedir. Yarı gölgede ışığın bir kısmı ulaşır. Ay’ın tam gölge konisinin ucundan daha ileride Güneş’in kenarları görünür. Tam Ay tutulmasında ise Dünya atmosferinden süzülüp kırılan ışık Ay’a bakır rengi verebilir.</p>
+<h3>Ölçekle ne değişir?</h3>
+<p>Deney görünümünde uzaklıklar kısaltılır ve Güneş küçültülür. Dünya ile Ay’ın çap oranı korunur. Gerçek ölçek görünümünde çaplar ve uzaklıklar aynı oranda çizilir. Önce Dünya ve Ay görünür. Güneş’i de kadraja almak için Güneş’i göster düğmesine dokun. Konumlar ve Dünya’dan gördüğün tutulma değişmez.</p>
+<h3>Bu modelde neler sabit?</h3>
+<p>Yeni ayda Hizala’ya bas. Merkez, Üst 15° ve Üst 45° noktalarından Güneş’i karşılaştır. Merkez, Dünya yüzeyinde Güneş’in tam tepede olduğu noktadır. Açılar, kesitte bu noktadan Dünya’nın merkezi etrafında ölçülür. Mavi işaret, Dünya yüzeyindeki gözlemciyi gösterir. Evre değişince gündüz ve gece tarafındaki iki ayrı noktadan bakılır. Modelde Güneş–Dünya uzaklığı 1 astronomik birimdir. Cisimler küre kabul edilir. Gölgeler geometrik olarak hesaplanır. Atmosferin gölgeyi genişletmesi, yüzey engebeleri ve yörünge değişimleri hesaba katılmaz. Renk, parlaklık ve hale temsilidir. Bu bir tutulma takvimi değildir.</p>
+<p><b>Güvenlik</b> · Gerçek Güneş’e çıplak gözle bakma. Güneş gözlemine uygun, güvenli bir filtre kullan. Normal güneş gözlüğü yeterli değildir.</p>
+<p>Defter bu sekmede tutulur. Ders bitince Defterim’den kayıtları temizleyebilirsin.</p>
+<p>Kaynaklar · <a href="https://tymm.meb.gov.tr/fen-bilimleri-dersi/unite/409" target="_blank" rel="noopener">MEB · Fen Bilimleri</a> · <a href="https://science.nasa.gov/eclipses/geometry/" target="_blank" rel="noopener">NASA · Tutulmaların geometrisi</a> · <a href="https://science.nasa.gov/eclipses/types/" target="_blank" rel="noopener">Güneş tutulmaları</a> · <a href="https://science.nasa.gov/moon/eclipses/" target="_blank" rel="noopener">Ay tutulmaları</a></p>
+</template>
+</body></html>

@@ -1,0 +1,169 @@
+const $=id=>document.getElementById(id), icons={
+grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+layers:'m2 7 10-5 10 5-10 5L2 7Zm0 5 10 5 10-5M2 17l10 5 10-5',
+mark:'M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-7-5z',
+book:'M12 6q-5-4-10-2v15q5-2 10 2 5-4 10-2V4q-5-2-10 2v15',
+full:'M3 9V3h6m6 0h6v6m0 6v6h-6M9 21H3v-6',
+search:'M18 10.5A7.5 7.5 0 1 1 3 10.5a7.5 7.5 0 0 1 15 0ZM16 16l5 5',
+chev:'m6 9 6 6 6-6',x:'m6 6 12 12M18 6 6 18',play:'M6 4v16l14-8Z',
+video:'M21.5 12A9.5 9.5 0 1 1 2.5 12a9.5 9.5 0 0 1 19 0ZM10 8.5v7l5.5-3.5z',
+clock:'M21.5 12A9.5 9.5 0 1 1 2.5 12a9.5 9.5 0 0 1 19 0ZM12 6v6l4 2',
+flask:'M9 3h6m-5 0v7l-6 9q-1 2 2 2h12q3 0 2-2l-6-9V3M8 14h8'}
+function ico(n,w=20){return '<svg width="'+w+'" height="'+w+'" viewBox="0 0 24 24" fill="'+(n==='play'?'currentColor':'none')+'" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+icons[n]+'"/></svg>'}
+document.querySelectorAll('[data-i]').forEach(el=>el.insertAdjacentHTML('afterbegin',ico(el.dataset.i)))
+const outcomes=units.flatMap(u=>u.goals.map((text,i)=>({text,u,code:'FB.'+u.g+'.'+u.i+'.'+(i+1)})))
+const lookup=code=>outcomes.find(o=>o.code===code), lesson=id=>lessons.find(l=>l.id===id), forCode=code=>lessons.find(l=>l.code===code||l.also===code)
+const labels=l=>[l.code,l.also].filter(Boolean).join(' · ')
+function get(k,init){try{return JSON.parse(localStorage.getItem('twin.'+k))??init}catch{return init}}
+function set(k,v){try{localStorage.setItem('twin.'+k,JSON.stringify(v));return true}catch{return false}}
+let saved=get('pins',[]),page,slide=0,only=false,current='',timer,oldtop=0
+function notify(msg){clearTimeout(timer);$('toast').textContent=msg;$('toast').hidden=false;timer=setTimeout(()=>$('toast').hidden=true,2300)}
+function norm(x){return x.toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i').replace(/[^a-z0-9]/g,'')}
+function btn(label,a,d,icon='',cls=''){return '<button class="'+cls+'" data-op="'+a+'" data-id="'+d+'" aria-label="'+label+'" title="'+label+'">'+(icon?ico(icon):'')+label+'</button>'}
+const start=l=>btn('Deneyi başlat','start',l.id,'play','primary')
+const video=l=>btn('Giriş videosu','video',l.id,'video','soft')
+const info=l=>'<div class="meta"><em>'+lookup(l.code).u.g+'. sınıf</em><span>'+labels(l)+'</span><span>'+ico('clock',17)+l.minutes+' dk</span></div>'
+function hero(){
+ let l=lessons[slide];$('hero').innerHTML='<img src="'+l.id+'.webp'+(l.id==='lamba'?'?v=74':l.id==='ses'?'?v=40':l.id==='surtunme'?'?v=31':l.id==='denge'?'?v=6149e51981':'')+'" alt=""><div class="copy">'+info(l)+'<h1>'+l.title+'</h1><p>'+l.lead+'</p><div class="links">'+start(l)+video(l)+'</div></div><div class="switch">'+Array.from({length:7},(_,i)=>(slide+i-3+lessons.length)%lessons.length).map(j=>'<button aria-pressed="'+(j===slide)+'" aria-label="'+lessons[j].title+' kapağını göster" data-op="show" data-id="'+j+'" class="'+(j===slide?'on':'')+'"></button>').join('')+'</div>'
+}
+function tile(l){
+ const pinned=saved.includes(l.id)
+ return '<article class="tile"><button class="cover" data-op="guide" data-id="'+l.id+'" aria-label="'+l.title+' ders planı"><img src="'+l.id+'.webp'+(l.id==='lamba'?'?v=74':l.id==='ses'?'?v=40':l.id==='surtunme'?'?v=31':l.id==='denge'?'?v=6149e51981':'')+'" alt=""><span class="tag">'+lookup(l.code).u.g+'. sınıf</span><span class="txt"><strong>'+l.title+'</strong><span class="meta"><span>'+l.name+'</span><span>'+ico('clock',16)+l.minutes+' dk</span></span></span></button><button class="pin" data-op="pin" data-id="'+l.id+'" aria-pressed="'+pinned+'" aria-label="'+l.title+(pinned?' kaydını kaldır':' kaydet')+'">'+ico('mark')+'</button><div class="bottom">'+btn('Ders planı','guide',l.id,'book')+'<button aria-label="'+l.title+' deneyini başlat" title="Deneyi başlat" data-op="start" data-id="'+l.id+'">'+ico('play',18)+'</button></div></article>'
+}
+const source=u=>'<a target="_blank" rel="noopener" href="https://tymm.meb.gov.tr/fen-bilimleri-dersi/unite/'+u.id+'">MEB öğretim programında incele</a>'
+const grade=()=>+$('grade').value,q=()=>norm($('find').value.trim())
+function matches(o){let l=forCode(o.code);return (!grade()||o.u.g===grade())&&norm([o.code,o.text,o.u.unit,l?.name,l?.title,l?.lead,ideas[o.code]?.[0]].join(' ')).includes(q())}
+function tools(){
+ $('mapTools').hidden=page!=='harita'
+ $('mapTools').innerHTML=page!=='harita'?'':'<label class="select"><select id="unit" aria-label="Ünite"><option value="">Tüm üniteler</option>'+units.filter(u=>!grade()||u.g===grade()).map(u=>'<option value="'+u.id+'">'+(grade()?'':u.g+'. sınıf · ')+u.i+'. '+u.unit+'</option>').join('')+'</select><i>'+ico('chev')+'</i></label><button aria-pressed="'+only+'" id="only" class="'+(only?'chosen':'')+'">'+ico('flask')+'Atölyesi olanlar</button>'
+ if($('unit')){
+  $('unit').onchange=render
+  $('only').onclick=()=>{only=!only;$('only').classList.toggle('chosen',only);$('only').setAttribute('aria-pressed',only);render()}
+ }
+}
+function render(){
+ let map=page==='harita',fav=page==='kayit',all=page==='atolyeler'
+ $('hero').hidden=!all||!!grade()||!!q()
+ $('items').className=map?'':'grid'
+ $('heading').textContent=map?'Kazanım haritası':fav?'Kaydedilenler':grade()?grade()+'. sınıf atölyeleri':'Tüm atölyeler'
+ let list=lessons.filter(l=>(!fav||saved.includes(l.id))&&(matches(lookup(l.code))||(l.also&&matches(lookup(l.also)))))
+ $('summary').textContent=fav?'Bu tarayıcıda kaydettiğin atölyeler.':''
+ let html=''
+ if(map){
+ const arr=outcomes.filter(o=>matches(o)&&(!$('unit').value||o.u.id===$('unit').value)&&(!only||forCode(o.code)))
+ $('summary').textContent=arr.length+' kazanım · '+new Set(arr.map(o=>forCode(o.code)).filter(Boolean)).size+' atölye hazır. Başlıklar MEB programının kısa özetleridir.'
+ units.forEach(u=>{
+  const rows=arr.filter(o=>o.u===u);if(!rows.length)return
+  const n=rows.filter(o=>forCode(o.code)).length
+  html+='<details class="group" '+(q()||$('unit').value||only||n?'open':'')+'><summary>'+ico('chev')+u.g+'. sınıf · '+u.i+'. '+u.unit+'<span>'+n+' / '+rows.length+' hazır</span></summary>'+rows.map(o=>{
+   const l=forCode(o.code),idea=ideas[o.code]
+   return '<button class="outcome" data-op="'+(l?'guide':'empty')+'" data-id="'+(l?.id||o.code)+'"><small>'+o.code+'</small><b>'+o.text+'</b><span class="'+(l?'ready':idea?'proposal':'')+'">'+(l?l.title:idea?'Fikir · '+idea[0]:'Atölye yok')+'</span></button>'
+  }).join('')+'</details>'
+ })
+ }else html=list.map(tile).join('')
+ let empty=fav&&!saved.length
+ $('items').innerHTML=html||'<div class="empty"><h3>'+(empty?'Henüz bir atölye kaydetmedin.':'Bu seçimle eşleşen sonuç yok.')+'</h3>'+(empty?'Karttaki yer imiyle sık kullandığın deneyleri buraya ekle.':!map?'Diğer öğrenme çıktılarını kazanım haritasında bulabilirsin.':'Aramayı veya sınıf filtresini değiştir.')+btn(empty?'Atölyelere dön':'Filtreleri temizle',empty?'home':'clear','','','soft')+(!map&&!empty?btn('Kazanım haritasında ara','findmap','','layers'):'')+'</div>'
+}
+function initPage(search='',g=0){
+ only=false
+ document.querySelectorAll('nav a').forEach(a=>{a.classList.toggle('active',a.hash==='#'+page);if(a.classList.contains('active'))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})
+ $('grade').innerHTML='<option value="0">Tüm sınıflar</option>'+[5,6,7,8].filter(n=>page==='harita'||lessons.some(l=>lookup(l.code).u.g===n)).map(n=>'<option value="'+n+'">'+n+'. sınıf</option>').join('')
+ $('grade').value=g;$('find').value=search;$('find').placeholder=page==='harita'?'Konu veya kod ara':'Atölye veya kazanım ara'
+ hero();tools();render()
+}
+function modal(title,html){$('modalTitle').textContent=title;$('content').innerHTML=html;if(!$('sheet').open)$('sheet').showModal();$('sheet').scrollTop=0}
+const challenges={
+ "ay": "Ay’ı ilk dördüne getirip görüntüyü tut. Arkadaşın yörüngede aydınlık kısmın aynı büyüklükte, karşı tarafta göründüğü konumu bulsun. İki görüntüyü Güneş’in yönünü göstererek açıklayın.",
+ "yogunluk": "Yağı çıkar. 16 cm³ plastik bloğun kütlesini oku ve suya bırak. Hacim düğmesinden aynı kütlede 8 cm³ özel blok yap. Arkadaşın bu kez bloğun nerede duracağını kapta işaretlesin. Kütle aynı kaldığı hâlde hangi ölçüm değişti?",
+ "isi": "A evini B’ye kopyala. Biriniz yalnızca bir yapı parçasını değiştirsin. Diğeriniz aynı süre sonunda iki evin sıcaklıklarını karşılaştırsın. Hava ısındığında da aynı evi seçer misiniz?",
+ "optik": "Fenerle suya eğik bir ışın gönder. Aynayı suyun içine koy ve ışını yeniden havaya çıkar. İzi tut. Arkadaşın feneri oynatmadan, yalnızca aynayı çevirerek çıkış noktasını değiştirsin. İki izin nerede ayrıldığını gösterin.",
+ "renk": "Bir tişörtün kumaşını kırmızı, yeşil ya da mavi seç. Spot hazırla’ya dokun. Arkadaşın tek bir spot seçerek B ve C’den hangisinin siyah olduğunu bulsun. Hangi ışıkta iki kumaşı ayırt edemediniz?",
+ "tutulma": "Yeni ayı 363.300 km’de hizala. Merkezden gördüğün görüntüyü tut. Arkadaşın Ay’ı oynatmadan gözlem noktasını önce Üst 15°, sonra Üst 45° yapsın. Aynı anda üç gözlemci neden farklı şeyler görüyor?",
+ "kuvvet": "Yüksüz otomobili sola 1 m/s ile başlat. A sağa 3 N, B sağa 1 N olsun. Durduğu an düğmesiyle hareketi dondur. Arkadaşın aracın bir sonraki konumunu işaret etsin. Zamanı ilerletip kuvvet oklarıyla hızın yönünü karşılaştırın.",
+ "stadyum": "Serbest Saha’da Parkurlar’dan Ters tur’u seç. İkiniz de karşılaşacağınız yeri gösterin. Zamanı 17. saniyeye, sonra 34. saniyeye taşıyın. Aynı konumdaki sporcuların o anki hareket yönleriyle başlangıçtan itibaren yer değiştirmelerini karşılaştırın.",
+ "gol": "Buz İskelesi’nde iki saf buz kalıbının içine birer çakıl dondurun. Biriniz batan en ağır kalıbı, diğeriniz yüzen en hafif kalıbı bulsun. Kütleleri 5 g aralıklarla değiştirin. İki ölçümü suyun yoğunluğuyla karşılaştırın.",
+ "enerji": "Topu tek vadide serbest bırak. Arkadaşın zamanı geri alıp inişte ve çıkışta aynı yükseklikte iki an bulsun. Süratleri karşılaştırın. Sürtünmeyi açınca ilk dönüş noktası nerede kaldı?",
+ "mevsim": "Aynı tarih ve aynı yerde çubuğun boyunu yarıya indir. Arkadaşın gölgenin ucunu tahmin etsin. Gölge boyu, ışın açısı ve gündüz süresinden hangileri değişti?",
+ "golge": "10 cm’lik kuklayı kaynaktan 44 cm uzağa koy ve gölgeyi sabitle. Arkadaşın 5 cm’lik kuklayla aynı boyda gölge yapsın. İki kuklanın ışık kaynağına uzaklıklarını karşılaştırın.",
+ "denge": "Mataralar’dan 30 °C kupa hedefini aç. İki suyu ayrı ayrı ölç. Kupaya 50 g’lık porsiyonlarla su ekleyerek hedefi tuttur. Arkadaşın aynı iki suyla başka miktarda 30 °C su hazırlasın. İki tarifteki sıcak ve soğuk su miktarlarını karşılaştırın.",
+ "lamba": "A çadırında ışığı ayarla. Gizemli çadır içinden A’yı gizle. Arkadaşın B’de aynı parlaklığı yakalayınca A’yı açın. Başka bir düzenek de aynı sonucu verebilir mi?",
+ "kollar": "İki ampulü çalıştır. Fırtına’dan sonra hangi yolun açık kaldığını parmağınla izle. Arkadaşın Çizimler’den bağlantıyı değiştirsin. Pil sayısını koruyup aynı arızada hangi ampullerin yandığını karşılaştırın.",
+ "surtunme": "Buzda ilk sürati sabit tutup matı ser. Arkadaşın yalnızca matın uzunluğunu değiştirsin. Matın başladığı yeri değiştirmeden, uzun matla kısa matın aynı yerde durdurabildiği bir sürat bulabilir misiniz?",
+ "direnc": "Tel uzunluğunu ve kalınlığını seçip ölçüm al. Telimi gizle’ye dokun. Arkadaşın bu iki ayarı koruyarak hangi makaranın aynı gösterge değerini verdiğini bulsun. Uzunluğu da değiştirseydi sonuçtan ne kadar emin olabilirdi?",
+ "hal": "Saf suyla ısıtmaya başla ve erime sırasında eğriyi tut. Arkadaşın ısıtıcı gücünü koruyup kütleyi yarıya indirsin. İki eğride erimenin başladığı sıcaklıkla o sıcaklığa ulaşma süresini ayrı ayrı karşılaştırın.",
+ "bezelye": "Aa × Aa çaprazlamasında ilk dört tohumu elde edip grubu tut. Arkadaşın aynı ebeveynlerle yeni baklalar açsın. Yeşil tohumların oranı her dört tohumda bir aynı mı? İkinizin verisini olasılık tablosuyla karşılaştırın.",
+ "yansima": "Yıldızı yak bölümünde yıldızı kilitle. Fenerle aynayı ayarlayıp yıldızı aydınlat. Arkadaşın ikisinin de açısını değiştirerek aynı yıldızı yeniden yaksın. İki düzeneğin her birinde açıları yüzeyin normaline göre gösterin.",
+ "seker": "Bardakların sıcaklığını ve şekerin biçimini eşitle. İlk 10 saniye yalnız A’yı karıştır. Arkadaşın sonraki 10 saniye yalnız B’yi karıştırsın. Her duruşta iki bardaktaki katı şeker miktarlarını karşılaştırın.",
+ "akim": "Bir ve iki pille ölçüm alın. Üçüncü pili takmadan önce arkadaşın grafikte yeni noktanın yerini göstersin. Kontrol etmek için bir pil ekleyip turuncu işareti izleyin. Sonra siz yer değiştirin.",
+ "is": "Teslim noktasına önce yukarı, sonra yana giderek ulaş. Arkadaşın aynı yükü bu kez önce yana, sonra yukarı götürsün. Sevk fişinde kaldırma kuvvetinin işini karşılaştırın. Yatay kısımda kuvvetin yönü neydi?",
+ "mercek": "Odak avını aç. Paralel ışınları halkanın içinde buluştur. Arkadaşın ışık demetini daraltsın. Kesişme noktası da kaydı mı? Yeni bir halka deneyip hangi ayarın odağı değiştirdiğini gösterin.",
+ "ses": "Oda tasarla bölümünde biriniz konuşma odasına, diğeriniz yankı galerisine uygun yüzeyler seçsin. Aynı sesi iki odada da deneyin. Geri dönmeyen ses enerjisinin ne kadarının iletildiğini karşılaştırın.",
+ "tepkime": "İki hidrojen çiftiyle bir oksijen çifti seç. Kendim kurayım bölümünde iki su molekülü oluştur. Modeli sınamadan tahtayı arkadaşına bırak. Bir gruptaki hidrojenle öbür gruptaki oksijenin yerini değiştirip modeli sınasın. Toplam atom sayısı aynıysa hangi kanıt iki modelin farklı olduğunu gösterir?",
+ "sogurma": "Aynı koşullarda farklı kılıflarla sıcaklıkları ölçün. Biriniz kılıfları değiş tokuş etsin. Yeni denemede aynı süre boyunca sıcaklık değişimlerini izleyin. Daha fazla ısınan taraf kılıfla birlikte yer değiştiriyor mu?",
+ "genlesme": "Küreyle halkayı 20 °C’ye getir. Biriniz halkanın iç çapına eşit küreyi, diğeriniz biraz daha küçük küreyi denesin. Çapları büyütüp aradaki boşluğu inceleyin. Sadece halkayı ısıtırsanız ne olur?",
+ "buz": "25 g suya 5 g’lık bir buz küpü bırak. Sıcaklığı ve kalan buzu kaydet. Arkadaşın ikinci küpü eklesin. Sıcaklık aynı miktarda mı düştü? İki ölçüm arasındaki farkı eriyen buz miktarıyla açıklayın.",
+ "kutle": "Dünya’da bir yükü yaya asıp yay izini tut. Arkadaşın aynı yükü Ay’a götürsün. İki uzamayı ve kütle sayılarını karşılaştırın. Ardından Dünya’ya dönüp ilk iz ile yeni ölçümü üst üste getirin.",
+ "isin": "Işığı yakala’ya dokun. Biriniz feneri hedefe yöneltsin, diğeriniz kartları kaydırarak ışığa yol açsın. Bir tek kartı biraz oynatın. Işığın son ulaştığı yeri parmağınızla gösterin."
+}
+function guide(l,tab='guide'){
+ let o=lookup(l.code)
+ let tabs='<div class="tabs">'+[['guide','Ders planı'],['activity','Sınıf etkinliği'],['proof','Kazanım']].map(([a,n])=>btn(n,a,l.id,'',tab===a?'on':'')).join('')+'</div>'
+ const list=arr=>'<ol>'+arr.map(s=>'<li>'+s+'</li>').join('')+'</ol>'
+ let html=tab==='guide'?'<h3>'+l.question+'</h3>'+list(l.steps)+'<div class="callout"><b>Öğrenme kanıtı</b><p>'+l.evidence+'</p></div>':tab==='activity'?'<h3>Malzemeler · 10–15 dk</h3><p>'+l.kit+'</p>'+list(l.activity)+'<div class="callout"><b>Grup çalışmasının ürünü</b><p>'+l.result+'</p></div>':'<h3>'+o.u.unit+'</h3><p>'+l.goal+'</p><h3>Kavram yanılgısına dikkat</h3><p>'+l.mis+'</p><h3>Gözlem ölçütü</h3><p>'+l.evidence+'</p>'+source(o.u)
+ if(tab==='proof'&&l.id==='tutulma'&&l.proof)html+='<h3>Beş adımda öğrenci kanıtı</h3>'+list(l.proof.map(([code,name,action])=>'<b>'+code+' · '+name+'</b><br>'+action))+'<h3>Bilimsel denetim</h3><p>Deney görünümünde Güneş küçültülür ve uzaklıklar kısaltılır. Gerçek ölçek düğmesiyle çapları ve uzaklıkları aynı ölçekte karşılaştırın. Güneş’i göster seçeneğiyle üç cismi kadraja alın. Dünya’dan görünüm her iki geçişte sabit kalmalıdır. Çaplar ortalama yarıçaplardan, uzaklıklar merkezlerden hesaplanır. Güneş uzaklığı 1 astronomik birim kabul edilir. Model tarih tahmini yapmaz.</p><p>İki kontrol örneği deneyin. Merkez gözlem noktası seçiliyken tam hizada ve yeni ayda 363.300 km için tam, 405.500 km için halkalı Güneş tutulması görünür. Dolunayda aynı uzaklıklarda tam Ay tutulması görülür. 11.000 km sapmada ikisi de gerçekleşmez.</p><p>Alan uzmanı incelemesi ve gerçek sınıfta deneme ayrıca kaydedilmelidir.</p><p><a href="https://science.nasa.gov/eclipses/geometry/" target="_blank" rel="noopener">NASA · Tutulma geometrisi</a></p>'
+ if(tab==='proof'&&l.science)html+='<h3>Öğrencinin göstereceği kanıtlar</h3>'+list(l.proof.map(([code,name,action])=>'<b>'+code+' · '+name+'</b><br>'+action))+'<h3>Bilimsel denetim</h3><p>'+l.science+'</p>'+(l.reference?'<a href="'+l.reference+'" target="_blank" rel="noopener">MEB · Öğretim programı</a>':l.id==='golge'?'<a href="https://tymm.meb.gov.tr/fen-bilimleri-dersi/unite/399" target="_blank" rel="noopener">MEB · Tam gölgenin oluşumu</a>':l.id==='mevsim'?'<a href="https://science.nasa.gov/earth/facts/" target="_blank" rel="noopener">NASA · Dünya’nın eğikliği ve dolanması</a>':l.id==='enerji'?'<a href="https://tymm.meb.gov.tr/fen-bilimleri-dersi/unite/429" target="_blank" rel="noopener">MEB · Kuvvet ve Enerjiyi Keşfedelim</a>':l.id==='gol'?'<a href="https://www.usgs.gov/water-science-school/science/water-density" target="_blank" rel="noopener">USGS · Suyun yoğunluğu</a>':l.id==='stadyum'?'<a href="https://www.physicsclassroom.com/class/1DKin/Lesson-1/Speed-and-Velocity" target="_blank" rel="noopener">The Physics Classroom · Sürat ve hız</a>':'<a href="https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/newtons-laws-of-motion/" target="_blank" rel="noopener">NASA · Newton’un hareket yasaları</a>')
+ if(tab==='guide'&&challenges[l.id])html+='<h3>Bir arkadaşınla dene</h3><p>'+challenges[l.id]+'</p>'
+ modal(l.title,info(l)+tabs+html+'<div class="links">'+(current?btn('Deneye dön','return',l.id,'','primary'):start(l))+video(l)+'</div>')
+}
+function clip(l){
+ modal(l.title+' · Giriş','<video controls muted playsinline autoplay src="'+l.id+'.mp4'+(l.id==='lamba'?'?v=74':l.id==='ses'?'?v=40':l.id==='surtunme'?'?v=31':l.id==='denge'?'?v=2fefc28da3':'')+'" aria-label="'+l.name+' giriş videosu"></video><details><summary>Yazılı anlatım · 24 sn</summary><p>'+l.caption+'</p></details><h3>'+l.question+'</h3><div class="links">'+(current?btn('Deneye dön','return',l.id,'','primary'):start(l))+btn('Ders planı','guide',l.id,'book','soft')+'</div>')
+}
+function launch(id){
+ if(current===id)return
+ current=id;oldtop=scrollY;$('playing').textContent=labels(lesson(id))+' · '+lesson(id).name
+ $('stage').hidden=false;document.body.classList.add('live');document.querySelector('main').inert=true;document.querySelector('header').inert=true
+ const frame=document.createElement('iframe');frame.id='sim';frame.title=lesson(id).title;frame.allowFullscreen=true;frame.src=id==='golge'?'golge/index.html?v=70':id==='mevsim'?'mevsim/index.html?v=70':id==='enerji'?'enerji/index.html?v=70':id==='tutulma'?'tutulma/index.html?v=70':id==='renk'?'renk/index.html?v=71':id==='optik'?'optik/index.html?v=70':id==='isi'?'isi/index.html?v=70':id==='yogunluk'?'yogunluk/index.html?v=70':id==='ay'?'ay/index.html?v=70':id==='ayirac'?'ayirac/index.html?v=70':id==='isin'?'isin/index.html?v=70':id==='kutle'?'kutle/index.html?v=70':id==='buz'?'buz/index.html?v=70':id==='genlesme'?'genlesme/index.html?v=73':id==='sogurma'?'sogurma/index.html?v=72':id==='tepkime'?'tepkime/index.html?v=72':id==='ses'?'ses/index.html?v=72':id==='mercek'?'mercek/index.html?v=72':id==='is'?'is/index.html?v=72':id==='akim'?'akim/index.html?v=79'+(location.hash.endsWith('/kur')?'#kur':''):id==='seker'?'seker/index.html?v=72':id==='yansima'?'yansima/index.html?v=72':id==='bezelye'?'bezelye/index.html?v=72':id==='hal'?'hal/index.html?v=72':id==='direnc'?'direnc/index.html?v=73':id==='surtunme'?'surtunme/index.html?v=73':id==='kollar'?'kollar/index.html?v=72':id==='lamba'?'lamba/index.html?v=74':id==='denge'?'denge/index.html?v=70':id==='gol'?'gol/index.html?v=70'+(location.hash.endsWith('/iskele')?'#iskele':''):id==='kuvvet'?'kuvvet/?v=70':id==='stadyum'?'stadyum/?v=70'+(location.hash.endsWith('/serbest')?'#serbest':''):id+'/index.html';$('sim').replaceWith(frame);$('leave').focus()
+}
+function finish(){
+ if(!current)return
+ current='';const blank=document.createElement('span');blank.id='sim';$('sim').replaceWith(blank);$('stage').hidden=true;document.body.classList.remove('live');document.querySelector('main').inert=false;document.querySelector('header').inert=false;scrollTo(0,oldtop)
+}
+function route(){
+ $('sheet').close()
+ let hash=location.hash.slice(1),id=hash.split('/')[1]
+ if(hash.startsWith('deney/')&&lesson(id)){if(!page){page='atolyeler';initPage()}launch(id);return}
+ const live=!!current;finish()
+ let name=['kayit','harita'].includes(hash)?hash:'atolyeler'
+ if(live&&page===name)return
+ page=name;initPage(history.state?.query||'',history.state?.grade||0);scrollTo(0,0)
+}
+$('close').onclick=()=>$('sheet').close()
+$('sheet').onclose=()=>{if(!$('sheet').open)$('content').innerHTML=''}
+$('sheet').onclick=e=>{if(e.target===$('sheet')){let b=$('sheet').getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)$('sheet').close()}}
+$('find').oninput=render;$('grade').onchange=()=>{tools();render()}
+$('help').onclick=()=>guide(lesson(current))
+$('leave').onclick=()=>modal('Atölyeden çıkılsın mı?','<p>'+(['tutulma','kuvvet','stadyum','gol'].includes(current)?'Düzenek sıfırlanır. Defterin bu sekmedeki oturum boyunca saklanır.':'Çıkınca bu deneydeki düzenek ve oturum notları sıfırlanır.')+'</p><div class="links">'+btn('Deneye dön','return','','','soft')+btn('Atölyelere dön','exit','','','primary')+'</div>')
+$('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{notify('Tam ekran için tarayıcı menüsünü kullan.')}} 
+document.addEventListener('click',e=>{
+ let a=e.target.closest('[data-op],[data-book]');if(!a)return
+ let {op,id}=a.dataset,l=lesson(id)
+ if(a.hasAttribute('data-book')){location.href='uretim.html';return}
+ if(op==='start'){ $('sheet').close();history.pushState({via:page},'','#deney/'+id);route()}
+ if(op==='show'){slide=+id;hero();$('hero').querySelector('.on').focus({preventScroll:true})}
+ if(op==='pin'){
+  let exists=saved.includes(id);saved=exists?saved.filter(x=>x!==id):saved.concat(id)
+  let ok=set('pins',saved);render();notify(!ok?'Yalnızca bu oturumda saklanır.':exists?'Kayıt kaldırıldı.':'Kaydedilenlere eklendi.')
+ }
+ if(op==='video')clip(l)
+ if(['guide','proof','activity'].includes(op))guide(l,op)
+ if(op==='empty'){
+  const o=lookup(id),idea=ideas[id];modal(o.code,'<p>'+o.u.g+'. sınıf · '+o.u.unit+'</p><h3>'+o.text+'</h3><p>Bu kazanım için henüz bir atölye yok.</p>'+(idea?'<div class="callout"><b>Atölye fikri · '+idea[0]+'</b><p>'+idea[1]+'</p></div>':'')+source(o.u))
+ }
+ if(op==='brief')location.href='uretim.html?kod='+id+'#form'
+ if(op==='exit'){history.replaceState({query:$('find').value,grade:grade()},'','#'+page);route()}
+ if(op==='return')$('sheet').close()
+ if(op==='clear')initPage()
+ if(op==='home')location.hash='atolyeler'
+ if(op==='findmap'){history.pushState({query:$('find').value,grade:grade()},'','#harita');route()}
+})
+addEventListener('hashchange',route);route()

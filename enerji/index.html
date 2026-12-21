@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="tr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Enerji Pisti</title>
+<link rel="stylesheet" href="enerji.css?v=fe88fdcc9d">
+<script defer src="model.js?v=50c294c891"></script><script defer src="enerji.js?v=5c8ab0413a"></script><style>@media(min-width:1100px) and (min-height:640px){header nav,.tools,.frames{gap:8px}}</style><link rel="stylesheet" href="../tahta.css?v=69"></head>
+<body>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5Q17 3 12 6v15"/></symbol>
+<symbol id="restart" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 9"/></symbol>
+<symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 11v6M12 7v.1"/></symbol>
+<symbol id="camera" viewBox="0 0 24 24"><path d="M9 4h6l2 3h5v13H2V7h5z"/><circle cx="12" cy="13" r="4"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4v16l14-8Z"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path stroke-width="5" d="M7 5v14M17 5v14"/></symbol>
+<symbol id="cross" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+</svg>
+<header>
+<h1><svg viewBox="0 0 46 36"><path d="M2 5Q23 64 44 5" stroke-width="4" stroke="var(--mint)"/><circle cx="13" cy="10" r="7" fill="var(--gold)" stroke="#352813"/></svg>Enerji Pisti</h1>
+<nav aria-label="Düzenek"><button data-mode="0">Tek vadi</button><button data-mode="1">Çift vadi</button><button data-mode="2">Sarkaç</button></nav>
+<div class="tools">
+<button id="bookBtn" aria-label="Defterim"><svg><use href="#book"/></svg><span>Defterim</span><b id="count">0</b></button>
+<button id="reset" title="Düzeneği sıfırla" aria-label="Düzeneği sıfırla"><svg><use href="#restart"/></svg></button>
+<button id="help" aria-label="Nasıl kullanılır?"><svg><use href="#info"/></svg></button>
+</div></header>
+<main>
+<div class="board">
+ <div class="ledger" role="group" aria-label="Enerji dağılımı">
+  <div>Potansiyel<strong id="U"></strong></div>
+  <div>Kinetik<strong id="K"></strong></div>
+  <div id="thermal" hidden>Isıl artış<strong id="heat"></strong></div>
+  <div class="total">Toplam<strong id="E"></strong></div>
+  <div class="shares"><i id="uBar"></i><i id="kBar"></i><i id="hBar"></i></div>
+ </div>
+ <div class="live" role="group" aria-label="Anlık ölçümler"><span>Yükseklik<b id="height"></b></span><span>Sürat<b id="speed"></b></span></div>
+</div>
+<div id="field" role="group" aria-label="Topu ray veya sarkaç yayı üzerinde sürükleyip bırak. Klavyeyle bırakma yüksekliğini ayarlayıp Bırak düğmesini kullan.">
+ <svg id="rails" aria-hidden="true"></svg>
+ <svg id="motion" aria-hidden="true"><line id="level"/><g id="chalk"></g><circle id="mark"/><line id="cord"/><circle id="hinge"/></svg>
+ <img id="ball" src="amber.webp" draggable="false" alt="Pistteki top">
+ <div id="hold">Topu sürükle</div>
+ <div id="peak" hidden><button id="less" aria-label="Tepeyi alçalt">−</button><span>Tepe <b id="hill"></b></span><button id="more" aria-label="Tepeyi yükselt">+</button></div>
+</div>
+<div id="alert" role="status"></div>
+</main>
+<section class="review" aria-label="Hareketi incele">
+ <button id="drag" aria-pressed="false"><i></i>Sürtünme</button>
+ <div class="frames"><button data-seek="0">Başlangıç</button><button data-seek="1">İniş</button><button data-seek="2">En alt</button><button data-seek="4">Çıkış</button><button data-seek="3">Dönüş</button></div>
+ <label id="seekLine" hidden><span>İlk dönüşe kadar</span><input id="rewind" aria-label="İlk dönüşe kadar zamanı kaydır" type="range" min="0" max="1000" value="0"></label><button id="slow" aria-label="Oynatma hızı">1×</button>
+</section>
+<footer>
+ <button id="masses" aria-label="Top seç"><img id="chosen" src="amber.webp" alt=""><span id="kg">1 kg</span><svg><use href="#arrow"/></svg></button>
+ <label for="release">Bırakma yüksekliği <output id="meters"></output><input type="range" id="release" min="0" max="5" step="0.1" value="4"></label>
+ <button id="save" aria-label="Ölçümü al"><svg><use href="#camera"/></svg><span>Ölçümü al</span></button>
+ <button id="go" title="Hareketi başlat veya duraklat"><svg><use href="#play"/></svg>Bırak</button>
+</footer>
+<template id="instructions"><b>Topu bırak</b><p>Topu pistte istediğin yere sürükle ve elini kaldır. Sarı çizgi başlangıç yüksekliğini gösterir. Dilersen aşağıdaki sürgüyle yüksekliği ayarlayıp Bırak’a dokun.</p><b>Hareketi yakala</b><p>Alt çubukla topu ilk dönüş noktasına kadar ileri geri sar. Aynı yüksekliği iki tarafta bul. İki noktada sürat aynı mı? Sürtünmeyi açıp bir daha dene.</p><p>İniş ve Çıkış seni ilk çukurun iki yanında aynı yüksekliğe götürür. Süratleri karşılaştır. Sürtünmeyi açınca ne değişiyor? Dönüş, topun yön değiştirdiği ilk andır. Her durakta Ölçümü al. Defterinde bir kayda dokunarak o ana dön.</p><b>Tepeyi aşabilir misin?</b><p>Çift vadide ortadaki tepeyi yükselt. Topu aynı yükseklikten tekrar bırak. Sonra sürtünmeyi aç. Isıl artış, hareket sırasında top ve çevresinin ısıl enerjisindeki artıştır.</p><b>Modelin sınırları</b><p>Yer çekimi ivmesi 10 m/s² alınır. Sürtünme açıkken süratle artan bir direnç uygulanır. Top rayın içinde kayar, dönmez. Sarkaçta ip gergin ve kütlesiz kabul edilir. Sürtünme kapalıyken hava direnci de yoktur. Yükseklik, top merkezinin en alt konumuna göre ölçülür. Top görünürlük için büyütülmüştür. J, enerjinin birimi olan joule’ün simgesidir.</p></template>
+<dialog aria-labelledby="heading"><div class="head"><h2 id="heading"></h2><button id="close" aria-label="Kapat"><svg><use href="#cross"/></svg></button></div><div id="body"></div></dialog>
+</body></html>

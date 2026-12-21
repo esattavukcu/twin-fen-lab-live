@@ -1,0 +1,33 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>Ses Stüdyosu</title><link rel="stylesheet" href="studyo.css?v=3ba99a3e34"/><link rel="stylesheet" href="../tahta.css?v=69"></head>
+<body data-key="ses"><header><h1>Ses Stüdyosu</h1><button id="test">Serbest dene</button><button id="design">Oda tasarla</button><button id="venue" hidden>Konuşma odası</button><button id="notes">Defterim <b id="count"></b></button><button id="mute" aria-label="Sesi aç veya kapat">Ses açık</button><button id="reset" aria-label="Baştan başla">⟲</button><button id="info" aria-label="Stüdyo rehberi">ⓘ</button></header>
+<main><section>
+<div class="rig"><button id="speaker" aria-label="Hoparlörden ses gönder"><img src="../set/hoparlor.webp" alt="Hoparlör"/></button>
+<div id="wall"><button id="part1" aria-label="Birinci yüzeyi seç"><img id="sample1" alt=""/><span id="west"></span></button><button id="part2" aria-label="İkinci yüzeyi seç"><img id="sample2" alt=""/><span id="east"></span></button></div>
+<svg viewBox="0 0 1100 515" aria-hidden="true"><g id="waves"></g></svg>
+<b id="returning"></b><b id="passing"></b><div id="surface"></div><div id="tip" role="status"></div></div>
+<div id="audition"><button id="compare">Taş ve süngeri karşılaştır</button><button id="listen0">▷ Kaynak</button><button id="listen1">▷ Yansıyan</button><button id="listen2">▷ İletilen</button></div>
+</section>
+<aside><div class="row"><h2>Ses enerjisi</h2><button id="power">100 birim</button></div>
+<div class="gauge"><div class="row"><span>← Oda · Yansıyan</span><b id="r"></b></div><div class="track"><i id="bar0"></i></div><small id="amt0"></small></div>
+<div class="gauge"><div class="row"><span>Soğurulan</span><b id="a"></b></div><div class="track"><i id="bar1"></i></div><small id="amt1"></small></div>
+<div class="gauge"><div class="row"><span>→ Komşu · İletilen</span><b id="t"></b></div><div class="track"><i id="bar2"></i></div><small id="amt2"></small></div>
+<div id="results" hidden></div><button id="listenRoom">Odayı seç</button><p id="feedback">Örnek model · Aynı frekans</p>
+<button id="take">Ölçümü al</button></aside></main>
+<footer>
+<div class="choices"><button id="s0"><img src="duz.webp" alt=""/>Düz taş</button><button id="s1"><img src="puruz.webp" alt=""/>Pürüzlü taş</button><button id="s2"><img src="gozenek.webp" alt=""/>Sünger</button><button id="s3"><img src="dokuma.webp" alt=""/>İnce kumaş</button></div>
+<div id="mix"><label for="ratio" id="mixTitle">Birinci yüzey</label><input type="range" id="ratio" min="10" max="90" step="10" value="50"/></div>
+<button id="send">Ses gönder</button></footer>
+<dialog id="book"><form method="dialog"><button aria-label="Kapat">×</button></form><h2>Akustik defterim</h2>
+<p>İki kaydı A ve B olarak seç. Denk koşullarda hangi yüzey daha fazla ses enerjisi yansıttı? Bir kayıt odası için neyi değiştirirdin?</p><p id="comparison"></p>
+<label>Odam için kararım ve kanıtım<textarea id="note" rows="2" maxlength="500" placeholder="Geri dönen sesi azaltmak için… Ölçümlerimden biliyorum, çünkü…"></textarea></label>
+<label>Komşuya giden ses için hangi paneli seçerdim? Neden?<textarea id="adjacent" rows="2" maxlength="500"></textarea></label><div class="scroll"><table><thead><tr><th>Seç</th><th>Yüzey</th><th>Gelen</th><th>Yansıyan</th><th>Soğurulan</th><th>İletilen</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+<p>Yüzeye dokunarak tekrar kur. Değerler örnek enerji paylarıdır. Ondalıklı oranlar tek basamakla gösterilir.</p><div id="old"></div></dialog>
+<dialog id="guide"><form method="dialog"><button aria-label="Kapat">×</button></form><h2>Banyo ile salon aynı mı duyulur?</h2><p>Oda tasarla’yı seç. Oda adına dokunarak konuşma odası, yankı galerisi ve sesli geçit arasında geçiş yap. Yüzeyleri değiştirmeden hedefi değiştirirsen ne olur? Bu eşikler yalnızca bu oyundaki tasarım hedefleridir.</p>
+<p>Bir yüzey seçip hoparlöre dokun. Kaynağı değiştirmeden sırayla düz taşı, pürüzlü taşı, süngeri ve kumaşı dene. Her denemeyi deftere al. Hangi ikisinde daha az ses geri dönüyor? Geri dönmeyen enerjinin hepsi aynı yere mi gidiyor?</p>
+<p><b>Yansıma</b> ses enerjisinin geldiği ortama geri dönmesidir. Sert, pürüzlü bir yüzey sesin bir kısmını farklı yönlere de yansıtabilir. Pürüzlü olmak tek başına güçlü soğurma demek değildir.</p>
+<p><b>Soğurulma</b> ses enerjisinin bir bölümünün maddede başta ısıl enerji olmak üzere başka enerji biçimlerine dönüşmesidir. Bu kısmı ayrı bir ses olarak dinleyemezsin.</p>
+<p><b>İletim</b> enerjinin yüzeyin öbür tarafına geçmesidir. Yansıyan ve iletilen sesleri tek tek dinle. Ses ayarın düşükken başla. Dinleme düğmeleri farklı payları karşılaştırmak için aynı kısa tonu kullanır.</p>
+<p><b>Akustik</b> sesi inceleyen bilim dalıdır. Oda tasarlarken yüzeylerin kapladığı alanı değiştir. Konuşma kaydı yapılan bir odada neden hem yansıyan hem de karşıya geçen sesi kontrol etmek istersin?</p>
+<p>Bir kayıt odası tasarlamak için iki yüzeyi yan yana getir. Alan kaydırıcısı sol ve sağ parçanın paylarını değiştirir. Soldaki parçaya dokunmak zor gelirse kaydırıcıyla biraz büyütüp seç. Hedefler bu oyuna aittir. İki farklı tasarımı kaydedip sınıfça hangi tasarımı tercih edeceğinizi gerekçelendirin.</p>
+<p>Tek frekanslı ses, yüzeye eşit enerji dağılımı ve bir kez etkileşim varsayılır. Buradaki sayılar düşünmek için seçilmiş örneklerdir. Gerçek ürün verisi, desibel veya duyulan ses yüksekliği yüzdesi değildir. Animasyon yavaşlatılmıştır. Bir odadaki tüm ses yolları hesaplanmaz.</p></dialog>
+<script src="akustik.js"></script><script src="studyo.js?v=c2d7d4043b"></script></body></html>

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Isı Eğrileri</title>
+<link rel="stylesheet" href="olcum.css?v=a433e8ae91">
+<link rel="stylesheet" href="../tahta.css?v=69"></head>
+<body data-key="hal">
+<header><h1><svg viewBox="0 0 24 24"><path d="M3 3v18h18M4 18l4-6h5l4-6h5"/></svg> Isı Eğrileri</h1>
+<nav><button id="water">Saf su</button><button id="eth">Etanol</button></nav>
+<button id="toggle" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 3v18h18M4 18l4-6h5l4-6h5"/></svg>Grafik</button><button id="notebook"><svg viewBox="0 0 24 24"><path d="M12 6Q7 2 2 5v15q5-3 10 0 5-3 10 0V5q-5-2-10 1v14"/></svg><span>Defterim</span><b id="count">0</b></button>
+<button id="undo" aria-label="Geri al" title="Geri al">↶</button><button id="reset" aria-label="Yeni numune ile başla" title="Yeni numune">↻</button><button id="help" aria-label="Deney rehberi">?</button>
+</header>
+<main>
+<section id="desk" aria-label="Sanal numune hücresi">
+<div class="label" id="material"></div>
+<div id="time"><span id="phase"></span><span id="clock"></span><button id="clips">Süre</button></div>
+<button id="platform" aria-label="Isıtma ve soğutma tablası">
+<img src="plaka.webp" alt=""><span id="device"><span id="direction"></span><b id="watts"></b></span></button>
+<button id="vessel" aria-label="Beher"><img src="../denge/beher.webp" class="glass" alt="">
+<span id="sample"><span id="solid"></span><span id="liquid"></span><span id="foam"></span></span>
+<img src="../denge/beher.webp" class="glass front" alt=""><span class="tag">Beher</span></button>
+<button id="probe" aria-label="Termometre"><img src="../denge/prob.webp" alt=""><strong id="reading"></strong><span class="tag">Termometre</span></button>
+<div id="mix"></div>
+<p id="msg" role="status"></p>
+</section>
+<section id="chart" aria-label="Deney grafiği" hidden>
+<div id="axis"><b>Sıcaklık (°C)</b><button id="dismiss" aria-label="Grafiği kapat">×</button></div>
+<div id="traces"><button id="holdCurve">Eğriyi tut</button><button id="dropCurve" hidden>İzi sil</button><span id="oldCurve"></span></div><div id="plot"><canvas id="graph" aria-label="Ölçülen sıcaklığın zamana bağlı değişimi"></canvas><input id="seek" type="range" aria-label="Kaydedilen eğride bir an seç" min="0" max="10000" value="10000"></div>
+<div class="caption"><span>Eğriyi kaydırarak incele</span><span>Zaman (s)</span></div>
+</section>
+</main>
+<footer>
+<label>Kütle<select id="mass"><option value="50">50 g</option><option value="100" selected>100 g</option><option value="150">150 g</option><option value="200">200 g</option></select></label>
+<label>Güç<select id="rate"><option value="100">100 W</option><option value="200">200 W</option><option value="300" selected>300 W</option><option value="400">400 W</option><option value="500">500 W</option></select></label>
+<div class="group"><button id="heat">Isıt</button><button id="cool">Soğut</button></div>
+<div class="actions"><button id="auto" title="İki hâl bir aradayken ölçüm için dur">Geçişte dur</button><button id="speed">Hız 2×</button></div>
+<button id="capture">Ölçümü al</button><button id="go">Başlat</button>
+</footer>
+<dialog id="panel" aria-labelledby="heading">
+<div class="bar"><h2 id="heading">Deney defterim</h2><button id="close" aria-label="Kapat">×</button></div>
+<section id="guide">
+<h3>Aynı numuneyi ısıt ve soğut</h3>
+<p>Saf su veya sanal etanol seç. Beheri tablaya, termometreyi behere sürükle. İstersen doğrudan üzerlerine dokun. Başlat ile deneyi çalıştır. Termometreyi çıkarınca ölçüm durur. Beheri kaldırdığında ısı aktarımı da durur. İki hâl bir aradayken sıcaklığı ve zamanı kaydet. Isıtmayı sürdür ya da Soğut’a dokunarak aynı örneğin ısı vermesini sağla. Soğut, ilk sıcaklığa atlamaz.</p>
+<p>Geçişte dur açıksa deney iki hâlin kütleleri eşitlendiğinde durur. Bu noktada yönü tersine çevirip Sürdür’e dokunursan kalan kısmın yarısı dönüştüğünde yeniden durur. Ölçümü al ile ikinci sıcaklığı kaydet. Aynı yatay bölümde farklı anlar seç. Grafik düğmesini açıp eğriye dokunarak geçmişi inceleyebilirsin. Geçmişten devam edersen eğrinin sonraki kısmı yeni denemene göre çizilir. Kayıtların defterde kalır.</p>
+<h3>Sürpriz deneme</h3>
+<p>Katının bir kısmı eriyince soğut. Termometre hemen düşecek mi? Hâllerin payına da bak. Sonra başka bir saf maddeyle dene. Aynı kütle ve gücü kullanmayı unutma.</p>
+<h3>Numune ve zaman</h3>
+<p>Maddeyi ya da kütleyi değiştirmek yeni bir örnek başlatır. Gücü değiştirmek mevcut örneği korur. Oynatma çarpanı yalnızca izleme hızını değiştirir. Saniye göstergesi deney zamanını verir.</p>
+<details><summary>Bilimsel model</summary>
+<p>Sistem 1 atm sabit basınçta, çevreye ısı kaybetmeyen sanal bir hücredir. Gaz, görünmeyen genişleyebilir bir hacimde tutulur. Gaz renksizdir. Beher, görünmeyen gaz bölmesi olan bir deney hücresini temsil eder. Ölçüm ucu sistemin ortak sıcaklığını okur. Etanol kristallerinin şekli temsilîdir. Gerçek etanol yanıcıdır. Deneyi yalnızca bu sanal ortamda uygula. Görseldeki katı, sıvı ve gaz payları kütleye göredir. Bunlar hacim, yoğunluk veya konum ölçümü değildir.</p>
+<p>Saf maddeler için ortalama ısıl değerlerle yaklaşık sonuçlar gösterilir. Aşırı soğuma ve aşırı ısınma yoktur. Etanol yalnızca sanal örnektir. Göstergedeki derece değerleri °C, zaman saniye, güç watt cinsindendir.</p></details>
+</section>
+<section id="book">
+<label>Deney planım ve tahminim<textarea id="plan" rows="2" maxlength="450" placeholder="Hangi maddeyi, hangi koşullarda ölçeceğim? Hangi değerin aynı kalmasını bekliyorum?"></textarea></label>
+<button id="back">Ölçüme dön</button>
+<h3>Geçiş sıcaklıklarım · °C</h3><div id="matrix"></div>
+<p>Tabloya yalnızca ısı aktarımı doğrulanan yeni geçişler girer. Her hücrede son geçiş ölçümün yer alır. İki kaydı seçerek karşılaştır.</p>
+<div id="logs"></div><p id="feedback"></p>
+<label>Gözlemim ve yorumum<textarea id="reason" maxlength="540" rows="3" placeholder="İki ölçümüm neyi gösteriyor? Maddeyi değiştirince hangi farkı gördüm?"></textarea></label>
+<button id="save">Raporuma ekle</button><p id="storage"></p><div id="comments"></div>
+</section></dialog>
+<script src="enerji.js?v=04f7e3349e"></script><script src="tezgah.js?v=6991cd41fe"></script><script src="egri.js?v=0cbe1e719a"></script>
+<dialog id="timing"><form method="dialog"><button>Kapat</button></form><h2>İki zaman işareti</h2><p id="frozen"></p><button id="pin">Bu anı tut</button><p id="baseline"></p><p id="expected"></p></dialog></body></html>

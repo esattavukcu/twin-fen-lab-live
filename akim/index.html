@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="tr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ölçü İstasyonu</title>
+<link rel="preload" href="akca.webp" as="image"><link rel="stylesheet" href="masa.css?v=79">
+<link rel="stylesheet" href="kesif.css?v=79"><link rel="stylesheet" href="tezgah.css?v=79"></head>
+<body data-lab="pil">
+<svg aria-hidden="true" width="0" height="0" style="position:fixed"><defs>
+<symbol id="logo" viewBox="0 0 45 38"><path d="M5 23a17 17 0 1 1 33 0M8 34h27M14 34v-5m15 5v-5M10 16l2 1m10-9v3m10 5 2-1"/><path stroke="#ffdb86" d="M22 24l7-12"/><circle cx="22" cy="24" r="2"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 5Q6 2 2 4V20Q6 18 12 21Q18 18 22 20V4Q18 2 12 5V21"/></symbol>
+<symbol id="turn" viewBox="0 0 24 24"><path d="M4 4v7h7M4 11a8 8 0 1 1 4 8"/></symbol>
+<symbol id="back" viewBox="0 0 24 24"><path d="M9 4l-6 6 6 6m-6-6h10a8 8 0 0 1 8 8v2"/></symbol>
+<symbol id="volume" viewBox="0 0 24 24"><path d="M3 9H7L12 4V20L7 15H3Z M16 9q3 3 0 6M19 5q6 7 0 14"/></symbol>
+<symbol id="eyes" viewBox="0 0 40 30"><path d="M3 13l3-7h28l3 7v8l-3 3h-8l-4-5h-4l-4 5H6l-3-3V13h34M10 17h3m14 0h3"/></symbol>
+<symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 3q-1 0-1 2m0 2.5v.3"/></symbol>
+<symbol id="graph" viewBox="0 0 34 30"><path d="M4 2v24h27M5 25l22-19"/><circle cx="12" cy="19" r="2"/><circle cx="24" cy="9" r="2"/></symbol>
+<symbol id="camera" viewBox="0 0 36 32"><path d="M3 9h7l3-5h10l3 5h7v19H3z"/><circle cx="18" cy="18" r="6"/></symbol>
+<symbol id="plug" viewBox="0 0 44 32"><path stroke="#ff785b" stroke-width="4" d="M8 23c-8-12 13-23 17-8S37 29 39 20"/><path stroke-width="5" d="M8 20v7m31-6V12"/><path d="M39 12V5M8 27v4"/></symbol>
+</defs></svg>
+<header><h1><svg viewBox="0 0 45 38"><use href="#logo"/></svg>Ölçü İstasyonu</h1>
+<nav aria-label="Deney seç">
+<button id="pilMod">Pil deneyi</button><button id="sirMod">Ampul değiştir</button><button id="kurMod">Devremi kur</button></nav><div id="oldTabs"><button id="free">Düzenekler</button><button id="tasks">Arıza</button></div>
+<button id="open" aria-label="Defterim"><svg><use href="#book"/></svg><span>Defterim</span><b id="count">0</b></button>
+<div class="utils">
+<button id="undo" title="Geri al" aria-label="Geri al"><svg><use href="#back"/></svg><span>Geri al</span></button>
+<button id="reset" title="Başa dön" aria-label="Başa dön"><svg><use href="#turn"/></svg></button>
+<button id="sound" aria-label="Sesi kapat"><svg><use href="#volume"/></svg></button>
+<button id="info" title="Nasıl kullanılır?" aria-label="Ölçüm rehberi"><svg><use href="#help"/></svg></button></div>
+</header>
+<main id="learn" aria-label="Pil ve ampul deney masası">
+<section id="desk">
+ <div id="instruction" role="status"></div>
+ <svg id="circuit" aria-hidden="true"></svg>
+ <div id="holder">
+  <div id="supplyValue"></div><div id="rack"></div>
+  <span class="post neg">−</span><span class="post pos">+</span>
+ </div>
+ <button id="lever" aria-pressed="false"><i class="base"></i><i class="arm"></i><span></span></button>
+ <div id="bulb"><img src="../lamba/takili.webp" draggable="false" alt="Ampul"><i></i><span></span></div>
+ <button class="gauge" id="ammeter"><strong></strong><span>Ampermetre</span></button>
+ <button class="gauge" id="voltmeter"><strong></strong><span>Voltmetre</span></button>
+ <svg id="connections" aria-hidden="true"></svg>
+</section>
+<aside id="sheet" aria-label="Deney sonuçları">
+ <section id="compare" hidden>
+<h2>Direnci değiştir</h2>
+<p>Ek keşif · İki pil sabit. Ω (ohm), direncin birimidir. Akımları karşılaştır.</p>
+<div id="meters"></div>
+<div id="comparison" role="status"></div>
+</section>
+<div id="plotTitle"><b>Akım ve gerilim</b><button id="large" aria-label="Grafiği büyüt"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button></div>
+ <div id="chart"></div>
+ <div id="legend"><span>Şimdi</span><span>Kaydedilen</span></div>
+ <div id="results"></div>
+ <div id="finding"></div>
+</aside>
+</main>
+<footer id="tray">
+ <section id="batteryBox"><span>Yedek piller</span><div id="spares"></div></section>
+ <section id="samples" aria-label="Ampul seç"></section>
+<button id="minus">− Pil çıkar</button>
+ <button id="plus">+ Pil ekle</button>
+ <button id="flow" aria-pressed="false"><svg viewBox="0 0 32 24"><path d="M2 6h21l-4-4m4 4-4 4m11 8H9l4-4m-4 4 4 4"/></svg>Akımı göster</button>
+ <button id="log" class="gold"><svg viewBox="0 0 36 32"><use href="#camera"/></svg><span>Ölçümü al</span></button>
+</footer>
+<main id="table" aria-label="Elektrik masası">
+<div id="bench">
+<div id="hint">
+ <span id="prompt" role="status"></span>
+ <button id="assist" hidden></button>
+ <button id="pathChoice" hidden></button>
+</div>
+<div id="lighting" aria-hidden="true"></div><svg id="guide" aria-hidden="true"></svg><svg id="wires" aria-hidden="true"></svg>
+<div id="source" class="part"><div id="supply"><span id="cells"></span><output id="dc" hidden></output></div><button id="powerLabel" title="Pil yönünü veya kaynak türünü değiştir"></button></div>
+<button id="lamp" class="part lampModel" aria-label="Ampulü sök"><img src="dolu.webp" alt="" draggable="false"><img hidden src="bos.webp" alt="" draggable="false"><i></i><span id="lampName"></span></button>
+<button hidden id="lamp2" class="part lampModel" aria-label="Ampulü sök"><img src="dolu.webp" alt="" draggable="false"><img hidden src="bos.webp" alt="" draggable="false"><i></i><span id="lampName2"></span></button>
+<button hidden id="lamp3" class="part lampModel" aria-label="Ampulü sök"><img src="dolu.webp" alt="" draggable="false"><img hidden src="bos.webp" alt="" draggable="false"><i></i><span id="lampName3"></span></button>
+<button id="gate" class="part" aria-label="Anahtarı aç"><i class="base"></i><i class="arm"></i><span id="switchLabel">Anahtar</span></button>
+<button class="part meter" id="amp"><strong id="ampReading">—</strong><span>Ampermetre</span></button>
+<button class="part meter" id="volt"><strong id="voltReading">—</strong><span>Voltmetre</span></button>
+<svg id="meterLeads" aria-hidden="true"></svg><svg id="lens" aria-hidden="true"></svg>
+<div id="clips" aria-hidden="true"></div><div id="terminals"></div>
+<div id="probes"></div>
+<svg id="moving" aria-hidden="true"></svg>
+<button id="wireAction" hidden>Kabloyu çıkar</button>
+<div id="feedback" hidden></div>
+</div>
+</main>
+<footer id="tools">
+<div id="cableKit"><button id="lead"><svg viewBox="0 0 44 32"><use href="#plug"/></svg>Kablo</button><button id="detach" aria-label="Kablo veya prob sök">Sök</button></div>
+<div id="materials"><div id="quick" class="quantity"><button id="power"><img src="../lamba/pil.webp" draggable="false" alt=""><span id="numCells">2 pil</span></button>
+<button id="takeCell" aria-label="Son pili çıkar">−</button><button id="giveCell" aria-label="Bir pil ekle">+</button></div>
+<div class="quantity" id="lampKit"><button id="bulbs"><img src="../set/ampul.webp" draggable="false" alt=""><span id="numLamps">1 ampul</span></button>
+<button id="lessLamp" aria-label="Son duyu çıkar">−</button><button id="moreLamp" aria-label="Seri ampul ekle">+</button></div>
+</div><button id="meterTool"><img src="ibreli.webp" alt="" draggable="false"><span>Ölçü aletleri</span></button>
+<button id="vision"><svg viewBox="0 0 40 30"><use href="#eyes"/></svg>Bilim gözlüğü</button>
+<button id="graphBtn"><svg viewBox="0 0 34 30"><use href="#graph"/></svg>Grafik</button>
+<button id="save"><svg viewBox="0 0 36 32"><use href="#camera"/></svg>Ölçümü al</button>
+</footer>
+<dialog id="panel" aria-labelledby="panelTitle">
+<div class="row"><h2 id="panelTitle"></h2><button id="close" aria-label="Kapat">×</button></div>
+<section id="content"></section>
+</dialog>
+<script src="ses.js?v=79"></script><script src="devre.js?v=79"></script><script src="masa.js?v=79"></script>
+<script src="kesif.js?v=79"></script>
+</body></html>

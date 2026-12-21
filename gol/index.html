@@ -1,0 +1,142 @@
+<!doctype html><html lang="tr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Donan Göl · Su ve buz</title><link rel="stylesheet" href="gol.css?v=0ce7312616"><link rel="stylesheet" href="iskele.css?v=56e4451215">
+<script defer src="su.js"></script><script defer src="hava.js?v=70075e30d1"></script><script defer src="gol.js?v=cd7c876e08"></script><script defer src="iskele-fizik.js?v=16dfa92287"></script><script defer src="iskele.js?v=e446397e30"></script>
+<link rel="stylesheet" href="../tahta.css?v=69"></head><body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+ <symbol id="flake" viewBox="0 0 32 32"><path d="M16 2v28M12 5l4 4 4-4M12 27l4-4 4 4M4 9l24 14M5 14l5-1-1-6M23 25l-1-6 5-1M4 23L28 9M5 18l5 1-1 6M23 7l-1 6 5 1"/></symbol>
+ <symbol id="book" viewBox="0 0 24 24"><path d="M12 6c-3-2-6-3-10-2v15c4-1 7 0 10 2 3-2 6-3 10-2V4c-4-1-7 0-10 2v15"/></symbol>
+ <symbol id="back" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></symbol>
+ <symbol id="inf" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.3"/></symbol>
+ <symbol id="river" viewBox="0 0 24 24"><path d="M2 12L9 3l6 9M12 8l4-4 6 8M2 16q3-2 6 0t6 0 7 0M2 20q3-2 6 0t6 0 7 0"/></symbol>
+ <symbol id="cup" viewBox="0 0 24 24"><path d="M3 3h16v16q0 2-2 2H7q-2 0-2-2V6zM6 14q4-3 7-1t6 0M15 7h4M16 10h3"/></symbol>
+ <symbol id="cube" viewBox="0 0 24 24"><path d="M12 2 2 7v10l10 5 10-5V7zM2 7l10 5 10-5M12 12v10"/></symbol>
+ <symbol id="saveIcon" viewBox="0 0 24 24"><path d="M2 7h5l2-3h6l2 3h5v13H2z"/><circle cx="12" cy="13" r="4"/></symbol>
+</svg>
+<nav aria-label="Deney alanı">
+ <h1><svg><use href="#flake"/></svg>Donan Göl</h1>
+ <button id="view" aria-pressed="true"><svg><use href="#river"/></svg>Göl kesiti</button>
+ <button id="lab" aria-pressed="false"><svg><use href="#cup"/></svg>Ölçüm masası</button>
+ <button id="pier" aria-pressed="false"><svg><use href="#cube"/></svg>Buz İskelesi</button>
+ <button class="soft" id="log" aria-label="Defterim" title="Defterim"><svg><use href="#book"/></svg><span>Defterim</span><b id="count">0</b></button>
+ <button class="soft" id="reset" aria-label="Düzeneği sıfırla" title="Düzeneği sıfırla"><svg><use href="#back"/></svg></button>
+ <button class="soft" id="info" aria-label="Model hakkında" title="Model hakkında"><svg><use href="#inf"/></svg></button>
+</nav>
+<main>
+ <section id="lake" aria-label="Derin tatlı su gölü">
+  <div id="sky"></div><div id="winter"></div><div id="layer"><div></div></div>
+  <div id="sample" hidden><div id="release" hidden></div><div id="block" tabindex="0" role="slider" aria-label="Buzu çek veya bastır, sonra bırak" aria-orientation="vertical" aria-valuemin="-26" aria-valuemax="155" aria-valuenow="92"><i></i></div><span id="ratio"></span></div>
+  <div class="gauge" id="gauge"><div class="wire"></div><div class="depthScale" id="scale"></div>
+   <div class="thermo" id="thermo" tabindex="0" role="slider" aria-label="Sol ölçer, ölçüm derinliği" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="8">
+    <i></i><div><small id="level"></small><b class="temp" id="temp"></b></div>
+   </div>
+  </div>
+  <div class="gauge" id="gauge2"><div class="wire"></div><div class="depthScale" id="scale2"></div>
+   <div class="thermo" id="thermo2" tabindex="0" role="slider" aria-label="Sağ ölçer, ölçüm derinliği" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="8">
+    <i></i><div><small id="level2"></small><b class="temp" id="temp2"></b></div>
+   </div>
+  </div>
+  <div id="season"><strong id="phase"></strong><span id="observation"></span></div>
+  <div id="day"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg><div><button id="deep" style="min-height:48px">Su altı kaydı</button><b id="elapsed">0 saat</b><span id="firstIce" hidden></span></div></div>
+  <button id="homeSample" hidden>Masaya dön</button>
+ </section>
+ <section id="bench" hidden aria-label="Kıyıda su ve buz deneyi">
+  <div id="station">
+   <div class="scaleBase"><img src="../yogunluk/balance.webp" alt="Darası alınmış terazi" draggable="false"><b id="massDisplay"></b></div>
+   <div id="beaker">
+    <div class="cavity"><div id="fill"><i></i><div id="ice"></div></div></div>
+    <img src="../yogunluk/vessel.webp" alt="Dereceli kap" draggable="false">
+    <div id="graduation"></div>
+    <div id="prediction" hidden><span></span></div>
+    <input type="range" min="0" max="350" step="1" value="200" id="estimate" aria-label="Donduğunda tahmin ettiğim hacim, santimetreküp" aria-orientation="vertical"><div id="marker"><span>İlk seviye</span></div>
+   </div>
+  </div>
+  <div id="reading"><h2 id="matter"></h2>
+   <dl><div><dt>Kütle</dt><dd id="mass"></dd></div>
+   <div><dt>Hacim</dt><dd id="volume"></dd></div>
+   <div><dt>Yoğunluk</dt><dd id="density"></dd></div></dl>
+   <button id="calculate">Hesapla</button>
+  </div>
+ </section>
+<section id="dock" hidden aria-label="Buz iskelesinde iki deney">
+ <div id="inlet">
+  <div class="scenery" aria-hidden="true"></div>
+  <div id="waterMark" aria-hidden="true"></div>
+  <div id="moorA" class="moor" data-i="0"></div>
+  <div id="moorB" class="moor" data-i="1"></div>
+  <div id="pierNote" role="status" hidden></div>
+ </div>
+ <div id="jettyTools">
+  <div class="placeRow">
+   <div id="how" role="group" aria-label="Nesneyi nasıl yerleştirelim?">
+    <button data-place="in" aria-pressed="true">İçine dondur</button>
+    <button data-place="on" aria-pressed="false">Üstüne koy</button>
+    <button data-place="alone" aria-pressed="false">Tek başına</button>
+   </div>
+   <p id="pierHint">Çakılı iki buza da sürükle. Ne değişti?</p>
+   <div class="actions">
+    <button id="dUndo" title="Geri al" aria-label="İskelede geri al"><svg viewBox="0 0 24 24"><path d="m9 5-6 6 6 6M3 11h12a6 6 0 0 1 0 12h-3" transform="translate(0 -2)"/></svg></button>
+    <button id="dSave" aria-label="İki ölçümü deftere al"><svg><use href="#saveIcon"/></svg><span>Ölçümü al</span></button>
+   </div>
+  </div>
+  <div class="pierTray">
+   <div id="materials" role="group" aria-label="Buz ve nesneler"></div>
+   <button id="thaw"><svg viewBox="0 0 24 24"><path d="M12 2C10 6 5 10 5 15a7 7 0 0 0 14 0C19 10 14 6 12 2Z M8.5 15c0 2 1 3 3 3"/></svg><span>A’yı erit</span></button>
+  </div>
+ </div>
+ <img id="lifted" hidden alt="">
+</section>
+</main>
+<footer>
+ <div id="weather">
+  <div id="atmosphere">
+   <label for="air"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14V5a3 3 0 1 1 6 0v9a5 5 0 1 1-6 0Z"/><path d="M12 9v9m5-13h3m-3 4h2"/><circle cx="12" cy="18" r="1"/></svg><span>Hava sıcaklığı<b id="degrees">−8 °C</b></span></label>
+   <div id="airScale">
+    <input id="air" type="range" min="-20" max="20" step="1" value="-8" aria-label="Hava sıcaklığı, santigrat derece">
+    <div aria-hidden="true"><span>−20°</span><span>−10°</span><span>0°</span><span>+10°</span><span>+20°</span></div>
+   </div>
+   <button id="nextDay" title="Bir sonraki tam güne ilerle">Gün sonu</button>
+  </div>
+  <div id="stages" role="group" aria-label="Gölün soğuma evreleri" hidden></div>
+  <button id="switchMode">Evreler</button>
+ </div>
+ <div id="controls">
+  <div id="labControls" hidden><label for="amount">Örnek kütlesi</label><select id="amount"><option>100 g</option><option selected>200 g</option><option>250 g</option><option>300 g</option></select></div>
+  <button class="primary" id="play">Başlat</button>
+  <p id="hint" aria-live="polite"></p>
+  <button id="drop"><svg><use href="#cube"/></svg><span>Buz bırak</span></button>
+  <button id="save"><svg><use href="#saveIcon"/></svg><span>Ölçümü al</span></button>
+ </div>
+</footer>
+<dialog id="panel" aria-labelledby="title"><header><h2 id="title"></h2><button class="soft" id="close" aria-label="Kapat">×</button></header><article id="content"></article></dialog>
+<template id="about">
+<h3>Havayı sen değiştir</h3>
+<p>Modelde göl ilk anda her derinlikte 4 °C. Hava sıcaklığını sürükle veya Başlat’a dokun. Süre akarken havayı değiştirebilirsin. “Gün sonu” ile bir sonraki tam güne geçip durabilirsin. İlk buzun hangi saatte gözlendiği, buz erise bile ekranda kalır. Ölçümü al ile bu anı kaydet. Düzeneği sıfırla düğmesiyle suyu tekrar 4 °C’ye getir. Farklı bir hava sıcaklığıyla aynı süreyi dene. İki denemeyi Defterim’de karşılaştır.</p>
+<p>Su önce ısı kaybederek soğur. Yüzeydeki su 0 °C’ye ulaştıktan sonra ısı kaybı sürerse buz oluşur. Buz kalınlaştıkça ısı geçişi yavaşlar. Isınınca da buzun erimesi zaman alır. Buz varken üstteki ölçer buzun hemen altındaki suyu ölçer.</p>
+<details><summary>Öğretmen için modelin sınırları</summary>
+<p>Deney, sakin ve derin bir tatlı su gölünde 30 günü temsil eder. Bir saniyede yaklaşık 10 model saati geçer. Dip suyu 4 °C kabul edilir. Sıvıdaki sıcaklık farkı derinlikle azalır. Ara derinliklerdeki değerler örnek bir dağılımdan hesaplanır. Isı depolayan eşdeğer su derinliği 1 m’dir. Buz ve canlılar büyütülmüştür.</p>
+<p>Yüzeyde hava ile ısı alışverişi için sabit 15 W/(m²·K) seçildi. Suyun öz ısısı 4 186 J/(kg·K), buzun erime ısısı 334 kJ/kg, yoğunluğu 917 kg/m³ ve ısı iletkenliği 2,2 W/(m·K) alındı. Donarken buzun iletim direnci de hesaba katılır. Isınırken önce yüzeydeki buz erir. Su ile buz arasındaki ısı akısı, buzun iç ısınması, güneş, rüzgâr değişimi, kar örtüsü ve akıntılar ihmal edilir. Süre ve buz kalınlığı yalnızca deneyleri karşılaştırmak içindir. Gerçek göllerin buz güvenliği bu değerlerle değerlendirilemez.</p>
+</details>
+<h3>Su neden üstten donar?</h3>
+<p>Tatlı suyun yoğunluğu yaklaşık 4 °C’de en yüksektir. Soğuyan yüzey suyu 4 °C’ye kadar yoğunlaşıp aşağı iner. 4 °C’nin altına soğuyan suyun yoğunluğu azalır. Daha soğuk su üstte kalır ve yüzeyde buz oluşabilir.</p>
+<p>Buz sudan daha az yoğundur ve yüzer. Buz örtüsü alttaki suyun ısı kaybını yavaşlatır. Derinlerde sıvı su kalması su canlılarının yaşamını sürdürebilmesine yardımcı olur. Çok sığ göller tamamen donabilir. Çözünmüş oksijenin azalması da canlıları etkileyebilir.</p>
+<h3>Gölü incele</h3>
+<p>Evreler düğmesiyle hazır göl kesitlerini aç. Bir evre seç. Hava deneyi ile kendi düzeneğine geri dön. İki ölçeri istediğin derinliklere sürükle. Evreyi değiştirince aynı derinliklerde ne olduğunu karşılaştır. Derinlik, sıvı suyun üst sınırından itibaren ölçülür. Üstte buz varsa 0 m, buzun hemen altıdır. Sıcaklıklar örnek bir tatlı su gölünü temsil eder. Hava durumu verisi ya da bütün göller için geçerli bir tahmin değildir.</p>
+<h3>Ölçüm masası</h3>
+<p>Sıvı su bulunduğu kabın biçimini alır. Katı buz, erimediği sürece biçimini korur. Kap boşken terazinin darası alınmıştır. Sarı çizgi ilk sıvı seviyesidir. Su sıvıyken kapta bir seviyeye dokunarak donmuş hâldeki hacmi tahmin edebilirsin. Donma veya erimeyi duraklatabilir, iki saf hâlde ölçüm kaydedebilirsin. Saf suyu 0 °C’de, normal atmosfer basıncında karşılaştırıyoruz. Donma sırasında madde kaybı yoktur. Tamamı donduğunda aynı kütle daha büyük hacim kaplar. Yoğunluğu hesaplamak için kütleyi hacme böl. Gösterilen ölçümler yuvarlanır.</p>
+<h3>Buzu suya bırak</h3>
+<p>Buz bırak ile ayrı bir yüzdürme deneyine geçersin. Bu sırada hava deneyi duraklar. Göle dön ile kaldığın yerden devam edebilirsin. Seçilen kütledeki buzu küp biçiminde ve büyüterek gösteririz. Ölçüm masasında kütleyi değiştirirsen küpün hacmi kütleyle orantılı değişir. Küpü yukarı çek veya suya bastırıp bırak. Klavyede oklarla konumu ayarla, boşlukla bırak. Kesikli çerçeve bıraktığın yeri gösterir. Küpü ilk hız vermeden serbest bırakıyoruz. Dengede, küpün hacminin yaklaşık %92’si su altında kalır. Su yüzeyinin dalgalanması ve erime ihmal edilir. Buz örtüsü, balık, kap ve ölçerler görünürlük amacıyla farklı ölçeklerde gösterilir. Mevsim geçişi ve hâl değişimleri hızlandırılmış, buzun suya düşüşü yavaşlatılmıştır.</p>
+</template>
+<template id="pierAbout">
+<h3>Bir taşı buzla yüzdürebilir misin?</h3>
+<p>Çakılı önce A buzuna, sonra B buzuna sürükle. İstersen A veya B tarafına dokunup alttan nesneyi seç. İki parçayı da suya bastırıp bırakabilirsin. Dokunarak seçtiğin buzu erit ve erimeyi istediğin anda duraklat.</p>
+<p>Üstteki kütle düğmesiyle kalıbı değiştir, nesneyi çıkar veya o tarafı boşalt. Bir kalıpta aynı anda bir nesne var. Başka bir nesne bırakırsan öncekinin yerine geçer. Tek başına seçeneği, nesneyi buz olmadan suya bırakır. Alttaki ölçüm etiketine dokunarak kütle, hacim ve yoğunluğu incele.</p>
+<p>Klavyeyle bir örneğe git. Yukarı ve aşağı oklarla taşı, boşlukla bırak. Tab ile nesnelere geç ve Enter ile seç. Ölçümü al, iki deneyi birlikte kaydeder. Defterim üzerinden tekrar kurabilirsin.</p>
+<h3>Neyi karşılaştırıyoruz?</h3>
+<p>Buzun kütlesini 100 ile 300 g arasında 5 g aralıklarla seçebilirsin. Dengeye çok yavaş yaklaşan kalıplarda zaman hızlanır. Hareket süresi temsildir. Çakıl, çelik bilye ve mantar aynı hacimde (8 cm³), kütleleri farklı. Saf suyun yoğunluğunu yaklaşık 1 g/cm³, saf buzunkini 0,917 g/cm³ alıyoruz. Hava cepli buzda nesne eklemeden önce kalıp hacminin %10’u havadır. Havanın kütlesi ihmal edilir.</p>
+<p>Birlikte hareket eden buz ve nesnenin toplam kütlesini toplam hacmine böl. Bu ortalama yoğunluk suyun yoğunluğundan küçükse düzenek yüzer. Yüzde, düzeneğin su içindeki hacminin toplam hacmine oranını gösterir. Yüzen bir cisimde bu oran, ortalama yoğunluğun suyun yoğunluğuna oranına eşittir. Dibe oturan cisimde ağırlığın bir kısmını zemin taşır.</p>
+<details><summary>Öğretmen için modelin sınırları</summary>
+<p>A ve B birbirinden bağımsız, büyütülmüş iki düşey deneydir. Küpler dönmez. Üstteki nesne buzun ortasına tutunur, kaymaz. Suya girdikçe kendi hacmi de hesaba katılır. İçteki nesnenin çevresine belirtilen kütlede saf su dondurulur. Nesne buzun yerini almadığı için kalıp büyür. Aynı buz ve aynı nesne, içeride ve üstte farklı görünebilir ama toplam kütle ve hacim aynıdır.</p>
+<p>Modelde buz dıştan erir. İncelen buzun son 16 gramında nesnenin serbest kaldığı varsayılır. Kalan buz da erir, hava kaçar ve eriyen su göle katılır. Suyun sıcaklığı ve seviyesi sabit kabul edilir. Sahnedeki hareket yavaşlatılmış, erime hızlandırılmıştır. Su direnci örnektir. Gösterim gerçek erime süresini veya bir göldeki buzun taşıma kapasitesini vermez.</p></details>
+</template>
+<dialog id="depthLog"><form method="dialog"><button>Kapat</button></form><h2 id="dTitle"></h2><div id="dTrace"></div><p id="dNote"></p></dialog></body></html>

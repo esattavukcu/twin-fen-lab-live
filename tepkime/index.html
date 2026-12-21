@@ -1,0 +1,39 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>Atom Sahnesi</title><link rel="stylesheet" href="sahne.css?v=2dd6cdea13"/><style>@media(min-width:1100px) and (min-height:640px){#groups{gap:8px}}</style><link rel="stylesheet" href="../tahta.css?v=69"></head>
+<body data-key="tepkime"><header><h1>Atom Sahnesi</h1><button id="beads">Su modeli</button><button id="mass">Sirke ve karbonat</button><button id="notes">Defterim <b id="count"></b></button><button id="reset" aria-label="Bu deneyi sıfırla">⟲</button><button id="info" aria-label="Deney rehberi">ⓘ</button></header>
+<main>
+<section id="tray">
+<div class="legend"><span><i class="white"></i> Hidrojen</span><span><i class="red"></i> Oksijen</span><button id="startSix">Altı atomla başla</button><button id="clearChoice">Seçimi temizle</button><button id="track">İz sür</button></div>
+<div id="groups"></div><div id="hint" role="status"></div>
+</section>
+<section id="lab" hidden><div id="device"><img src="terazi.webp" alt="Sayısal terazinin üstündeki deney haznesi"/><div id="port"></div><div id="foam"></div><output id="screen"></output></div>
+<div id="pouch" hidden><b id="pouchMass"></b></div><div id="gas">Gaz çıkışı kapalı</div></section>
+<aside id="inventory">
+<h2>Boncuk sayımı</h2><div class="line"><span></span><span>Önce</span><span>Şimdi</span></div>
+<div class="line"><span>Hidrojen atomu</span><b id="h1"></b><b id="h2"></b></div>
+<div class="line"><span>Oksijen atomu</span><b id="o1"></b><b id="o2"></b></div>
+<div class="line"><span>Su molekülü</span><b>0</b><b id="w2"></b></div>
+<p id="left"></p><button id="example">İpucu</button><button id="undo">Son grubu geri al</button>
+</aside>
+<aside id="scale" hidden>
+<h2>Sirke ve karbonat</h2><p>İki madde de baştan terazide. Karıştırınca oluşan gazın nereye gittiğini izle.</p>
+<div class="reading">Başlangıç <b id="start"></b></div><div class="reading">Kapta kalan <b id="end"></b></div><div class="reading">Dışarı çıkan gaz <b id="lost"></b></div>
+<button hidden id="bag">Gazı kefeye ekle</button><p id="explain" role="status"></p><small>Sanal deney · Örnek tartım verileri</small>
+</aside></main>
+<footer><div id="parts">
+<div class="step">Hidrojen çifti <button id="hLess" aria-label="Hidrojen çiftini azalt">−</button><b id="whites"></b><button id="hMore" aria-label="Hidrojen çiftini artır">+</button></div>
+<div class="step">Oksijen çifti <button id="oLess" aria-label="Oksijen çiftini azalt">−</button><b id="reds"></b><button id="oMore" aria-label="Oksijen çiftini artır">+</button></div></div>
+<div id="reagents" hidden><button id="closed">Gaz içeride</button><button id="vent">Gaz dışarıda</button><button id="amount">Karbonat · 1 ölçek</button></div>
+<button id="save">Kaydet</button><button id="action">Kendim kurayım</button></footer>
+<dialog id="guide"><form method="dialog"><button aria-label="Kapat">×</button></form><h2>İki ayrı deney, bir soru</h2>
+<h3>Boncuklarla su modeli</h3><p>Önce üç çift seç. “Kendim kurayım” düğmesiyle tepsiyi aç ve altı boncuğu iki gruba ayır. Boncuğu seçip boş bir yere dokunabilir veya sürükleyebilirsin. Bu bir atom sayımı modeli. Serbest atomlar tepkimenin gerçek ara basamaklarını göstermez. Dilediğin zaman tezgâha geri dön.</p>
+<p>“Modelimi sına” düğmesine dokun. Gerekirse iki boncuğa sırayla dokunarak yerlerini değiştir. Yeni gruplarda bir oksijen atomuna kaç hidrojen atomu bağlandı? İz sür düğmesiyle bir boncuğun kimliğini gör. Son grubu geri alıp o boncuğu yeniden bul.</p>
+<p>Su bir bileşiktir. Hidrojen ve oksijen belirli bir oranda bağlanınca başlangıç maddelerinden farklı özelliklere sahip su oluşur. Tepkimede atomlar yok olmaz. Yalnızca karıştırmak, kendi başına yeni madde oluştuğunu göstermez.</p>
+<p>Bu bir sayım modelidir. Renkler ve numaralar takip içindir. Boncuk boyları gerçek ölçek değildir. Tepkimenin gerçek oluş sırası ve zamanı gösterilmez. Artan çiftler yeni bir tam grup kurmaya yetmeyebilir. Bu bir laboratuvar uygulama tarifi değildir.</p>
+<p>Önce sonuçlarını kaydet. Sonra yalnızca oksijen çifti sayısını artırarak yeni bir başlangıç yap. Su sayısı her seferinde artıyor mu? Kalan bütün boncuklar da sayımın bir parçasıdır. Beyaz ve kırmızı sayımını birbirinden ayrı yap.</p>
+<h3>Gaz çıkışı ve kütle</h3>
+<p>Bu kez başka bir tepkimeye bakıyoruz. Sirke ve karbonat karışınca yeni maddeler oluşur. Bunlardan biri karbondioksit gazıdır. Gazı içeride tutan sanal düzeneği ve gaz çıkışı olan düzeneği aynı miktarlarla karşılaştır.</p>
+<p>Ölçüm sınırın neresi? Gaz dışarı çıkarsa terazi yalnızca üzerinde kalanları tartar. Önceki kütle ile kalan ve çıkan kütlelerin toplamını karşılaştır. Gazın da kütlesi vardır.</p>
+<p>Ölçek sayısı tepki öncesindeki karbonat miktarını değiştirir. Sirke yeterli kabul edilir. Dışarı çıkan gaz miktarı örnek veridir. Buharlaşma, hava kaldırması ve terazinin gecikmesi ihmal edilir. Gaz geçirmez kapta bu deneyi gerçekte yapma.</p></dialog>
+<dialog id="book"><form method="dialog"><button aria-label="Kapat">×</button></form><h2>Deney raporum</h2><p>Bir kayda dokunarak düzeneği geri getir. İki deneyin sana gösterdiği ortak sonucu kanıtlarınla açıkla.</p>
+<label>Tahminim, verilerim ve çıkarımım<textarea id="reason" maxlength="600" rows="3" placeholder="Hangi atomları izledim? Tartımdaki farkı nasıl açıklıyorum?"></textarea></label><p id="pair"></p><div id="entries"></div></dialog>
+<script src="boncuk.js"></script><script src="sahne.js?v=1154b42f82"></script><dialog id="builder"><form method="dialog"><button id="bench" aria-label="Serbest tezgâh">Serbest tezgâh</button></form><h2>Hiçbir atomu kaybetmeden iki su molekülü kur</h2><p id="original"></p><p>Her su molekülünde iki hidrojen (H) ve bir oksijen (O) bulunur.</p><p id="audit" role="status"></p><div id="pool"></div><div id="beds"></div><div class="assembly"><button id="unpick">Boncukları geri al</button><button id="commit">Modelimi sına</button></div><small>Renk atom türünü, sayı kimliğini gösterir. Bu bir sayım modelidir.</small></dialog><script src="kur.js?v=e1afa5d0c4"></script></body></html>

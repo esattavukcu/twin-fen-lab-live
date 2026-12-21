@@ -1,0 +1,899 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ay Gözlemevi · Twin</title><meta name="theme-color" content="#060d1b">
+<meta name="description" content="Ay’ı yörüngesinde hareket ettir. Dünya’dan nasıl göründüğünü incele, kendi evre modelini oluştur ve gözlemlerinle karşılaştır.">
+<link rel="preload" as="image" href="ridge.webp"><style>@font-face{font-family:Be;src:url(BeVietnamPro-Regular.ttf);font-weight:400;font-display:swap}
+@font-face{font-family:Be;src:url(BeVietnamPro-Medium.ttf);font-weight:500;font-display:swap}
+@font-face{font-family:Be;src:url(BeVietnamPro-SemiBold.ttf);font-weight:600 900;font-display:swap}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{color-scheme:dark;--gold:#ffda91;--ink:#070e1d;--text:#f6f8ff;--sub:#b8c8e1;--border:#bdd3ff30;--line:1px solid var(--border);--size:clamp(44px,3.5vw,66px);--f:clamp(1rem,1.18vw,1.45rem);--s:clamp(.875rem,1.06vw,1.28rem)}
+body{margin:0;font:400 var(--f)/1.42 Be,Arial,sans-serif;color:var(--text);background:var(--ink);overscroll-behavior:none;user-select:none;-webkit-user-select:none}
+[hidden]{display:none!important}button,input,textarea{font:inherit;color:inherit}button,.tools,nav,.brand,.view,.layers,.buttons,.timeRow,.modelNav,.paintRow,.switch,.panelHead,#paint label{display:flex;align-items:center}
+button{background:transparent;justify-content:center;cursor:pointer;gap:.55em;padding:0 .8em;min-height:var(--size);min-width:var(--size);border:1px solid transparent;border-radius:.8em;white-space:nowrap;font-weight:500;transition:background .15s,color .15s;touch-action:manipulation}
+button:hover{background:#b5d2ff18}button:active{transform:scale(.97)}button:disabled{opacity:.45;pointer-events:none}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.ico{width:1.32em;height:1.32em;flex:none}
+.primary{color:#181509;background:var(--gold);box-shadow:0 3px 16px #e5aa3d16}
+.primary:hover{background:#ffe7b8}
+#app{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;min-height:520px}
+header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;position:relative;z-index:2;height:clamp(66px,9vh,100px);padding:0 2.2vw;flex:none;border-bottom:var(--line);background:linear-gradient(95deg,#080f1e,#0b1326 65%,#0d182d)}
+.brand{gap:.6em;letter-spacing:-.045em;font-size:clamp(1.25rem,1.72vw,2rem);font-weight:600;white-space:nowrap}
+.brand svg{width:1.65em;height:1.65em}nav{height:100%;gap:.8vw}
+nav button{position:relative;height:100%;color:var(--sub);border:none;border-radius:0;padding:0 1.3em;font-size:1.02em}
+nav button[aria-pressed=true]{color:var(--gold);background:linear-gradient(#ffd38700 12%,#fbc0610d)}
+nav button[aria-pressed=true]:after{content:'';position:absolute;bottom:0;left:8%;width:84%;height:3px;border-radius:3px;background:var(--gold);box-shadow:0 -3px 18px #f0c8773b}
+nav .ico{width:1.26em}.tools{justify-self:end;gap:.4vw}
+.tools button{padding:0 .65em}#more,#full,#close{padding:0}.tools .ico{width:1.42em;height:1.42em}
+#count{font-size:.85em;color:var(--gold)}
+#scene{position:relative;display:grid;grid-template-columns:57% 43%;flex:1;min-height:0;isolation:isolate;background:linear-gradient(90deg,#01041009,#01061920 62%,#06163200),url(ridge.webp) center/100% 100% no-repeat}
+#space,#sky{position:relative;min-width:0;min-height:0}
+#space:after{content:'';position:absolute;top:5%;right:0;width:1px;height:90%;background:linear-gradient(#bddfff00,#badaff4a 22%,#badaff40 75%,#bddfff00);pointer-events:none}
+#orbit{display:block;width:100%;height:100%;position:absolute;inset:0;touch-action:none;cursor:grab}
+#orbit:active{cursor:grabbing}
+.view{position:absolute;top:4.2%;font-size:var(--s);gap:.6em;letter-spacing:.014em;font-weight:500;color:#c7d5ec;z-index:1;pointer-events:none;text-shadow:0 1px 5px #000}
+#space .view{left:4.4%}#sky .view{width:100%;justify-content:center}
+.view .ico{color:#aec4e5}
+#scale,.layers{position:absolute;bottom:3.2%;font-size:var(--s)}
+#scale{left:3.6%;color:#b0bfd4;padding:0 .42em;text-shadow:0 1px 4px #000}
+#scale .ico{width:1.18em}
+.layers{right:4%;gap:.45em}
+.layers button,#speed,#save,.buttons button:not(.primary),.modelNav button,.choice,.record,.subtle{border:var(--line);background:#14223a99}
+.layers button,#speed{padding:0}
+.layers button .ico{width:1.55em;height:1.55em}
+.layers button[aria-pressed=true],.switch button[aria-pressed=true]{color:var(--gold);background:#40331fc4;border-color:#ffc76388}
+.layers #sight[aria-pressed=true]{background:#133947;color:#9deefe;border-color:#70dcf2}
+#sky{display:flex;flex-direction:column;align-items:center}
+#observed{display:flex;flex-direction:column;align-items:center;position:absolute;inset:12% 0 17%;gap:clamp(10px,2.15vh,32px)}
+.moonFrame{width:100%;min-height:0;display:grid;place-items:center;flex:1;position:relative}
+#disc,#models canvas,.hist canvas,.record canvas,#slots canvas,#phases canvas{border-radius:50%;background:#060c18;outline:1px solid #a2b8d744}
+#disc{width:min(22vw,36vh);height:auto;box-shadow:0 0 3vw #b1ceff21,0 0 8vw #4368bc33}
+.reading{text-align:center;line-height:1.24;text-shadow:0 2px 10px #000}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(1.6rem,2.4vw,3.3rem);font-weight:600;letter-spacing:-.042em}
+#fraction{display:block;color:#dfebff;margin-top:.45em;font-variant-numeric:tabular-nums}
+#save{background:#0b1931cf;font-size:var(--s);border-color:#c2dbff57;border-radius:3em;padding:0 1.15em}
+#save:hover,#speed:hover,.buttons button:not(.primary):hover,.modelNav button:hover,.choice:hover,.record:hover,.layers button:hover,.subtle:hover{background:#284466}
+#save.saved{color:var(--gold)}#save .ico{width:1.4em;height:1.4em}
+#notice{position:absolute;bottom:3%;left:50%;transform:translateX(-50%);max-width:85%;width:max-content;background:#0b1935f5;border:var(--line);padding:.75em 1.2em;border-radius:1.2em;box-shadow:0 8px 36px #0006;z-index:6;text-align:center;pointer-events:none}
+footer{background:linear-gradient(115deg,#0d192e,#0a1326 68%,#0d1b32);border-top:1px solid #a6c9ff42;display:flex;align-items:stretch;flex:none;padding:clamp(10px,1.9vh,24px) 2.45vw;gap:1.7vw}
+#clock,.modelNav{width:21%;min-width:214px;padding-right:1.8vw;border-right:var(--line);display:flex;flex-direction:column;justify-content:center;gap:clamp(6px,1.3vh,16px)}
+.timeRow{gap:.88vw}#run{border-radius:50%;height:clamp(48px,4vw,74px);aspect-ratio:1;padding:0}
+#run .ico{width:1.55em;height:1.55em}
+#speed{font-size:var(--s);margin-left:auto}
+#time{display:flex;flex-direction:column;align-items:flex-start;gap:.08em;white-space:nowrap}
+#time span{font-size:var(--s);color:var(--sub)}
+#day{font-size:1.22em;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.035em}
+.buttons{gap:.55em}.buttons button{font-size:var(--s);flex:1;min-width:0;padding:0 .4em}
+#timeline{flex:1;min-width:0;position:relative;display:flex;flex-direction:column;justify-content:center}
+#phases,#slots{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));align-items:center}
+#phases button,#slots button{min-width:0;padding:.3em .1em;flex-direction:column;gap:.55em;font-size:var(--s);color:#dce7fa;font-weight:400}
+#phases canvas,#slots canvas,#slots i{width:clamp(34px,min(3.45vw,6.25vh),72px);height:auto;aspect-ratio:1;box-shadow:0 2px 12px #0007}
+#phases button.selected,#slots button.selected{color:var(--gold);font-weight:600}
+#phases .selected canvas,#slots .selected canvas,#slots .selected i{outline:2px solid var(--gold);outline-offset:3px;box-shadow:0 0 22px #ffcf7430}
+.track{position:relative;min-height:32px;height:4.3vh;margin:0 5.555% -.42em;--v:37.5%}
+#trackFill{position:absolute;top:50%;left:0;right:0;height:4px;border-radius:8px;transform:translateY(-50%);background:linear-gradient(90deg,var(--gold) var(--v),#43546e var(--v))}
+#trackFill i{position:absolute;width:8px;height:8px;background:#95a9c7;top:-2px;border-radius:50%;transform:translateX(-50%)}
+#trackFill i.past{background:var(--gold)}
+input[type=range]{accent-color:var(--gold);touch-action:none;cursor:ew-resize;margin:0;min-width:0}
+#scrub{position:absolute;top:50%;height:44px;left:-11px;width:calc(100% + 22px);transform:translateY(-50%);appearance:none;-webkit-appearance:none;background:transparent}
+#scrub::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;height:22px;width:22px;background:var(--gold);border:3px solid #fff4dc;box-shadow:0 0 0 5px #ffcf7b22,0 2px 6px #0008;border-radius:50%}
+#scrub::-moz-range-thumb{height:18px;width:18px;background:var(--gold);border:2px solid #fff4dc;border-radius:50%}
+#work{position:absolute;inset:11% 5% 4%;display:flex;flex-direction:column;align-items:center;gap:1.6vh}
+#models{width:100%;min-height:0;flex:1;display:flex;align-items:stretch;justify-content:center;gap:1.4vw}
+#models>div{display:flex;flex:1;min-width:0;align-items:center;justify-content:center;flex-direction:column;gap:1.15vh}
+#models span{font-weight:500;text-shadow:0 2px 4px #000}
+#models canvas{cursor:ew-resize;touch-action:none;outline:2px solid var(--gold);box-shadow:0 0 48px #a4bfff21}
+#models #eMoon{outline-color:#9ddafa;cursor:auto}
+#paint{width:100%;max-width:31em;padding:.78em 1.1em 1em;border-radius:1.2em;background:#0a152bee;border:var(--line);font-size:var(--f)}
+.paintRow,#paint label{justify-content:space-between;gap:.4em}
+.switch{gap:.33em} .switch button{font-size:var(--s);padding:0 .8em;background:#1c2a41}
+#paint label{margin-top:.5em}#percent{color:var(--gold);font-weight:600}#amount{width:100%;height:2.3em;display:block;margin-bottom:.3em}
+.modelNav{align-items:flex-start}.modelNav button{width:100%;font-size:var(--s)}
+#slots{grid-template-columns:repeat(8,minmax(0,1fr));flex:1;min-width:0}
+#slots i{font-style:normal;display:grid;place-content:center;border:1.5px dashed #7893bc;border-radius:50%;background:#061023}
+#slots button{position:relative}#slots button.done:after{content:'';background:#90dcff;position:absolute;top:8%;right:12%;width:.5em;height:.5em;border-radius:50%}
+#shade{position:fixed;inset:0;z-index:5;background:#020716a8;display:grid;place-items:center;padding:1em}
+#panel{max-height:91vh;max-height:91dvh;width:min(43em,96vw);background:#0f1a30;overflow:auto;border-radius:1.5em;border:1px solid #98b4df50;box-shadow:0 18px 60px #0008;overscroll-behavior:contain}
+#panel.narrow{width:min(26em,96vw)}.panelHead{position:sticky;top:0;z-index:1;padding:1em 1.45em;border-bottom:var(--line);background:#101e37;justify-content:space-between}
+h2{font-size:1.3em;font-weight:600;letter-spacing:-.03em}h3{font-size:1.06em;margin:1em 0 .4em;color:var(--gold);font-weight:600}
+#body{padding:1.3em 1.5em 1.55em}#body p{line-height:1.55;color:#dce5f5;margin-bottom:.9em}#body a{color:#acdfff}#body p:last-child{margin-bottom:0}
+#body h3:first-child{margin-top:0}.choice{width:100%;justify-content:flex-start;text-align:left;white-space:normal;gap:.9em;padding:.8em 1em}.choice+.choice{margin-top:.5em}.choice .ico{color:var(--gold)}
+.hist{display:grid;grid-template-columns:repeat(4,1fr);align-items:center;justify-items:center;border-top:var(--line);padding:.8em 0;gap:.4em}
+.hist div,.record{display:flex;align-items:center;gap:.5em;flex-direction:column;text-align:center;font-size:var(--s)}
+.hist canvas,.record canvas{width:clamp(56px,5vw,100px)}
+textarea{width:100%;padding:.7em;border:var(--line);border-radius:.8em;background:#060f21;margin:.4em 0 .8em;user-select:text;-webkit-user-select:text;resize:vertical}
+.records{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:.75em}
+.record{width:100%;min-height:10em;white-space:normal;padding:1em .6em}
+.record span{color:var(--sub)}.delete{color:var(--sub);margin:0 auto;font-size:var(--s)}
+summary{cursor:pointer;min-height:var(--size);color:var(--gold);padding:.55em 0}
+#body .primary{margin:.7em 0}
+
+@media(max-width:1100px){#clock,.modelNav{min-width:200px;padding-right:1.2vw}.timeRow{gap:7px}header{padding:0 1.5vw}.tools{gap:0}.tools button,nav button{padding-inline:.6em}footer{padding-inline:1.6vw;gap:1.1vw}#phase{font-size:1.65em}.layers{right:2%}#phases button{font-size:14px}#paint{padding:.6em}#time span{font-size:13px}}
+@media(max-width:960px){#book span{display:none}#phases button{font-size:13px}#phases canvas{width:32px}#clock,.modelNav{min-width:183px}#time span{font-size:12px}#time strong{font-size:1.05em}#slots button span{font-size:0}#slots strong{font-size:14px}#work{inset-inline:3%}#paint{font-size:14px}#scale{font-size:13px}#space .view{left:3%}#speed{min-width:39px}}
+@media(max-height:660px) and (min-width:761px){header{height:54px}footer{padding-block:6px}.timeRow #run{height:44px}#clock{gap:4px}#phases button{gap:.4em}#work{gap:6px;bottom:2%}#paint{font-size:14px;padding:.35em .6em}#paint label{margin-top:.2em}#amount{height:1.9em}#observed{gap:1.35vh;bottom:12%}#phase{font-size:1.5em}.switch button,#paint .buttons button{min-height:38px}}
+@media(max-width:760px),(max-aspect-ratio:9/10){
+ #app{height:100vh;height:100dvh;min-height:680px}header{display:flex;flex-wrap:wrap;height:auto;justify-content:space-between;padding:4px 3% 0}.brand{font-size:1.08rem}nav{order:3;width:100%;justify-content:center;height:44px}nav button{font-size:15px;flex:1}#full{display:flex}#book{padding:0 7px}.tools{gap:5px}
+ #scene{grid-template-columns:1fr;grid-template-rows:49% 51%;background:linear-gradient(180deg,#030817 0%,#030815 37%,#03081500 60%),url(ridge.webp) right bottom / auto 64% no-repeat}
+ #space:after{top:100%;left:5%;width:90%;height:1px;background:linear-gradient(90deg,transparent,#a0c6ff66,transparent)}
+ .view{font-size:13px}#space .view{left:3%;top:3%}#sky .view{left:3%;width:auto;top:4%}#scale{bottom:0;left:1%;font-size:12px}.layers{right:1%;bottom:1%;flex-direction:column;gap:3px}.layers button{min-width:40px;min-height:40px}
+ #observed{inset:12% 2% 18%;display:grid;grid-template-columns:48% 52%;grid-template-rows:1fr 1fr;gap:0}.moonFrame{width:100%;height:100%;grid-row:1/3}
+ #phase{font-size:clamp(1.2rem,4.7vw,1.7rem)}#fraction{font-size:14px}.reading{align-self:end}
+ #save{justify-self:center;align-self:start;margin-top:13px;font-size:13px}footer{flex-direction:column-reverse;padding:7px 2% 9px;gap:2px}
+ #clock,.modelNav{width:100%;flex-direction:row;align-items:center;justify-content:space-between;border:none;padding:0 1vw;gap:6px}.timeRow{flex:1;gap:7px}#run{height:44px}#clock .buttons{gap:4px;flex:.9}#time span{font-size:12px}#day{font-size:16px}
+ #speed{margin-left:0}#phases button,#slots button{font-size:12px;white-space:normal;line-height:1.08;gap:6px;justify-content:flex-start;height:65px;min-width:0;letter-spacing:-.03em;padding:4px 0}#phases span{display:block;overflow-wrap:normal}#phases canvas,#slots canvas,#slots i{width:min(7.3vw,36px)}.track{height:30px;margin-top:-3px}#workbar{gap:8px}#work{inset:14% 3% 4%;display:grid;grid-template-columns:35% 63%;gap:2%}#models{height:100%;flex-direction:column}#models>div{min-height:0;gap:4px}#models span{font-size:13px}#paint{font-size:14px}#paint .buttons{flex-direction:column;gap:4px}#paint button{width:100%;min-height:38px}#paint .switch button{width:auto;min-width:38px;padding:0 .58em}#paint .switch svg{display:none}#paint label{margin-top:6px}#paint .paintRow span{font-size:13px}.modelNav button{width:auto}#body{padding:1em}#notice{font-size:14px}
+}
+@media(max-width:380px){#full{display:none}}
+@media(max-width:539px){#phases span{display:none}#phases button{height:46px;justify-content:center}#clock .buttons button{font-size:13px}.hist .subtle{font-size:13px;padding:0 5px}.hist div{font-size:12px}#app{min-width:339px}}
+@media(max-height:450px) and (orientation:landscape){#app{height:560px;min-height:560px;min-width:780px}#scene{grid-template-columns:57% 43%;grid-template-rows:100%}#sky .view{left:0;width:100%}#work{display:flex;inset:10% 3% 2%}#models{flex-direction:row}#paint .buttons{flex-direction:row}#paint{padding:.3em .5em}#observed{display:flex;gap:10px;bottom:8%}#observed .reading,#save{align-self:center}#save{margin-top:0}#clock,.modelNav{width:195px;flex-direction:column}footer{flex-direction:row}#phases span{display:block}}
+/* Magnified observation keeps the phase controls and notebook available. */
+#scope{position:absolute;right:4.4%;top:2.7%;background:#0b1830b8;border:1px solid #bbd4ff4a;color:#f4f8ff;font-size:var(--s);padding:0 1em;border-radius:2em;z-index:3;min-height:clamp(42px,5.7vh,62px)}
+#scope:hover{background:#233551}
+#scope .ico{color:var(--gold)}
+#scopeHint,.model #scope{display:none}
+#sky .view{left:6%;top:5%;width:auto}
+#disc{cursor:zoom-in;box-shadow:0 0 3vw #cfdeff1a,0 0 6vw #5383df1f}
+#scene.zoom #space{visibility:hidden}
+#scene.zoom #sky{position:absolute;inset:0;background:linear-gradient(90deg,#00061366,transparent)}
+#scene.zoom #sky .view{left:3%;top:4%}
+#scene.zoom #observed{inset:6% 9% 6% 6%;display:grid;grid-template-columns:60% 40%;grid-template-rows:60% 40%;gap:0;align-items:center}
+#scene.zoom .moonFrame{height:100%;grid-row:1/3;min-width:0}
+#scene.zoom #disc{touch-action:none;cursor:ew-resize}
+#scene.zoom .reading{align-self:end;justify-self:center}
+#scene.zoom #phase{font-size:clamp(1.45rem,2.55vw,3.3rem)}
+#scene.zoom #fraction{font-size:1.24em;color:var(--gold)}
+#scene.zoom #scopeHint{display:block;margin:1em auto 0;font-size:1em;line-height:1.5;max-width:20em;font-weight:400;color:#d8e6f9}
+#scene.zoom #save{align-self:start;justify-self:center;margin-top:1.6em}
+@media(max-width:760px),(max-aspect-ratio:9/10){
+ #sky .view{top:5.6%;left:3%}
+ #scope{font-size:13px;right:3%;top:2%;min-height:39px}
+ #scene.zoom #observed{inset:12% 3% 3%;display:flex;flex-direction:column;gap:1.6vh}
+ #scene.zoom .moonFrame{min-height:0;flex:1}
+ #scene.zoom .reading,#scene.zoom #save{align-self:center;margin:0}
+ #scene.zoom #scopeHint{font-size:.9em;margin-top:.6em}
+ #scene.zoom #fraction{font-size:1em}
+}
+@media(max-height:600px) and (min-width:761px){#scope{min-height:36px}#scene.zoom #scopeHint{font-size:.86em}}
+
+@media(max-width:760px) and (max-height:770px) and (orientation:portrait) {
+ #scene{grid-template-rows:45% 55%}
+ #work{inset:17% 2% 1%}#paint{padding:5px 8px}
+ #paint label{margin-top:2px}#amount{height:28px}
+ #slots button{height:54px}#workbar{gap:3px}
+ #scene.zoom #scopeHint{margin-top:3px}
+ #observed{inset:17% 2% 10%}
+}
+
+header #soundFx{padding:0;flex-shrink:0;justify-content:center;align-items:center;border-color:transparent;border-radius:.8rem;color:inherit}
+header #soundFx svg{width:1.42em;height:1.42em;flex:none}
+header #soundFx[aria-pressed=false]{background:#fbd69012;border-color:#fbd69048;color:#ffda92}
+@media(max-width:435px){header .tools{gap:0}header .tools button{min-width:41px}header #book{padding-inline:3px;gap:3px}}
+ @media(max-width:399px){header #full{display:none}}
+ @media(max-width:359px){header .brand{font-size:1rem}header .tools button{min-width:39px}}
+</style><style>@media(min-width:1100px) and (min-height:640px){.track{min-height:48px;margin-block:8px 0}#scrub{margin:0}#phases{column-gap:8px}#phases button{gap:4px}footer{padding-block:7px}}</style><style>@media(min-width:1100px) and (min-height:640px){.tools,.layers{gap:8px}}</style><link rel="stylesheet" href="../tahta.css?v=69"><style>#snapshots{display:flex;align-items:center;justify-content:center;gap:.5em;flex-wrap:wrap}#holdMoon{font-size:var(--s);background:#112b40;color:#9afcf0;border:1px dashed #9afcf0;border-radius:3em;padding:0 .85em}#heldMoon{border-radius:50%;outline:2px dashed #77efdc;outline-offset:3px}.moonFrame.pair{display:flex;align-items:center;justify-content:center;gap:6%}#scene.zoom #snapshots{align-self:start;margin-top:1em}#scene.zoom #save{margin-top:0}@media(max-width:760px){#holdMoon,#snapshots #save{padding:0 .44em;min-height:38px;font-size:12px}#snapshots #save .ico{display:none}}</style></head>
+<body>
+<main id="app">
+<header>
+<div class="brand"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M30 5A19 19 0 1 0 42 30 17 17 0 0 1 30 5" fill="#ffdb95"/><path d="M4 29C-7 50 51 20 44 13Q43 11 37 12" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><circle cx="36" cy="10" r="3.3" fill="#fff"/></svg>Ay Gözlemevi</div>
+<nav aria-label="Çalışma alanı"><button id="explore" aria-pressed="true" data-i="orbit">Keşfet</button><button id="create" aria-pressed="false" data-i="draft">Model Kur</button></nav>
+<div class="tools"><button id="book" aria-label="Defter" data-i="book"><span>Defter</span><b id="count" hidden></b></button>
+<button id="full" aria-label="Tam ekran" title="Tam ekran" data-i="full"></button><button id="more" aria-label="Menü ve öğretmen rehberi" title="Menü ve öğretmen rehberi" data-i="menu"></button></div>
+</header>
+<section id="scene">
+<div id="space">
+<div class="view" data-i="orbit">Uzaydan bakış</div>
+<canvas id="orbit" tabindex="0" role="slider" aria-label="Ay’ın konumu" aria-valuemin="0" aria-valuemax="360"></canvas>
+<button id="scale" data-i="info">Ölçekli değildir</button>
+<div class="layers"><button id="rays" aria-pressed="true" data-i="sun" title="Güneş ışınları" aria-label="Güneş ışınları"></button><button id="sight" aria-pressed="false" data-i="eye" title="Ay’ın Dünya’ya bakan yüzü" aria-label="Ay’ın Dünya’ya bakan yüzü"></button></div>
+</div>
+<div id="sky">
+<div class="view" data-i="eye">Dünya’dan görünüş</div>
+<button id="scope" data-i="zoom" aria-pressed="false">Teleskop</button>
+<div id="observed">
+<div class="moonFrame"><canvas id="heldMoon" width="384" height="384" hidden></canvas><canvas id="disc" width="550" height="550" role="img" aria-label="Ay’ın Dünya’dan görülen yüzü"></canvas></div>
+<div class="reading"><h1 id="phase"></h1><span id="fraction"></span><span id="scopeHint">Evreyi değiştirmek için Ay’ı sağa veya sola sürükle.</span></div>
+<div id="snapshots"><button id="holdMoon">Ay’ı tut</button><button id="save" data-i="camera">Gözlemi kaydet</button></div>
+</div>
+<div id="work" hidden>
+<div id="models">
+<div><canvas width="340" height="340" id="myMoon" aria-label="Aydınlık sınırını sürükle"></canvas><span id="draftCaption">Taslağım</span></div>
+<div id="evidence" hidden><canvas width="340" height="340" id="eMoon"></canvas><span>Gözlem</span></div>
+</div>
+<div id="paint">
+<div class="paintRow"><span>Aydınlık taraf</span><div class="switch"><button id="left" data-i="left">Sol</button><button id="right" data-i="right">Sağ</button></div></div>
+<label for="amount">Aydınlık oranı <output id="percent"></output></label>
+<input type="range" id="amount" min="0" max="100" value="50">
+<div class="buttons"><button id="add" class="primary">Modele ekle</button><button id="test">Gözlemle sına</button></div>
+</div></div>
+</div>
+<div id="notice" role="status" hidden></div>
+</section>
+<footer id="console">
+<div id="clock">
+<div class="timeRow"><button id="run" aria-label="Oynat" class="primary" data-i="play"></button><div id="time"><span>Yeni aydan beri</span><strong id="day"></strong></div><button id="speed" title="Oynatma hızı" aria-label="Oynatma hızı">1×</button></div>
+<div class="buttons"><button id="back" aria-label="Bir gün geri">−1 gün</button><button id="next" aria-label="Bir gün ileri">+1 gün</button></div>
+</div>
+<div id="timeline">
+<div id="phases"></div>
+<div class="track"><div id="trackFill"></div><input id="scrub" type="range" min="0" max="360" step=".01" value="135" aria-label="Yeni aydan itibaren geçen süre"></div>
+</div>
+</footer>
+<footer id="workbar" hidden>
+<div class="modelNav"><strong id="slotName"></strong><button data-i="history" id="history">Model geçmişi</button></div>
+<div id="slots"></div></footer>
+</main>
+<div id="shade" hidden><section id="panel" role="dialog" aria-modal="true" aria-labelledby="heading"><div class="panelHead"><h2 id="heading"></h2><button id="close" data-i="close" aria-label="Kapat"></button></div><div id="body"></div></section></div>
+<script>const period=29.53059,rad=Math.PI/180,cycle=x=>((x%360)+360)%360;
+function moonAt(d){
+ const a=cycle(d),u=a*rad;
+ const idx=a%90===0?a/45:2*Math.floor(a/90)+1;
+ return {a,idx,days:d*period/360,fraction:(1-Math.cos(u))/2,x:-Math.cos(u),y:Math.sin(u),wax:a<180};
+}
+function litEdge(d,v){let u=cycle(d)*rad;return Math.cos(u)*Math.sqrt(Math.max(0,1-v*v))}
+const phases=['Yeni ay','Hilal','İlk dördün','Şişkin ay','Dolunay','Şişkin ay','Son dördün','Hilal'];
+const sub=['Ana evre','Büyüyen','Ana evre','Büyüyen','Ana evre','Küçülen','Ana evre','Küçülen'];
+
+
+'use strict';
+const $=id=>document.getElementById(id),clamp=(x,min,max)=>Math.max(min,Math.min(max,x)),num=(x,k=1)=>x.toFixed(k).replace('.',','),click=(id,fn)=>$(id).onclick=fn,press=(id,on)=>$(id).setAttribute('aria-pressed',on);
+const paths={
+ zoom:'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0M15 15l6 6M7 10h6M10 7v6',
+ orbit:'M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0M18 4C14 3 9 5 5 10s-4 10 1 10 10-3 13-7q3-4 2-6M21 4.5a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
+ draft:'M4 20l5-1 12-12-4-4L5 15zM14 6l4 4M5 15l4 4M14 20h7',
+ book:'M4 4q4-2 8 1 4-3 9-1v15q-5-1-9 1-4-2-9-1V4zM12 5v15',
+ full:'M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5', small:'M9 3v6H3m12-6v6h6m0 6h-6v6M3 15h6v6',
+ menu:'M3 6h18M3 12h18M3 18h18',
+ eye:'M2 12Q12-3 22 12 12 27 2 12ZM15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0',
+ info:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 11v6M12 7v.4',
+ sun:'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 1v2M12 21v2M1 12h2m18 0h2M4 4l1.5 1.5M18.5 18.5L20 20M4 20l1.5-1.5M18.5 5.5L20 4',
+ camera:'M4 7h3l2-3h6l2 3h3q2 0 2 2v9q0 2-2 2H4q-2 0-2-2V9q0-2 2-2ZM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
+ play:'M7 4.5v15L20 12z',pause:'M6 5h4v14H6zM14 5h4v14h-4z',left:'M12 2a10 10 0 1 0 0 20z',right:'M12 2a10 10 0 1 1 0 20z',
+ close:'M5 5l14 14M5 19L19 5',history:'M3 11a9 9 0 1 1 2 7M3 4v7h7M12 7v5l4 2',
+ reset:'M3 11a9 9 0 1 1 2 7M3 4v7h7',check:'M4 12l5 5L20 6',plus:'M4 12h16M12 4v16',
+ teach:'M2 9l10-5 10 5-10 5zM6 11v6q6 5 12 0v-6M22 9v8'
+};
+function icon(name){return '<svg class="ico" viewBox="0 0 24 24" fill="'+(['play','pause','left','right'].includes(name)?'currentColor':'none')+'" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+paths[name]+'"/></svg>'}
+document.querySelectorAll('[data-i]').forEach(el=>el.insertAdjacentHTML('afterbegin',icon(el.dataset.i)));
+let prior,timer;
+function tell(msg){clearTimeout(timer);$('notice').textContent=msg;$('notice').hidden=false;timer=setTimeout(()=>$('notice').hidden=true,2750)}
+function dialog(title,html,narrow=false){
+ stop();if($('shade').hidden)prior=document.activeElement;
+ $('heading').textContent=title;$('body').innerHTML=html;$('panel').classList.toggle('narrow',narrow);
+ $('shade').hidden=false;$('app').inert=true;$('panel').scrollTop=0;$('close').focus()
+}
+function dismiss(){$('app').inert=false;$('shade').hidden=true;prior?.focus()}
+click('close',dismiss);click('shade',e=>{if(e.target===$('shade'))dismiss()});
+document.addEventListener('keydown',e=>{
+ if(!$('shade').hidden){
+  if(e.key==='Escape')dismiss();
+  if(e.key==='Tab'){
+   const a=Array.from($('panel').querySelectorAll('button:not(:disabled),a,summary,textarea,input')).filter(x=>x.getClientRects().length);
+   if(e.shiftKey&&document.activeElement===a[0]){e.preventDefault();a.at(-1).focus()}
+   else if(!e.shiftKey&&document.activeElement===a.at(-1)){e.preventDefault();a[0].focus()}
+  }
+ }else if(!making&&e.code==='Space'&&e.target===document.body){e.preventDefault();toggleRun()}
+});
+click('full',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await $('app').parentNode.requestFullscreen()}catch{tell('Tarayıcının tam ekran seçeneğini kullanabilirsin.')}});
+document.addEventListener('fullscreenchange',()=>{$('full').innerHTML=icon(document.fullscreenElement?'small':'full');$('full').setAttribute('aria-label',document.fullscreenElement?'Tam ekrandan çık':'Tam ekran')});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+
+// Short instrument and material sounds. No network requests or autoplay.
+// Render once per effect on first use, at a fixed sample rate.
+const labSound=(()=>{
+ const button=document.createElement('button'), Audio=window.AudioContext||window.webkitAudioContext;
+ const key='twin.workshop.effects.v1',cache=new Map(),live=new Set(),last=new Map();
+ let enabled=true,ctx;
+ try{enabled=localStorage.getItem(key)!=='off'}catch{}
+ function show(){
+  button.title=enabled?'Sesleri kapat':'Sesleri aç';
+  button.setAttribute('aria-pressed',String(enabled));
+  button.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path d="'+(enabled?'M15.7 8.3a5.4 5.4 0 0 1 0 7.4M18.6 5.5a9.3 9.3 0 0 1 0 13':'M16 9l6 6m0-6-6 6')+'"/></svg>'
+ }
+ function unlock(){
+  if(!enabled||!Audio||document.hidden)return;
+  try{
+   if(!ctx)ctx=new Audio({latencyHint:'interactive'});
+   if(ctx.state!=='running')ctx.resume().catch(()=>{});
+  }catch{}
+ }
+ function hush(name){
+  for(const v of live){
+   if(name&&v.name!==name)continue;
+   const now=ctx.currentTime;
+   v.gain.gain.setTargetAtTime(0,now,.009);
+   v.src.stop(now+.05);live.delete(v)
+  }
+ }
+ function toggle(on){
+  enabled=on;show();if(!on)hush()
+ }
+ if(Audio){
+  button.id='soundFx';button.type='button';button.className='square';
+  button.setAttribute('aria-label','Ses efektleri');
+  document.getElementById('full').before(button);show();
+  button.onclick=()=>{
+   toggle(!enabled);
+   try{localStorage.setItem(key,enabled?'on':'off')}catch{}
+   if(enabled){unlock();play('switchOn',.66)}
+  };
+  window.addEventListener('storage',e=>{if(e.key===key)toggle(e.newValue!=='off')});
+  for(const event of ['pointerdown','pointerup','keydown','click'])document.addEventListener(event,unlock,{capture:true,passive:true});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)hush()});
+  window.addEventListener('pagehide',()=>hush())
+ }
+ function render(name){
+  const R=24000,pi2=2*Math.PI,random=Math.random;
+  let length=.36,peak=.39;
+  if(name==='wind'){length=5.6;peak=.135}
+  if(name==='water'||name==='oil'||name==='bubbles'||name==='pour')length=.62;
+  const data=new Float32Array(Math.ceil(length*R));
+  // Damped resonances. A rising pitch models air bubbles pinching off.
+  function tone(time,hz,end,relax,decay,amp,attack=.0006){
+   const off=Math.round(time*R),n=Math.min(data.length-off,Math.ceil(7*decay*R));
+   let phase=0;
+   for(let j=0;j<n;j++){
+    const t=j/R;
+    phase+=pi2/R*(end+(hz-end)*Math.exp(-t/relax));
+    data[off+j]+=Math.sin(phase)*amp*Math.exp(-t/decay)*Math.min(1,t/attack)
+   }
+  }
+  function resonance(t,f,d,a){tone(t,f,f,.01,d,a)}
+  // Constant-peak bandpass with an independent envelope per noise layer.
+  function air(time,f,q,attack,decay,amp){
+   const w=pi2*f/R,alpha=Math.sin(w)/(2*q),b=alpha/(1+alpha),
+    a1=2*Math.cos(w)/(1+alpha),a2=(1-alpha)/(1+alpha);
+   const off=Math.round(time*R),n=Math.min(data.length-off,Math.ceil((attack+6*decay)*R));
+   let x1=0,x2=0,y1=0,y2=0;
+   for(let j=0;j<n;j++){
+    const t=j/R,x=random()*2-1,y=b*(x-x2)+a1*y1-a2*y2;
+    const env=t<attack?Math.sin(1.5708*t/attack)**2:Math.exp(-(t-attack)/decay);
+    data[off+j]+=y*amp*env;
+    y2=y1;y1=y;x2=x1;x1=x
+   }
+  }
+  function click(t,f,a){
+   air(t,3300,1,.00045,.006,a*1.2);air(t,990,.7,.001,.009,.7*a);
+   resonance(t,f,.007,.22*a);resonance(t,f*2.37,.006,.13*a);
+   resonance(t+.001,270,.011,.16*a)
+  }
+  switch(name){
+   case 'water':case 'oil':case 'pour':case 'bubbles':{
+    const viscous=name==='oil',drop=name==='water'||viscous;
+    if(drop){
+     tone(.002,221,113,.011,.024,.34);
+     air(0,viscous?950:1780,.7,.004,.038,1);
+     air(.014,4700,.8,.009,.036,viscous?.25:.51);
+     tone(.036,355,610,.025,.026,.46,.003);
+     tone(.098,835,1090,.014,.021,.134,.002)
+    }
+    if(name==='pour')air(0,1950,.7,.058,.135,.74);
+    const count=drop?(viscous?20:39):name==='pour'?80:10;
+    for(let i=0;i<count;i++){
+     const u=(i+random())/count,t=drop?.016+u*u*.245:u*.415;
+     const f=(drop?580:320)+random()**2*2000,a=drop?.115*(1-u*.75):.135;
+     tone(t,f,f*(1.09+.34*random()),.011,.006+random()*.011,a,.0015);
+     air(t,3100,1.1,.001,.009,a*1.4)
+    }
+    if(drop)air(.022,820,.69,.022,.055,.46);
+    if(!drop)peak=.26;
+    break
+   }
+   case 'wind':
+    air(0,270,.8,.86,1.4,1.2);air(.06,550,.65,1.4,1.12,.72);
+    air(.23,1900,.48,.99,.86,.19);air(.4,450,6,1.45,.92,.43);
+    air(1.72,340,.77,.83,.88,.72);air(1.83,1250,.8,.71,.77,.23);
+    for(let i=0;i<data.length;i++)data[i]*=(.9+.08*Math.sin(8*i/R)+.05*Math.cos(13*i/R))*Math.min(1,(data.length-1-i)/20000);
+    break;
+   case 'switchOn':case 'switchOff':{
+    const on=name==='switchOn';
+    click(0,on?680:1140,.72);click(on?.035:.022,on?1320:510,1);
+    air(.012,2000,1,.004,.011,.33);
+    if(on)resonance(.037,2540,.015,.07);
+    peak=.42;break
+   }
+   case 'shutter':
+    click(0,804,.58);air(.006,1450,.8,.009,.027,.64);
+    click(.033,1670,.85);click(.113,640,1);click(.128,1290,.45);
+    air(.11,2280,.76,.005,.023,.65);break;
+   case 'lens':
+    air(0,810,.65,.035,.06,.42);
+    for(let i=0;i<5;i++)click(i*.021,1050+i*80,.19);
+    click(.124,502,.95);peak=.29;break;
+   case 'glass':case 'bottom':
+    click(0,515,.77);resonance(.002,320,.022,.3);
+    resonance(.001,1630,.043,.17);resonance(.001,2910,.033,.091);
+    resonance(.001,4275,.021,.075);peak=name==='bottom'?.22:.31;break;
+   case 'wood':
+    air(0,850,.87,.001,.019,.69);
+    resonance(0,290,.023,.47);resonance(.001,661,.018,.35);
+    resonance(.002,1160,.011,.24);peak=.34;break;
+   case 'fabric':
+    air(0,1760,.62,.024,.038,1);air(.034,710,.84,.031,.044,.85);
+    air(.076,380,.65,.006,.024,1.32);peak=.26;break;
+   default:throw Error('Unknown sound '+name)
+  }
+  // Short, quiet room reflections. Peak-normalise with headroom for two tanks.
+  let max=.0001;
+  for(let i=0;i<data.length;i++){
+   if(name!=='wind')data[i]+=.13*(data[i-371]||0)-.064*(data[i-577]||0)+.039*(data[i-899]||0);
+   data[i]*=Math.min(1,(data.length-i-1)/320);max=Math.max(max,Math.abs(data[i]))
+  }
+  const buffer=ctx.createBuffer(1,data.length,R),out=buffer.getChannelData(0);
+  for(let i=0;i<data.length;i++)out[i]=data[i]*peak/max;
+  return buffer
+ }
+ function play(name,volume=1,pan=0,rate=1){
+  if(!enabled||document.hidden||!ctx||ctx.state==='closed')return;
+  try{
+   const t=performance.now();
+   if(!pan&&t-last.get(name)<(name==='wind'?750:55)&&[...live].some(v=>v.name===name))return;
+   last.set(name,t);
+   if(!cache.has(name))cache.set(name,render(name));
+   if(name==='wind')hush('wind');
+   const src=ctx.createBufferSource(),gain=ctx.createGain();
+   src.buffer=cache.get(name);src.playbackRate.value=rate*(.98+Math.random()*.04);gain.gain.value=volume;
+   src.connect(gain);
+   if(pan&&ctx.createStereoPanner){
+    const p=ctx.createStereoPanner();p.pan.value=pan;gain.connect(p);p.connect(ctx.destination)
+   }else gain.connect(ctx.destination);
+   const voice={name,src,gain};
+   src.onended=()=>live.delete(voice);src.start();live.add(voice)
+  }catch{} // A blocked audio device must never interrupt the experiment.
+ }
+ return {play,hush}
+})();
+
+// Orthographic, north-up near side. The macro terminator follows the
+// sphere exactly. Local relief only modulates the sunlit pixels.
+// XYZ axes: image right, image up, toward observer.
+let atlas=null,scope=false;
+const tiles=new Map();
+function prepareRelief(photo){
+ const cv=document.createElement('canvas');cv.width=cv.height=photo.width;
+ const g=cv.getContext('2d',{willReadFrequently:true});
+ g.drawImage(photo,0,0);atlas=g.getImageData(0,0,photo.width,photo.height);
+ tiles.clear()
+}
+function surface(n){
+ if(tiles.has(n))return tiles.get(n);
+ const cv=document.createElement('canvas');cv.width=cv.height=n;
+ const g=cv.getContext('2d'),im=g.createImageData(n,n);
+ const shade=new Uint8Array(n*n),depth=new Float32Array(n*n),nx=new Float32Array(n*n),nz=new Float32Array(n*n);
+ const a=atlas.data,res=atlas.width;
+ for(let j=0;j<n;j++){
+  const y=1-2*(j+.5)/n,sy=Math.floor((j+.5)*res/n)*res;
+  for(let i=0;i<n;i++){
+   const x=2*(i+.5)/n-1,k=j*n+i,t=4*(sy+Math.floor((i+.5)*res/n));
+   const z=Math.sqrt(Math.max(0,1-x*x-y*y));
+   depth[k]=z;nx[k]=x+(a[t+1]-128)/200;nz[k]=z+(a[t+2]-128)/200;
+   shade[k]=clamp(1.30*a[t]-59,30,255);im.data[k*4+3]=255
+  }
+ }
+ const entry={cv,g,im,shade,depth,nx,nz};tiles.set(n,entry);return entry
+}
+function moonLight(canvas,d){
+ const small=canvas.width<=190;
+ const n=small?160:(canvas.id==='disc'&&scope?(playing||drag||scrubbing?384:1024):canvas.width>350?512:320);
+ const {cv,g,im,shade,depth,nx,nz}=surface(n);
+ const a=cycle(d)*rad,lx=Math.sin(a),lz=-Math.cos(a),p=im.data;
+ const rim=.5/n;
+ for(let j=0,k=0;j<n;j++){
+  for(let i=0;i<n;i++,k++){
+   const t=k*4,z=depth[k],inc=(2*(i+.5)/n-1)*lx+z*lz;
+   if(inc<=0||!z){p[t]=5;p[t+1]=10;p[t+2]=20;continue}
+   const lit=nx[k]*lx+nz[k]*lz;
+   // Approximate single scattering. Shadowing is local, no eclipses.
+   const reflect=lit<=0?0:Math.sqrt(2*lit/(lit+Math.max(.02,nz[k])));
+   const light=shade[k]*(.055+.945*reflect)*Math.min(1,inc/rim);
+   p[t]=light*1.015+2;p[t+1]=light+2;p[t+2]=light*.968+5
+  }
+ }
+ g.putImageData(im,0,0);
+ const c=canvas.getContext('2d');c.imageSmoothingQuality='high';
+ c.drawImage(cv,0,0,canvas.width,canvas.height)
+}
+let scrubbing=false,grip=null;
+function telescope(on){
+ if(making||!ready)return;
+ if(on&&!scope)labSound.play('lens');
+ stop();scope=on;grip=null;scrubbing=false;
+ $('scene').classList.toggle('zoom',scope);
+ $('space').inert=scope;
+ press('scope',scope);$('scope').innerHTML=icon(scope?'small':'zoom')+(scope?'Yörüngeye dön':'Teleskop');
+ $('disc').width=$('disc').height=scope?1024:550;
+ fit()
+}
+click('scope',()=>telescope(!scope));
+$('disc').onpointerdown=e=>{
+ if(!scope||!e.isPrimary)return;
+ stop();grip={id:e.pointerId,x:e.clientX,a:angle};
+ $('disc').setPointerCapture(e.pointerId)
+};
+$('disc').onpointermove=e=>{
+ if(!grip||grip.id!==e.pointerId)return;
+ const dx=e.clientX-grip.x;
+ if(!scrubbing&&Math.abs(dx)<4)return;
+ scrubbing=true;const value=clamp(grip.a+180*dx/$('disc').clientWidth,0,360);
+ const snap=Math.round(value/45)*45;angle=Math.abs(value-snap)<1.75?snap:value;render()
+};
+$('disc').onlostpointercapture=()=>{grip=null;scrubbing=false;render()};
+$('disc').onclick=()=>{if(!scope)telescope(true)};
+$('scrub').addEventListener('pointerdown',()=>{scrubbing=true});
+function clearScrub(){if(!grip&&scrubbing){scrubbing=false;render()}}
+window.addEventListener('pointerup',clearScrub);
+window.addEventListener('pointercancel',clearScrub);
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&scope&&$('shade').hidden){telescope(false);$('scope').focus()}
+},true);
+
+const textures={},orbit=$('orbit'),ctx=orbit.getContext('2d'),gold='#ffda91',white='#f3f7ff',ice='#9be9ff';
+let heldAngle=null;let angle=135,playing=false,rate=1,frame=0,last=0,hold=0,making=false,sight=false,rays=true,box,base,drag=null,ready=false;
+const moonKey='twin-moon-notebook-48'
+let archive={},localOK=true
+try{archive=JSON.parse(localStorage.getItem(moonKey))||{}}catch{localOK=false}
+let records=archive.records||[],skyNotes=archive.skyNotes||[]
+function remember(){try{localStorage.setItem(moonKey,JSON.stringify({records,plans,skyNotes}));localOK=true}catch{localOK=false;tell('Kayıt yalnızca sayfa açıkken saklanabiliyor.')}}
+function skyJournal(){
+ const now=new Date(),stamp=new Date(now-now.getTimezoneOffset()*60000).toISOString().slice(0,16)
+ dialog('Gökyüzü günlüğü','<p>Bir ay boyunca farklı günlerde gökyüzüne bak. Tarihi, saati ve Ay’ın nasıl göründüğünü yaz. Ay’ı göremediysen nedenini düşün. Bir sonraki gözlemini planla.</p><label>Tarih ve saat <input style="background:#132842;border:1px solid #64808f;border-radius:8px;padding:.45em;color-scheme:dark" id="dateSky" type="datetime-local" value="'+stamp+'"></label><textarea aria-label="Gökyüzü gözlemim" placeholder="Neyi gözledim? Modelimde neyi değiştiririm?"></textarea><button class="primary" id="skySave">Günlüğe ekle</button><div id="nightList"></div><button class="choice" id="fromSky">Model kayıtlarına dön</button>')
+ click('fromSky',notebook)
+ click('skySave',()=>{const d=$('dateSky').value,n=$('body').querySelector('textarea').value.trim();if(!d||!n){tell('Tarih ve gözlem notunu doldur.');return}
+ skyNotes.push({d,n});skyNotes.sort((a,b)=>b.d.localeCompare(a.d));remember();skyJournal()})
+ skyNotes.forEach(({d,n},i)=>{let p=document.createElement('p'),b=document.createElement('button');p.textContent=d.replace('T',' ')+' · '+n;p.style.overflowWrap='anywhere';b.textContent='Kaldır';b.onclick=()=>{skyNotes.splice(i,1);remember();skyJournal()};p.append(b);$('nightList').append(p)})
+}
+function disk(el,d){
+ if(atlas)return moonLight(el,d);
+ const c=el.getContext('2d'),n=el.width,r=n/2,m=moonAt(d),side=m.wax?1:-1;
+ c.clearRect(0,0,n,n);c.save();c.translate(r,r);c.beginPath();c.arc(0,0,r,0,Math.PI*2);c.clip();
+ c.fillStyle='#070e1e';c.fillRect(-r,-r,n,n);
+ if(m.a!==0){
+  c.beginPath();c.moveTo(0,-r);c.arc(0,0,r,-Math.PI/2,Math.PI/2,!m.wax);
+  for(let i=0;i<=150;i++){const v=Math.cos(i*Math.PI/150);c.lineTo(side*r*litEdge(d,v),v*r)}
+  c.closePath();c.clip();
+  c.drawImage(textures.moon,18,18,524,524,-r,-r,n,n);
+  let g=c.createRadialGradient(0,0,r*.65,0,0,r);
+  g.addColorStop(0,'#2a304000');g.addColorStop(.91,'#1f243128');g.addColorStop(1,'#10131d65');
+  c.fillStyle=g;c.fillRect(-r,-r,n,n);
+  if(n>140&&m.fraction<.997){
+   c.beginPath();
+   for(let i=0;i<=160;i++){const v=Math.cos(i*Math.PI/160);c.lineTo(side*r*litEdge(d,v),v*r)}
+   for(const [width,alpha] of [[.145,.09],[.084,.12],[.043,.16],[.018,.24]]){c.strokeStyle='rgba(8,14,24,'+alpha+')';c.lineWidth=r*width*Math.sqrt(1-m.fraction);c.stroke()}
+  }
+ }
+ c.restore()
+}
+function dot(c,x,y,r,fill,line,w=1){c.beginPath();c.arc(x,y,r,0,2*Math.PI);if(fill){c.fillStyle=fill;c.fill()}if(line){c.strokeStyle=line;c.lineWidth=w;c.stroke()}}
+function label(c,x,y,s,color=white,size=box.font){
+ c.save();c.font='500 '+size+'px Be, sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle=color;c.shadowColor='#03050e';c.shadowBlur=6;c.fillText(s,x,y);c.restore()
+}
+function place(canvas,n){canvas.style.width=canvas.style.height=Math.floor(Math.max(n,12))+'px'}
+function fit(){
+ if(!ready)return;
+ const w=orbit.clientWidth,h=orbit.clientHeight,dp=Math.min(window.devicePixelRatio||1,2);
+ if(!w||!h)return;
+ const r=Math.min(h*.38,w*.308),x=w*.581,y=h*.493,font=clamp(w*.022,13,27),er=.337*r,mr=.155*r;
+ box={x,y,w,h,r,dp,font,er,mr};base=document.createElement('canvas');
+ base.width=orbit.width=Math.round(w*dp);base.height=orbit.height=Math.round(h*dp);
+ const c=base.getContext('2d');c.scale(dp,dp);
+ 
+ let seed=1321;function random(){return (seed=seed*48271%2147483647)/2147483647}
+ for(let i=0;i<w*h/3000;i++)dot(c,random()*w,random()*h,.28+random()**4*.85,'rgba(194,218,255,'+(.16+random()*.54)+')');
+ const sunR=Math.min(h*.50,w*.31),sx=Math.min(w*.113,h*.186)-sunR;
+ let g=c.createRadialGradient(sx,y,sunR*.79,sx,y,sunR*1.76);
+ g.addColorStop(0,'#fff7aa');g.addColorStop(.26,'#ff822a73');g.addColorStop(.48,'#ff751d1a');g.addColorStop(1,'#ff832500');
+ dot(c,sx,y,sunR*1.76,g);
+ c.save();c.globalCompositeOperation='screen';let sz=sunR*2.565;
+ c.drawImage(textures.sun,sx-sz/2,y-sz/2,sz,sz);
+ c.globalCompositeOperation='lighter';c.globalAlpha=.085;c.drawImage(textures.sun,sx-sz/2,y-sz/2,sz,sz);c.restore();
+ if(rays){
+  for(let i=-3;i<=3;i++){
+   const v=y+i*r*.248,u=sx+Math.sqrt(Math.max(0,sunR**2-(y-v)**2))+r*.07;
+   const end=x-er-r*.16;
+   let ray=c.createLinearGradient(u,0,end,0);
+   ray.addColorStop(0,'#ffad3944');ray.addColorStop(.34,'#ffcb68ca');ray.addColorStop(1,'#ffca5a33');
+   c.strokeStyle=ray;c.lineWidth=clamp(w*.00145,1,2.1);c.beginPath();c.moveTo(u,v);c.lineTo(end,v);c.stroke();
+   const a=Math.min(x-r*1.21,w*.206),z=clamp(r*.03,4,8);
+   c.beginPath();c.moveTo(a-z,v-z*.61);c.lineTo(a,v);c.lineTo(a-z,v+z*.61);c.strokeStyle='#ffd680';c.stroke()
+  }
+ }
+ c.save();c.shadowColor='#502601';c.shadowBlur=7;
+ const sunX=Math.max(Math.min(w*.054,h*.08),25);c.fillStyle='#41170675';c.beginPath();const sw=font*3.8;c.roundRect?.(sunX-sw/2,y-font*.9,sw,font*1.8,font*.85);c.fill();label(c,sunX,y,'Güneş','#fffbea',font);c.restore();
+ c.save();c.setLineDash([3,6]);dot(c,x,y,r,null,'#c6dbf89e',1.3);c.restore();
+ for(let i=0;i<8;i++){
+  let p=moonAt(45*i),q=moonAt(45*i+22.5),a=(45*i+22.5)*rad;
+  dot(c,x+r*p.x,y+r*p.y,clamp(r*.021,3,5.5),'#d8eaff','#9cbde13d',5);
+  c.save();c.translate(x+r*q.x,y+r*q.y);c.rotate(Math.PI/2-a);c.strokeStyle='#bdcde6bd';c.lineWidth=1.55;
+  if(i%2===0){c.beginPath();c.moveTo(-5,-4);c.lineTo(3,0);c.lineTo(-5,4);c.stroke()}c.restore()
+ }
+ c.save();c.shadowBlur=er*.45;c.shadowColor='#359eff';dot(c,x,y,er,'#3c89d8');c.restore();
+ c.save();dot(c,x,y,er);c.clip();c.drawImage(textures.earth,x-1.18*er,y-1.18*er,er*2.36,er*2.36);
+ const night=c.createLinearGradient(x-er,0,x+er,0);
+ [[0,'#1354b412'],[.36,'#08275808'],[.46,'#06153137'],[.5,'#020e26b8'],[.56,'#03112aeb'],[1,'#010718ef']].forEach(([p,color])=>night.addColorStop(p,color));
+ dot(c,x,y,er,night);let edge=c.createRadialGradient(x,y,er*.78,x,y,er);edge.addColorStop(0,'#367bd200');edge.addColorStop(.89,'#77bdfa29');edge.addColorStop(1,'#93ceff97');
+ dot(c,x,y,er,edge);c.restore();dot(c,x,y,er,null,'#a8ddffb0',1.15);
+ if(!making){let f=$('disc').parentElement;if(heldAngle!==null){const w=Math.max(1,Math.min(f.clientHeight-10,f.clientWidth*.445));place($('heldMoon'),w);place($('disc'),w)}else place($('disc'),scope?Math.min(f.clientHeight-2,f.clientWidth-4,992):Math.min(f.clientHeight-1,f.clientWidth*.88,window.innerWidth*.34,520))}
+ render()
+}
+function drawOrbit(m){
+ if(!box)return;
+ const {r,x,y,w,h,dp,mr,er,font}=box,c=ctx,u=x+r*m.x,v=y+r*m.y;
+ c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,orbit.width,orbit.height);c.drawImage(base,0,0);c.scale(dp,dp);
+ if(!making&&m.a){
+  c.beginPath();c.arc(x,y,r,Math.PI,Math.PI-m.a*rad,true);c.lineWidth=1.6;c.strokeStyle='#ffdb8b99';c.stroke()
+ }
+ const a=Math.atan2(y-v,x-u);
+ if(sight){
+  const s=x+er*m.x,t=y+er*m.y,bx=mr*Math.sin(a),by=-mr*Math.cos(a);
+  c.save();c.beginPath();c.moveTo(s,t);c.lineTo(u+bx,v+by);c.lineTo(u-bx,v-by);c.closePath();
+  c.fillStyle='#85e4ff27';c.fill();c.strokeStyle='#a9eaffcc';c.lineWidth=1.2;c.stroke();dot(c,s,t,4,ice,'#0c2946',1.5);c.restore()
+ }
+ c.save();dot(c,u,v,mr,'#101629');c.clip();c.translate(u,v);c.rotate(-m.a*rad);
+ const polar=()=>textures.pole?c.drawImage(textures.pole,-mr,-mr,mr*2,mr*2):c.drawImage(textures.moon,18,18,524,524,-mr,-mr,mr*2,mr*2);
+ c.globalAlpha=.105;polar();
+ c.rotate(m.a*rad);c.beginPath();c.rect(-mr,-mr,mr,2*mr);c.clip();c.rotate(-m.a*rad);c.globalAlpha=1;
+ polar();c.restore();
+ dot(c,u,v,mr+5,null,drag?white:gold,1.65);
+ if(sight){c.beginPath();c.arc(u,v,mr+6,a-Math.PI/2,a+Math.PI/2);c.strokeStyle=ice;c.lineWidth=4;c.stroke()}
+ label(c,x,y+er+font*1.02,'Dünya');
+ if(!making){
+  const out=(m.x<-.8||u+mr+2.7*font>w||m.y>.56&&u>w*.7||v<font*2.4)?-1:1;
+  const labelX=u+out*(mr+font*1.42),labelY=v+(Math.abs(m.x)>.9?-1:0)*(mr*.65);
+  label(c,labelX,labelY,'Ay',gold);
+ }else {
+  for(let i=0;i<8;i++){
+   const q=moonAt(i*45),px=x+.713*r*q.x,py=y+.713*r*q.y,active=i===slot;
+   dot(c,px,py,Math.min(.096*r,font),active?gold:'#081228',plans[i].saved!=null?gold:'#8195b7');
+   label(c,px,py,String(i+1),active?'#122034':white,font*.94)
+  }
+ }
+}
+function holdAngle(value){
+ heldAngle=value;$('heldMoon').hidden=value===null
+ $('disc').parentElement.classList.toggle('pair',value!==null)
+ $('holdMoon').textContent=value===null?'Ay’ı tut':'İzi sil'
+ if(value!==null){disk($('heldMoon'),value);$('heldMoon').setAttribute('aria-label','İlk görüntü · '+phaseName(moonAt(value)));tell('Soldaki Ay sabit. Aynı aydınlık oranını başka bir günde bul.')}
+ fit()
+}
+click('holdMoon',()=>{stop();holdAngle(heldAngle===null?angle:null)})
+function phaseName(m){return m.idx%2?sub[m.idx]+' '+phases[m.idx].toLocaleLowerCase('tr'):phases[m.idx]}
+const fmt=f=>f>0&&f<.005?'%1’den az':f<1&&f>.995?'%99’dan fazla':'%'+Math.round(f*100);
+function render(){
+ if(!ready||!box)return;
+ const m=moonAt(angle);if(!scope)drawOrbit(m);orbit.setAttribute('aria-valuenow',angle.toFixed(1));
+ if(making){orbit.setAttribute('aria-valuetext','Konum '+(slot+1));return studio()}
+ disk($('disc'),angle);$('phase').textContent=phaseName(m);
+ $('fraction').textContent=fmt(m.fraction)+' aydınlık';
+ $('disc').setAttribute('aria-label',phaseName(m)+', '+$('fraction').textContent);
+ $('back').disabled=angle===0;$('next').disabled=angle===360;$('day').textContent=num(m.days)+' gün';$('scrub').value=angle;
+ $('scrub').setAttribute('aria-valuetext',$('day').textContent+', '+phaseName(m));
+ orbit.setAttribute('aria-valuetext',phaseName(m));
+ $('scrub').parentNode.style.setProperty('--v',angle/3.6+'%');
+ for(let i=0;i<9;i++){
+   const match=(angle===360?8:m.idx)===i;
+   $('p'+i).classList.toggle('selected',match);press('p'+i,match);$('tick'+i).classList.toggle('past',angle>=i*45)
+ }
+ const already=records.some(d=>Math.abs(d-angle)<.001);
+ if($('save').classList.contains('saved')!==already){
+  $('save').classList.toggle('saved',already);
+  $('save').innerHTML=already?icon('check')+'Defterde':icon('camera')+'Gözlemi kaydet'
+ }
+}
+function stop(){playing=false;cancelAnimationFrame(frame);$('run').innerHTML=icon('play');$('run').setAttribute('aria-label','Oynat');$('run').title='Oynat'}
+function pick(d){stop();angle=d;render()}
+function step(t){
+ if(!playing)return;
+ const dt=Math.min(110,t-last);last=t;
+ if(t>=hold){
+  const boundary=(Math.floor(angle/90)+1)*90;
+  angle=Math.min(boundary,angle+dt*.012*rate);
+  if(angle===boundary)hold=t+1050;
+  render();if(angle===360){stop();render();return}
+ }
+ frame=requestAnimationFrame(step)
+}
+function toggleRun(){
+ if(making||!ready)return;
+ if(playing){stop();render();return}
+ if(angle===360)angle=0;
+ hold=0;playing=true;last=performance.now();$('run').innerHTML=icon('pause');$('run').setAttribute('aria-label','Duraklat');$('run').title='Duraklat';frame=requestAnimationFrame(step)
+}
+click('run',toggleRun);
+click('speed',()=>{rate=rate===4?.5:rate*2;$('speed').textContent=String(rate).replace('.',',')+'×'});
+click('back',()=>pick(Math.max(0,angle-360/period)));click('next',()=>pick(Math.min(360,angle+360/period)));
+$('scrub').oninput=e=>{let d=+e.target.value,s=Math.round(d/45)*45;pick(Math.abs(d-s)<1.35?s:d)};
+$('scrub').onkeydown=e=>{if(e.key.startsWith('Arrow')){e.preventDefault();pick(clamp(angle+(['ArrowRight','ArrowUp'].includes(e.key)?1:-1)*360/period,0,360))}};
+click('sight',()=>{sight=!sight;press('sight',sight);render();if(sight)tell('Mavi yay, Ay’ın Dünya’ya bakan yarısını işaretler.')});
+click('rays',()=>{rays=!rays;press('rays',rays);fit()});
+function ahead(dx,dy){return cycle(Math.atan2(dy,-dx)/rad)}
+function move(e,first=false){
+ if(!drag||e.pointerId!==drag.id)return;
+ const b=orbit.getBoundingClientRect(),dx=e.clientX-b.left-box.x,dy=e.clientY-b.top-box.y;
+ const distance=Math.hypot(dx,dy)/box.r;
+ if(distance<.60){drag.locked=true;return}
+ if(!first&&Math.abs(cycle(ahead(dx,dy)-angle+180)-180)>85){drag.locked=true;return}
+ const a=ahead(dx,dy),s=cycle(Math.round(a/45)*45);
+ if(drag.locked){
+   if(distance<.78||Math.abs(cycle(a-angle+180)-180)>37)return;
+   drag.locked=false
+ }
+ if(making){if(s!==angle)choose(s/45);return}
+ angle=Math.abs(cycle(a-s+180)-180)<2.75?s:a;render()
+}
+orbit.onpointerdown=e=>{
+ if(!box||drag!==null)return;
+ const b=orbit.getBoundingClientRect(),distance=Math.hypot(e.clientX-b.left-box.x,e.clientY-b.top-box.y)/box.r;
+ if(distance<.60||distance>1.31)return;
+ stop();drag={id:e.pointerId,locked:false};orbit.setPointerCapture(e.pointerId);move(e,true)
+};
+orbit.onpointermove=e=>move(e);
+orbit.onlostpointercapture=()=>{drag=null;render()};
+orbit.onkeydown=e=>{
+ if(!e.key.startsWith('Arrow'))return;
+ e.preventDefault();const sign=e.key==='ArrowRight'||e.key==='ArrowUp'?1:-1;
+ if(making)choose((slot+8+sign)%8);else pick(clamp(angle+sign*360/period,0,360))
+};
+
+function refreshCount(){$('count').textContent=records.length;$('count').hidden=!records.length}
+function notebook(){
+ dialog('Gözlem defteri','<p>'+(records.length?'Gözlemler yeni aydan itibaren zaman sırasıyla gösterilir. Bir görüntüye dokunarak o ana dönebilirsin.':'Ay’ı yörüngede hareket ettir ve Gözlemi kaydet’e dokun. İlk ve son dördünü yan yana incelemeyi dene.')+'</p><div id="log" class="records"></div><p style="margin-top:1em">Bunlar hesaplanan görünümlerdir. Gerçek gözlemlerini ayrı kaydet.</p><button id="skyNotes" class="choice">Gökyüzü günlüğü · '+skyNotes.length+'</button><p>'+(localOK?'Bu tarayıcıda saklanır.':'Sadece sayfa açıkken saklanır.')+'</p>');
+ click('skyNotes',skyJournal); records.forEach((d,i)=>{
+  let m=moonAt(d),row=document.createElement('div');
+  row.innerHTML='<button class="record"><canvas width="180" height="180"></canvas>'+phaseName(m)+'<span>'+num(m.days)+' gün · '+fmt(m.fraction)+'</span></button><button class="delete">Kaldır</button>';
+  $('log').append(row);disk(row.querySelector('canvas'),d);
+  row.firstChild.onclick=()=>{dismiss();pick(d)};
+  row.lastChild.onclick=()=>{records.splice(i,1);remember();refreshCount();render();notebook()}
+ })
+}
+click('book',()=>making?report():notebook());
+click('save',()=>{
+ stop();if($('save').classList.contains('saved'))return notebook();
+ labSound.play('shutter');records.push(angle);records.sort((a,b)=>a-b);remember();refreshCount();render();tell('Gözlem deftere eklendi.')
+});
+function science(){
+ dialog('Bu model nasıl okunur?',`
+ <h3>Boyutlar ve uzaklıklar</h3><p>Güneş, Dünya ve Ay’ı aynı sahnede incelemek için boyutlar ve uzaklıklar farklı ölçeklerde gösterilir. Güneş ışınları paralel, yörünge dairesel kabul edilir.</p>
+ <h3>İki ayrı bakış</h3><p>Uzaydan bakışta yörüngeyi kuzeyden görüyoruz. Güneş yönü sabit tutuluyor. Ay kendi etrafında dönerken yaklaşık aynı yüzü Dünya’ya dönük kalır. Dünya’dan görünüşte Ay’ı büyütülmüş ve kuzeyi yukarıda görüyoruz. Gerçek gökyüzünde yönü değişebilir. Manzara saat ve ufuk konumunu göstermez.</p>
+ <h3>Işık ve evreler</h3><p>Tutulmalar dışında Güneş her an Ay’ın yaklaşık yarısını aydınlatır. Dünya’dan bu aydınlık yarının değişen bir bölümünü görürüz. Yeni ayda görünmeyen Ay’ın yerini ince bir çember belirtir. Gündelik evreleri Dünya’nın gölgesi oluşturmaz. Yörünge eğimi ve tutulmalar bu modelin dışında kalır.</p>
+ <h3>Bir döngü</h3><p>İki yeni ay arasında ortalama 29,53 gün geçer. Ay’ın yıldızlara göre Dünya çevresinde dolanımı yaklaşık 27,3 gün sürer. Bu sırada Dünya da Güneş çevresinde ilerler. Modelde evre açısı sabit hızla değişir. Ana evreler birer anı, ara evreler ise bir aralığı belirtir.</p>
+ <details><summary>Hesap ve kaynaklar</summary><p>Yeni aydan itibaren θ açısında, görünen diskin aydınlık oranı (1 − cos θ) / 2’dir. Gün ve yüzdeler yuvarlanır. Ay yüzeyi NASA’nın LRO renk ve yükseklik haritalarına dayanır. Kraterlerin aydınlatması yaklaşık olarak hesaplanır. Aydınlık sınırı ideal bir küreye göre çizilir. Ay’ın küçük salınımları hesaba katılmaz. Zaman çizgisi bir takvim tahmini vermez.</p>
+ <p><a target="_blank" rel="noopener" href="https://science.nasa.gov/moon/moon-phases/">NASA · Ay’ın evreleri</a> · <a target="_blank" rel="noopener" href="https://tymm.meb.gov.tr/fen-bilimleri-dersi/unite/367">MEB · Fen Bilimleri</a></p>
+ <p>Ay yüzeyi ve yükselti verileri <a href="https://science.nasa.gov/svs/cgi-moon-kit/" target="_blank" rel="noopener">NASA/GSFC CGI Moon Kit</a> · LROC / Arizona State University ve LOLA / MIT. Diğer görüntüler için <a href="https://www.nasa.gov/gallery/moon/" target="_blank" rel="noopener">NASA/GSFC</a>, <a href="https://science.nasa.gov/earth/earth-observatory/the-view-from-the-top-78349/" target="_blank" rel="noopener">NASA Earth Observatory</a> ve <a href="https://svs.gsfc.nasa.gov/gallery/sdo4k-content/" target="_blank" rel="noopener">NASA/SDO</a> görsellerinden yararlanıldı. Güneş renklendirilmiştir. Gözlemevi manzarası temsilîdir. <a href="OFL.txt" target="_blank">Yazı tipi lisansı</a></p></details>`)
+}
+click('scale',science);
+function guide(){
+ dialog('Öğretmen rehberi',`
+ <p>5. sınıf · Ay’ın evreleri · Yaklaşık 8 dakika</p>
+ <h3>Keşfet · 2 dakika</h3><p>Oynat’a dokun. Ana evrelerde hareket kısa süre durur. Göz simgesini açarak Ay’ın Dünya’ya bakan yarısını izle. Aydınlatılan yarı ile bize bakan yarının nasıl örtüştüğünü sınıfla incele.</p>
+ <button class="subtle" id="demo">Yeni aydan başlat</button>
+ <h3>İki dördünü karşılaştır · 2 dakika</h3><p>Teleskop’a dokun. Ay’ı sağa sola sürükle ve kraterlerin aydınlık sınırındaki görünümünü incele. İlk dördünü ve son dördünü ayrı ayrı kaydet. İlk dördünde Ay’ı tut’a basıp son dördüne geç. Soldaki ilk görüntüyle sağdakini karşılaştır. İkisinde de yarısını aydınlık gördüğümüz Ay’ın hangi tarafı değişti?</p>
+ <button id="quarter" class="subtle">İlk dördünü göster</button>
+ <h3>Model Kur · 4 dakika</h3><p>Anlatımdan sonra tahtayı öğrencilere bırak. Bir grup 2. ve 8. konumları çizip modeline eklesin. Diğer grup gözlemle karşılaştırıp gerekirse düzeltsin. Model geçmişinde hangi kanıtı kullandıklarını açıklasınlar.</p>
+ <button id="lesson" class="primary">Model Kur’a geç</button>
+ <details><summary>Öğrenme çıktısı</summary><p>Öğrenci Ay’ın evreleri için bir model önerir ve yeni kanıtlarla geliştirir. Değerlendirirken aydınlık tarafın konumla ilişkisine ve öğrencinin değişikliğini nasıl gerekçelendirdiğine bakın. Karşılaştırma için sunulan gözlem simülasyondan hesaplanır. Gerçek Ay gözlemleriyle de karşılaştırabilirsiniz.</p></details>`);
+ click('demo',()=>{dismiss();setMode(false);pick(0);toggleRun()});
+ click('quarter',()=>{dismiss();setMode(false);pick(90)});
+ click('lesson',()=>{dismiss();setMode(true);choose(1)})
+}
+click('more',()=>{
+ dialog('Menü','<button class="choice" id="teach">'+icon('teach')+'Öğretmen rehberi</button><button id="limits" class="choice">'+icon('info')+'Model ve ölçek</button><button class="choice" id="reset">'+icon('reset')+(making?'Yeni model oluştur':'Başlangıç konumuna dön')+'</button>',true);
+ click('teach',guide);click('limits',science);click('reset',()=>{
+  if(making)return newModel();
+  dismiss();if(scope)telescope(false);rate=1;$('speed').textContent='1×';rays=true;sight=false;press('rays',rays);press('sight',sight);angle=135;holdAngle(null)
+ })
+});
+async function boot(){
+ await Promise.all(['moon','earth','sun'].map(k=>new Promise((resolve,reject)=>{
+  const im=textures[k]=new Image();im.onload=resolve;im.onerror=reject;im.src=k+(k==='moon'?'.jpg':'.webp')
+ })));
+ // Keep the basic view available if optional high-detail textures fail to decode.
+ const extra=(k)=>new Promise(resolve=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>resolve(null);img.src=k+'.webp'});
+ const details=Promise.all([extra('lunar'),extra('pole')]);
+ // Fade the outer corona into the star field.
+ const edge=document.createElement('canvas');edge.width=edge.height=660;
+ const layer=edge.getContext('2d');layer.drawImage(textures.sun,0,0);
+ const fade=layer.createRadialGradient(330,330,266,330,330,330);
+ fade.addColorStop(0,'#fff');fade.addColorStop(.45,'#ffffffa0');fade.addColorStop(1,'#fff0');
+ layer.globalCompositeOperation='destination-in';layer.fillStyle=fade;layer.fillRect(0,0,660,660);textures.sun=edge;
+ for(let i=0;i<=8;i++){
+  const b=document.createElement('button');b.id='p'+i;b.setAttribute('aria-label',i===8?'Sonraki yeni ay':phaseName(moonAt(i*45)));
+  b.innerHTML='<canvas width="128" height="128"></canvas><span>'+phases[i%8]+'</span>';b.onclick=()=>pick(i*45);
+  $('phases').append(b);disk(b.firstChild,i*45);
+  const tick=document.createElement('i');tick.id='tick'+i;tick.style.left=i*12.5+'%';$('trackFill').append(tick)
+ }
+ initModels();refreshCount();ready=true;fit();
+ details.then(([data,pole])=>{
+  textures.pole=pole;
+  if(data){try{prepareRelief(data)}catch{atlas=null}}
+  for(let i=0;i<=8;i++)disk($('p'+i).firstChild,i*45);
+  render()
+ });
+ window.addEventListener('resize',fit);if(window.ResizeObserver){const ob=new ResizeObserver(fit);ob.observe(orbit);ob.observe($('disc').parentElement)}
+ document.fonts?.ready.then(fit)
+}
+boot().catch(()=>tell('Görseller yüklenemedi. Sayfayı yenile.'))
+
+let slot=1,teacherAngle=135,wasSight=false;
+function blankPlans(){return Array.from({length:8},()=>({right:true,f:50,saved:null,first:null,shown:false,note:''}))}
+let plans=archive.plans?.length===8?archive.plans:blankPlans();
+function initModels(){
+ for(let i=0;i<8;i++){
+  const b=document.createElement('button');b.id='slot'+i;b.innerHTML='<i>'+icon('plus')+'</i><canvas width="132" height="132" hidden></canvas><span>Konum <strong>'+(i+1)+'</strong></span>';
+  b.onclick=()=>choose(i);$('slots').append(b)
+ }
+}
+function setMode(on){
+ if(!ready||making===on)return;
+ if(scope)telescope(false);
+ stop();making=on;clearTimeout(timer);$('notice').hidden=true;
+ if(on){teacherAngle=angle;slot=Math.round(cycle(angle)/45)%8;wasSight=sight;sight=false;angle=slot*45}else{angle=teacherAngle;sight=wasSight}
+ press('sight',sight);press('explore',!on);press('create',on);
+ $('observed').hidden=$('console').hidden=on;$('workbar').hidden=$('work').hidden=!on;
+ $('count').hidden=on||!records.length;$('book').hidden=on;$('app').classList.toggle('model',on);
+ fit();if(on&&cycle(teacherAngle)!==angle)tell('Yakın konumu açtık · '+Math.round(teacherAngle)+'° → '+angle+'°')
+}
+click('explore',()=>setMode(false));click('create',()=>setMode(true));
+function choose(i){slot=i;angle=i*45;render()}
+function proposed(p){let d=Math.acos(1-p.f/50)/rad;return cycle(p.right?d:360-d)}
+function studio(){
+ $('slotName').textContent='Konum '+(slot+1)+' / 8 · '+angle+'°';
+ plans.forEach((p,i)=>{
+  let b=$('slot'+i);b.classList.toggle('selected',slot===i);press(b.id,slot===i);
+  b.firstChild.hidden=p.saved!==null;b.children[1].hidden=p.saved===null;
+  b.classList.toggle('done',p.first!==null);
+  b.setAttribute('aria-label','Konum '+(i+1)+(p.first!==null?', sınandı':p.saved===null?', boş':', kaydedildi'));
+  if(p.saved!==null)disk(b.children[1],p.saved)
+ });
+ draft()
+}
+function draft(){
+ const p=plans[slot],d=proposed(p),dirty=d!==p.saved;
+ $('evidence').hidden=!p.shown;
+ $('draftCaption').textContent=dirty?'Taslağım':'Modelim';
+ $('amount').value=p.f;$('percent').textContent='%'+p.f;press('right',p.right);press('left',!p.right);
+ $('add').textContent=p.saved===null?'Modele ekle':dirty?'Modeli güncelle':'Kaydedildi';$('add').disabled=!dirty;
+ $('test').disabled=p.saved===null||(!p.shown&&dirty&&p.first===null);
+ $('test').textContent=p.shown?'Gözlemi gizle':'Gözlemle sına';
+ const canvas=$('myMoon'),wrap=canvas.parentNode;
+ const n=Math.min(wrap.clientWidth-10,wrap.clientHeight-$('draftCaption').offsetHeight-window.innerHeight*.012-8,350);
+ place(canvas,n);disk(canvas,d);
+ if(p.shown){
+ const pct=Math.round(100*moonAt(angle).fraction)
+ $('draftCaption').textContent=Math.abs(p.f-pct)>1?'Orana bak':pct>0&&pct<100&&p.right!==(angle<180)?'Aydınlık taraf ters':'Gözlemle uyumlu'
+ place($('eMoon'),n);disk($('eMoon'),angle)}
+}
+click('left',()=>{plans[slot].right=false;draft()});click('right',()=>{plans[slot].right=true;draft()});
+$('amount').oninput=e=>{plans[slot].f=+e.target.value;draft()};
+function shadeDisc(e){
+ const b=$('myMoon').getBoundingClientRect(),x=clamp((e.clientX-b.left)/b.width,0,1),p=plans[slot];
+ p.f=Math.round(100*(p.right?1-x:x));draft()
+}
+$('myMoon').onpointerdown=e=>{$('myMoon').setPointerCapture(e.pointerId);shadeDisc(e)};
+$('myMoon').onpointermove=e=>{if($('myMoon').hasPointerCapture(e.pointerId))shadeDisc(e)};
+click('add',()=>{let p=plans[slot];p.saved=proposed(p);remember();render();if(p.first!==null)tell('İlk modelin ve son çizimin model geçmişinde.')});
+click('test',()=>{let p=plans[slot];if(p.first===null)p.first=p.saved;p.shown=!p.shown;remember();draft()});
+function report(){
+ dialog('Model geçmişi','<p>'+(plans.some(p=>p.saved!==null)?'İlk model, gözlemi açmadan önceki çizimindir. Gözlem, aynı konum için hesaplanan görünümdür. İlk modele dokunarak onu yeniden taslağa alabilirsin.':'Konum seç, Ay’ın aydınlık tarafını ve oranını belirle. Çizimini modele ekledikten sonra gözlemle karşılaştırabilirsin.')+'</p><div id="comparisons"></div><p>'+(localOK?'Çizimler ve notlar bu tarayıcıda saklanır.':'Yalnızca sayfa açıkken saklanır.')+'</p>');
+ plans.forEach((p,i)=>{
+  if(p.saved===null)return;
+  let row=document.createElement('div');row.className='hist';
+  row.innerHTML='<button class="subtle">Konum '+(i+1)+'</button>';
+  row.firstChild.onclick=()=>{dismiss();choose(i)};
+  [p.first??p.saved,p.first===null?null:i*45,p.saved].forEach((d,j)=>{
+   const cell=document.createElement('div');cell.innerHTML=(d===null?'<span>—</span>':'<canvas width="170" height="170"></canvas>')+['İlk model','Gözlem','Son model'][j];if(d!==null)disk(cell.firstChild,d);row.append(cell)
+  });
+  if(p.first!==null){
+   const original=row.children[1];
+   original.onclick=()=>{dismiss();p.right=p.first<=180;p.f=Math.round(moonAt(p.first).fraction*100);p.shown=true;choose(i);tell('İlk çizim taslakta. Son modelin korunuyor.')};
+   original.style.cursor='pointer';original.title='İlk çizimi taslağa al';
+   original.tabIndex=0;original.setAttribute('role','button');original.setAttribute('aria-label','İlk çizimi taslağa al');original.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();original.onclick()}}
+  }
+  const field=document.createElement('textarea');field.rows=2;field.placeholder='Hangi gözleme dayanarak neyi değiştirdik veya koruduk?';field.setAttribute('aria-label','Konum '+(i+1)+' için açıklama');field.value=p.note;field.oninput=()=>{p.note=field.value;remember()};
+  $('comparisons').append(row,field)
+ })
+}
+click('history',report);
+function newModel(){
+ dialog('Yeni model oluştur','<p>Bu sayfadaki çizimler ve model notları silinecek. Keşfet bölümündeki gözlemler korunacak.</p><div class="buttons"><button id="cancel">Vazgeç</button><button class="primary" id="confirm">Yeni model</button></div>',true);
+ click('cancel',dismiss);click('confirm',()=>{dismiss();plans=blankPlans();remember();choose(1)})
+}
+</script>
+</body></html>

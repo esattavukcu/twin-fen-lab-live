@@ -1,0 +1,58 @@
+<!doctype html><html lang="tr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bezelye Bahçesi</title>
+<link rel="stylesheet" href="sera.css?v=052ff4559f"><link rel="stylesheet" href="../tahta.css?v=69"></head>
+<body data-key="bezelye">
+<header>
+<h1><svg viewBox="0 0 32 32"><path d="M5 28 24 10M9 24C-3 7 20 9 27 3c2 13-1 25-18 21ZM15 18v-5m2 3h6"/></svg>Bezelye Bahçesi</h1>
+<nav id="tabs"><button id="explore">Serbest deney</button><button id="color">Tohum rengi</button><button id="shape">Tohum şekli</button></nav>
+<button id="book"><svg viewBox="0 0 24 24"><path d="M12 6Q7 2 2 5v15q5-3 10 0 5-3 10 0V5q-5-2-10 1v14"/></svg><span>Defterim</span><b id="total"></b></button>
+<button id="back" title="Geri al" aria-label="Geri al">↶</button><button id="reset" aria-label="Başa dön" title="Başa dön">↻</button><button id="help" aria-label="Nasıl çalışır?">?</button></header>
+<main id="garden">
+<section id="group">
+<div id="parents">
+<label><img alt="" id="pa"><span>1. ebeveyn<select id="a"></select></span></label><b>×</b>
+<label><img alt="" id="pb"><span>2. ebeveyn<select id="b"></select></span></label>
+</div>
+<div class="harvest"><h2 id="title"></h2><button id="pin" hidden>Grubu tut</button><button id="pod" title="Aynı ebeveynlerden dört yeni tohum ekle"><img alt="" src="bakla.webp">Bakla aç · +4</button></div>
+<div id="tray" aria-label="Gözlenen tohumlar"></div>
+<div id="observations"><div id="pairView" hidden></div><div id="ratios" hidden></div><div id="selection" role="status"></div></div>
+</section>
+<aside><div class="switch"><button id="seen">Gözlem</button><button id="odds">Olasılıklar</button></div>
+<div id="data"></div>
+<p id="prompt"></p>
+</aside></main>
+<footer id="options">
+<label>Yeni grup<select id="number"><option value="4">4 tohum</option><option value="8">8 tohum</option><option value="16" selected>16 tohum</option><option value="32">32 tohum</option></select></label>
+<button id="grow">Yetiştir</button><button id="hide">Genotipi göster</button>
+<button id="next">F₂’ye geç</button>
+<button id="log">Grubu kaydet</button>
+</footer>
+<dialog id="panel" aria-labelledby="heading">
+<div class="top"><h2 id="heading">Deney defterim</h2><button id="close" aria-label="Kapat">×</button></div>
+<section id="guide">
+<p>Bakla aç ile aynı ebeveynlerden dört yeni tohum al. Öncekiler tepside kalır. Her tohum iki ebeveynden bağımsız birer alel alır. Bakladaki dört yer, olasılık tablosunun dört kutusuyla eşleşmez. Tohum sayısı bu model için seçilmiştir.</p><h3>Bezelyeye tek bir özellik üzerinden bak</h3>
+<p>Tohum rengi ve şekli iki ayrı deneydir. Renk deneyinde yalnız sarı ve yeşili, şekil deneyinde yalnız düz ve buruşuğu izle. Bu özelliklerin belirgin olması ve bitkinin kendi kendine tozlaşabilmesi Mendel’in çalışmasını kolaylaştırdı.</p>
+<p><b>Alel</b> bir genin farklı biçimlerinden biridir. Bu modelde her tohum her ebeveynden bir alel alır. İkisinin birleşimi <b>genotip</b>, gözlenen özellik <b>fenotip</b>tir.</p>
+<p>Renk deneyinde A sarı, a yeşil rengin alelidir. AA ve Aa sarı, aa yeşildir. Şekilde BB ve Bb düz, bb buruşuktur. Büyük harfle gösterilen alel baskındır. Baskın olmak daha yaygın olmak anlamına gelmez.</p>
+<h3>İki kuşağı araştır</h3>
+<p>Önce iki ebeveyn seç. Yetiştir ile birinci kuşağı (F₁) gözle. İkinci kuşak için tepsiden iki tohum seç. Seçilen tohumlardan yetişen bitkiler F₂’nin ebeveynleri olur. Tek tohum seçersen o bitkinin kendi kendine tozlaşması modellenir.</p>
+<p>İki Aa ebeveynle dört tohum yetiştir. Grubu tut’a, sonra Yenile’ye bas. Tohumların sırası değişti mi? Peki yeşillerin sayısı? Olasılıklar’da satırlar ve sütunlar ebeveynlerin verebileceği alellerdir. Dört kutu eş olasılıklıdır. Bir kutunun birden çok kez gelmesi ya da hiç gelmemesi mümkündür. Bir gruptaki dağılım sonraki tohumun olasılığını değiştirmez.</p>
+<h3>Aynı görünenler aynı alelleri mi taşır?</h3>
+<p>Genotipler gizliyken iki sarı tohum seç. Seçimden sonra harflerine bak. Sarı AA yalnız A aktarabilir. Sarı Aa ise A ya da a aktarabilir. Gözle gördüğün renk iki genotipi her zaman ayırmaya yeter mi? Önce küçük, sonra büyük bir grup yetiştir. Büyük örnekte bile kuramsal oranın tam olarak çıkması gerekmez.</p>
+<h3>Bir arkadaşınla çöz</h3>
+<p>İki sarı tohumlu bitkiden yeşil tohum elde etmek istiyorsun. Hangi genotipleri seçersin? Dört sarı tohum gözlediysen yeşilin imkânsız olduğunu söyleyebilir misin? Şekil deneyinde de aynı soruyu düz ve buruşuk için kur.</p>
+<details><summary>Öğretmen için aktarım sorusu</summary><p>Bir alelin her ebeveynden alınmasıyla kromozom aktarımı arasında nasıl bir benzerlik var? İnsanlarda tipik XX/XY modelinde yumurta X, sperm X veya Y taşır. Birleşme sonucunda tipik olarak XX ya da XY oluşur. Bu, eşey kromozomlarının aktarımına ilişkin basitleştirilmiş bir açıklamadır. Doğal farklılıklar vardır. Bu süreç bezelyedeki baskın ve çekinik alellerle açıklanmaz.</p></details>
+</section>
+<section id="journal">
+<label>Sorum ve tahminim<textarea id="guess" rows="2" maxlength="390" placeholder="Hangi özelliği araştırıyorum? Sonraki kuşakta ne bekliyorum?"></textarea></label>
+<button id="resume">Bahçeye dön</button>
+<h3>Gözlem kayıtlarım</h3>
+<p>İki grubu seç. Beklenen oranı ve tepside gerçekten gözlediğin dağılımı ayrı ayrı değerlendir.</p>
+<div id="records"></div><p id="advice"></p>
+<label>Çıkarımım<textarea rows="3" maxlength="560" id="answer" placeholder="Kuşaklar arasında ne değişti? Hangi aleller aktarılabilir? Sonuçlarımı hangi sayılar destekliyor?"></textarea></label>
+<button id="write">Yorumumu ekle</button>
+<p id="memory"></p><div id="notes"></div>
+</section></dialog>
+<script src="mendel.js?v=e5ab9cef56"></script><script src="sera.js?v=9a246656fb"></script>
+</body></html>

@@ -1,0 +1,49 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Şeker Mutfağı</title><link rel="stylesheet" href="mutfak.css?v=dd61a6ce51"><style>@media(min-width:1100px) and (min-height:640px){.panel .choices{gap:8px;margin-block:8px 0}.panel .mix{margin-block:8px}}</style><link rel="stylesheet" href="../tahta.css?v=69"></head>
+<body data-key="seker">
+<header><h1><svg viewBox="0 0 32 32"><path d="M4 9h19v11a7 7 0 0 1-7 7h-5a7 7 0 0 1-7-7zM23 11h2a5 5 0 0 1 0 10h-2M10 2v3m7-3v3"/></svg>Şeker Mutfağı</h1>
+<button id="effect" aria-pressed="false">Ses kapalı</button><button id="lens">Tanecikleri göster</button>
+<button id="journal"><svg viewBox="0 0 24 24"><path d="M12 6Q7 2 2 5v15q5-3 10 0 5-3 10 0V5q-5-2-10 1v14"/></svg><span>Defterim</span><b id="count">0</b></button>
+<button id="undo" aria-label="Geri al" title="Geri al">↶</button><button id="reset" aria-label="Sıfırla" title="Sıfırla">↻</button><button id="help" aria-label="Nasıl oynanır?">?</button>
+</header>
+<img hidden alt="" id="portion"><main id="work">
+<div id="glass"><canvas id="sugar" aria-label="İki bardakta çözünen ve katı kalan şeker"></canvas>
+<button class="touch" id="left" aria-label="A kaşığını kullan"></button><button class="touch" id="right" aria-label="B kaşığını kullan"></button>
+</div>
+<div id="tag"><label for="alarm">Ölçüm zamanı</label><select id="alarm" aria-label="Ölçüm zamanı"><option value="0">Sonuna kadar izle</option><option value="5">5. saniyede karşılaştır</option><option value="10">10. saniyede karşılaştır</option><option value="20">20. saniyede karşılaştır</option><option value="30">30. saniyede karşılaştır</option><option value="45">45. saniyede karşılaştır</option></select></div>
+<section class="panel a" aria-label="A bardağı"></section>
+<section class="panel b" aria-label="B bardağı"></section>
+<p id="msg" role="status"></p>
+</main>
+<template id="station"><div class="glassName"></div>
+<label>Su sıcaklığı<output></output><input type="range" min="10" max="60" step="5"></label>
+<div class="choices"></div><button class="mix">Karıştır</button>
+<div class="meters"></div><div class="finish"></div>
+</template>
+<footer><div id="time">0 s</div><button id="rate">4×</button>
+<button id="same">A’yı B’ye kopyala</button><button id="new">Yeni deneme</button><button id="save">Ölçümü al</button><button id="run">Şekeri ekle</button></footer>
+<dialog id="modal" aria-labelledby="head"><div class="bar"><h2 id="head">Deney defterim</h2><button id="close" aria-label="Kapat">×</button></div>
+<section id="guide">
+<h3>İki bardak, aynı miktar</h3>
+<p>Her bardakta 100 g su var. Sıcaklığı ve şekerin biçimini seç. Kaşığı kullanmak için Karıştır’a veya bardağa dokun. Şekeri ekle ile iki bardağa aynı anda beşer gram şeker bırak.</p>
+<p>Üstte 10. saniyede karşılaştırmayı seç. A’yı karıştır. Saat durduğunda kaşığı A’dan B’ye geçir. 20. saniyede bardaklarda kalan katı şekerleri karşılaştır. Karıştırmayı deney sürerken de değiştirebilirsin. Değişim anı kaydedilir. Sıcaklığı veya şekeri değiştirmek için Yeni deneme’ye dokun. Defterindeki ölçümler korunur.</p>
+<h3>Adil bir deneme tasarla</h3>
+<p>A’yı B’ye kopyala. Bardaklardan birinde yalnız bir özelliği değiştir. Defterinde hangi etkiyi sınadığını ve tahminini yaz. Aynı kütlede şekerin daha kısa sürede çözünmesi, ortalama çözünme hızının daha büyük olduğunu gösterir.</p>
+<p>Bir küpü daha küçük parçalara ayırdığında şekerin suyla temas eden toplam yüzeyini değiştirirsin. Şekerin kendi moleküllerini küçültmezsin. Buradaki ince şeker, katkısız ve çok ince öğütülmüş aynı şekerdir.</p>
+<h3>Gözlem meydan okuması</h3>
+<p>Şeker türünü bardağa sürükle veya seç. İki örneği aynı anda ekle. Bardakta parmağını gezdirerek kaşığı kullan. Parmağın hareket ettikten sonra kaldırana dek sabit hızda karıştırma modellenir. Tek dokunuş sürekli karıştırmayı açar veya kapatır. Önce dokunmadan bekle. Onuncu saniyede yalnız bir bardağı karıştırmaya başla. İki bardakta o ana kadar çözünmüş şeker aynı mı? Bir süre sonra fark oluşuyor mu? Bu gözlemi kaydet. Şimdi bir bardak baştan karıştırılırken diğerinin durgun kaldığı yeni bir çift kur. İki denemeyi defterde karşılaştır.</p>
+<h3>Şeker nereye gitti?</h3>
+<p>Tanecikleri göster’e dokun. Suya dağılmış şeker moleküllerini temsilen küçük sarı noktalar göreceksin. Şeker çözündüğünde hâlâ bardaktadır. Bir sıvıda ne kadar şekerin çözünebileceği ayrı bir sorudur.</p>
+<details><summary>Modelin sınırları</summary><p>İki bardak da doygunluğun altındadır. Sıcaklıklar deney boyunca sabit kabul edilir. Suyun cinsi, miktarı ve şeker kütlesi değişmez. Süreler karşılaştırma için oluşturulmuş örnek değerlerdir. Gerçek mutfakta ölçülmüş süreler değildir. Şeker parçaları ve tanecikler büyütülerek gösterilir. Kaşık simgesi karıştırma hareketini temsil eder.</p></details>
+</section>
+<section id="book">
+<label>Sorum ve hipotezim<textarea id="question" rows="2" maxlength="390" placeholder="Diğer koşullar aynıysa … değiştiğinde çözünme hızı … çünkü …"></textarea></label>
+<label>Değiştireceğim özellik<select id="factor"><option value="">Seç…</option><option value="0">Su sıcaklığı</option><option value="1">Temas yüzeyi</option><option value="2">Karıştırma</option></select></label>
+<label>Bağımlı değişkenim ve sabit tutacaklarım<textarea id="fixed" rows="2" maxlength="300" placeholder="Gözleyeceğim özellik… Aynı tutacaklarım…"></textarea></label>
+<button id="resume">Deneye dön</button>
+<h3>Gözlem ve yorum</h3>
+<div id="current"></div><label>Sonuçtan hangi önermeyi çıkarıyorum?<textarea id="why" rows="3" maxlength="540" placeholder="Gözlemimi tahminimle karşılaştırdım. İki bardağa bakarak…"></textarea></label>
+<button id="write">Deneyimi kaydet</button><p id="memory"></p><div id="rows"></div>
+</section></dialog>
+<script src="cozelti.js?v=3fb3886970"></script><script src="mutfak.js?v=a9201dbf6b"></script>
+</body></html>

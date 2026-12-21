@@ -1,0 +1,41 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Güneş Terası</title><link rel="stylesheet" href="teras.css?v=ebd82e8f30"/><style>#interval{color:#ffda87;background:#192f4a;min-height:42px;padding:.32em;font-size:.94em}#interval[hidden]{display:none}aside{gap:.48em}#chart{min-height:92px;flex:0 1 auto}</style><style>@media(min-width:1100px) and (min-height:640px){.swatches{gap:8px}}</style><link rel="stylesheet" href="../tahta.css?v=69"></head>
+<body data-key="sogurma">
+<header><h1>Güneş Terası</h1><button id="weather">Güneşli</button><button id="challenge">Serin tut</button><button id="trade">Kılıfları değiş tokuş et</button><button id="notes">Defterim <b id="count"></b></button><button id="reset" aria-label="İlk düzeneği kur">⟲</button><button id="info" aria-label="Deney rehberi">ⓘ</button></header>
+<main>
+<section id="greenhouse">
+<div id="sky"></div>
+<div class="station" id="A"><div class="awning"></div>
+<button class="shade" id="shade0">A · Gölgele</button>
+<button class="vessel" id="can0" aria-label="A kabının kılıfını değiştir"><img src="siyah.webp" id="pic0" alt=""/><span id="temp0"></span></button>
+<div class="swatches" id="colors0"></div></div>
+<div class="station" id="B"><div class="awning"></div>
+<button class="shade" id="shade1">B · Gölgele</button>
+<button class="vessel" id="can1" aria-label="B kabının kılıfını değiştir"><img src="beyaz.webp" id="pic1" alt=""/><span id="temp1"></span></button>
+<div class="swatches" id="colors1"></div></div>
+<div id="tip" role="status"></div>
+</section>
+<aside><h2>Su sıcaklığı</h2>
+<svg viewBox="0 0 340 240" id="chart" role="img" aria-label="İki kabın sıcaklıklarının zamana göre değişimi"></svg>
+<button id="interval" hidden></button><div class="line"><b>A <span id="change0"></span></b><b>B <span id="change1"></span></b></div>
+<small id="coincide"></small>
+<p id="observation"></p><button id="save">Tabloyu kaydet</button>
+</aside>
+</main>
+<footer><button id="restart">20 °C’ye dön</button><button id="back" aria-label="Bir dakika geri al">−1 dk</button><span id="time">0 dk</span><progress max="30" value="0" id="elapsed" aria-label="Geçen dakika"></progress><button id="step">+1 dk</button><button id="skip">+5 dk</button><button id="play">Başlat</button></footer>
+<dialog id="book"><form method="dialog"><button aria-label="Kapat">×</button></form><h2>Ölçüm defterim</h2>
+<p>Önce aynı ışıkta iki renk seç. Sonra aynı rengi kullanıp yalnız bir kabın tentesini aç. Hangi sıcaklık değişimi soğurmaya kanıt olabilir?</p>
+<label>Öngörüm ve verilerden çıkardığım sonuç<textarea id="note" maxlength="500" rows="2" placeholder="Başlangıçta… dakika sonunda… Bu gözlemden…"></textarea></label>
+<div id="current"></div><h3>Kayıtlarım</h3><div id="history"></div></dialog>
+<dialog id="guide"><form method="dialog"><button aria-label="Kapat">×</button></form><h2>Güneşli bir günde hangi rengi giyerdin?</h2>
+<p>İki kapta eşit miktarda su var. Kapların biçimi, ilk sıcaklığı ve ortam aynı. A veya B kabına dokunarak kılıfını değiştir. Alttaki dört renkten birine doğrudan da dokunabilirsin.</p>
+<p>Önce aynı renk ve aynı ışıkla bir deneme yap. İkisi de aynı süre beklediğinde ne gördün? Tabloyu kaydet. Kapları 20 °C’ye döndür. Yalnız bir kılıfı değiştirip aynı süre bekle.</p>
+<p>İkinci bir araştırma için kılıfları eşitle. Bir kabın tentesini açıp süreyi ilerlet. Tente doğrudan gelen ışığı keser. Gölgede az miktarda dağınık ışık kalır. Işık yok ayarında ise modele dışarıdan ışık enerjisi gelmez.</p>
+<p>On dakika sonra iki kılıfın yerini değiştir. Sıcaklık çizgileri hemen mi kesişiyor? Bir kılıfı değiştirdiğinde su aynı sıcaklıktan devam eder. Rengi veya tenteyi değiştirdiğin dakika grafikte işaretlenir. Tablodaki satır, o andaki sıcaklık ve bundan sonraki dakika için seçilen koşulları gösterir. Son dakikadaki bir değişiklik önceki ölçümleri değiştirmez.</p>
+<p>Bu kaplamalar ışığı geçirmez. Gelen ışığın bir kısmı yansır, bir kısmı soğurulur. Soğurulan enerji sıcaklığı artırabilir. Su aynı zamanda çevreyle enerji alışverişi yapar. Gölgeye alınan sıcak su bu yüzden soğuyabilir.</p>
+<p>Gerçek bir boyanın ne kadar güneş ışığı soğurduğunu yalnızca rengine bakarak kesin bilemeyiz. Bu modelde kılıfların diğer ısıl özellikleri aynı kabul edilir. Çevre 20 °C, kılıfların ısı sığası önemsiz, buharlaşma yok. Değerler sınıf için örnektir.</p>
+<h3>Grafiği oku</h3>
+<p>Alttan geçen süreyi, soldan sıcaklığı oku. Düz çizgi A, kesikli çizgi B kabına ait. İki kabın ölçümleri aynı olduğunda çizgiler örtüşür. İnce dikey çizgiler deney sırasında yaptığın değişiklikleri işaretler. Defterindeki tablo her dakikanın iki sıcaklığını da gösterir.</p>
+<p>Bir arkadaşın süreyi takip ederken sen ölçümleri incele. Sonra görev değiştirin. Hangi sonuçları birlikte açıklayabiliyorsunuz? Koyu renkli kabı gölgeye, açık renkli kabı güneşe koyduğunuzda ne değişir?</p>
+<h3>Serin tut</h3><p>İki kabı da en az onar dakika güneşte bırak. Kalan sürede tenteleri ve renkleri istediğin gibi değiştir. Otuzuncu dakikada ikisini de 25 °C veya altında tutabilir misin? Önceki ölçümlerini saklamak istersen yeni denemeden önce tabloyu kaydet.</p></dialog>
+<script src="enerji.js"></script><script src="teras.js?v=9a37fce8c3"></script></body></html>

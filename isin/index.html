@@ -1,0 +1,41 @@
+<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Işık Tüneli</title>
+<style>
+@font-face{font-family:T;src:url(../ay/BeVietnamPro-SemiBold.ttf);font-weight:600 900}
+*{box-sizing:border-box}body{margin:0;background:#0b1827;color:#eff6ff;font:600 clamp(14px,1.27vw,20px) T,sans-serif;min-height:100dvh;display:flex;flex-direction:column}
+header,footer,nav,.bar,.row{display:flex;align-items:center;justify-content:center;gap:.55em;flex-wrap:wrap}header,footer{padding:.8em 1.6vw;background:linear-gradient(#162940,#0b192c)}h1{font-size:1.38em;margin:0 auto 0 0}h1 b{color:#6bfbe1;margin-right:.4em}button,textarea{color:inherit;font:inherit;padding:.63em .82em;min-height:44px;background:#172d46;border:1px solid #3c566e;border-radius:12px;cursor:pointer}
+[aria-pressed=true]{border-color:#6de2ce;background:#103b3d;color:#77fbe2}button:hover,button:focus-visible{border-color:#78efe3}#save{color:#1a2332;background:#ffdb8c}#book{margin-left:auto}button img{width:3.3em;height:1.3em;object-fit:contain;vertical-align:middle;margin-right:.4em}
+main{flex:auto;position:relative;display:flex;align-items:center;justify-content:center;flex-direction:column;background:radial-gradient(ellipse at 30% 48%,#273e4966,#010407ed),repeating-linear-gradient(90deg,#101d24 0,#172831 44px,#314452 45px)}
+#scene{width:min(100%,calc(224dvh - 552px));min-width:min(95vw,760px);display:block;touch-action:none;cursor:crosshair;user-select:none;max-height:74vh}
+.bar{background:#0d2033;padding:.32em .6em;gap:1.5em;justify-content:space-evenly}
+.bar button{padding:.25em .62em;font-size:1.15em}output{color:#7ef6df;text-align:center;width:6em;font-variant-numeric:tabular-nums}
+#status{text-align:center;min-height:2.45em;padding:.5em .8em;color:#ffe1a1}
+footer nav{margin:0 auto}footer label{display:flex;align-items:center;gap:.4em}input{width:clamp(115px,14vw,270px);height:38px;accent-color:#ffdb8c}
+dialog{background:#132739;color:white;border:1px solid #5d809c;border-radius:16px;width:min(740px,96vw)}dialog::backdrop{background:#0009}#close{float:right}
+#records>div{padding:1em 0;border-bottom:1px solid #52737d;line-height:1.65}#records img{width:100%;display:block;margin:.4em 0;border-radius:8px}textarea{display:block;margin:1em 0;width:100%;min-height:84px}
+details{padding:.7em 0;line-height:1.6}
+@media(max-width:830px){header,footer{padding:.6em}.bar{gap:.7em}.row{gap:.2em}.bar button{font-size:1em;padding:.45em}header nav{order:4;width:100%}output{width:4.8em}footer nav{order:4;width:100%}main{min-height:32vh}}
+@media(max-width:510px){.bar .row{flex-direction:column}.bar{gap:2em}.row button{width:64px}#scene{height:auto;min-width:100%}main{min-height:0}}
+</style><style>button,#aim{min-width:48px;min-height:48px}#pathway{color:#ffbadd}footer label{display:flex;align-items:center;gap:6px}
+@media(min-width:1040px) and (max-width:1450px){footer{padding:6px 1vw;gap:6px}footer nav{gap:6px}footer button{padding-inline:.55em}#aim{width:10vw}}nav{flex-wrap:wrap}</style></head>
+<body data-key="isin">
+<header><h1><b>✦</b>Işık Tüneli</h1><nav>
+<button id="torch"><img src="../yansima/fener.webp" alt="">El feneri</button><button id="point"><img src="../golge/lamba.webp" alt="">Noktasal kaynak</button></nav>
+<button id="relay">Işığı yakala</button><button id="book">Defterim</button><button id="reset" aria-label="Düzeneği sıfırla">↺</button></header>
+<main><div id="status" role="status"></div>
+<canvas id="scene" width="2240" height="1000" aria-label="A, B ve C açıklıklarını yukarı ya da aşağı sürükle. Çizim modunda kaynaktan bir yön seç."></canvas></main>
+<div class="bar">
+<div class="row"><button id="a0" aria-label="A aşağı">↓</button><output id="o0"></output><button id="b0" aria-label="A yukarı">↑</button></div>
+<div class="row"><button id="a1" aria-label="B aşağı">↓</button><output id="o1"></output><button id="b1" aria-label="B yukarı">↑</button></div>
+<div class="row"><button id="a2" aria-label="C aşağı">↓</button><output id="o2"></output><button id="b2" aria-label="C yukarı">↑</button></div></div>
+<footer>
+<label>Yön <input id="aim" type="range" min="-5" max="5" step="0.1" value="0"></label>
+<button id="hole">Delik · Dar</button>
+<nav><button id="pathway" hidden>Geçeni bul</button><button id="sketch">Işın çiz</button><button id="undo" aria-label="Son ışını sil">↶</button><button id="show">Işınları göster</button></nav>
+<button id="save">Gözlemi al</button></footer>
+<dialog id="pad"><button id="close">Kapat</button><h2>Işın defterim</h2>
+<p>Son 12 gözlem saklanır. Bir kartı kaydırıp tekrar dene. Hangi ışın hangi karta çarptı? Işığın yolunu iki çizimle açıkla.</p>
+<div id="records"></div>
+<label>Gözlemlerime göre ışık nasıl yayılıyor?<textarea id="explain"></textarea></label>
+<details><summary>Deneyin sınırları</summary>Tekdüze saydam bir ortamda ışık doğrusal yayılır. Noktasal kaynak her yönde ışık verir. Burada düzlemdeki bazı ışınları çiziyoruz. Altın çizgi izlediğimiz tek ışındır. Feneri ince bir demetle temsil ettik. Kartların kalınlığını, yansıma ve kırınımı hesaba katmıyoruz. Konumlar merkezden ölçülür. Artı yukarıyı gösterir. Ekranı yandan görüyoruz.</details>
+<div id="past"></div></dialog>
+<script src="beam.js"></script><script src="bench.js?v=00c2c5a44d"></script></body></html>

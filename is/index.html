@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>Yük Hangarı</title>
+<link rel="stylesheet" href="hangar.css?v=a1a9e45e14"/><link rel="stylesheet" href="../tahta.css?v=69"></head>
+<body data-key="is">
+<header><h1>Yük Hangarı</h1><button id="crane">Tavan vinci</button><button id="winch">Yatay çekiş</button><button id="notes">Defterim <span id="count">0</span></button><button id="undo" aria-label="Hareketi geri al">↶</button><button id="reset" aria-label="Başa dön">⟲</button><button id="help" aria-label="Nasıl kullanılır">ⓘ</button></header>
+<main><section>
+<svg viewBox="0 0 1100 570" id="hall" role="img" aria-label="Yükü düşey veya yatay sürükle. Bir büyük aralık bir metredir.">
+<defs>
+<linearGradient id="rail" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#e5f0f4"/><stop offset=".23" stop-color="#61798b"/><stop offset=".65" stop-color="#142334"/><stop offset="1" stop-color="#7c969f"/></linearGradient>
+<pattern width="28" height="28" patternUnits="userSpaceOnUse" id="stripe" patternTransform="rotate(30)"><rect width="28" height="28" fill="#263341"/><rect width="14" height="28" fill="#ffd35e"/></pattern>
+</defs>
+<rect width="1100" height="27" fill="url(#rail)"/>
+<rect y="500" width="1100" height="22" fill="url(#rail)"/>
+<g id="grid"></g><g id="dock" visibility="hidden" pointer-events="none"><rect x="-66" y="-104" width="132" height="104" fill="#ffd98c26" stroke="#ffd176" stroke-width="5" stroke-dasharray="10 6"/><path d="M-70 2H70" stroke="#ffc855" stroke-width="7"/></g><g id="route" pointer-events="none"></g><ellipse id="shadow" cy="501" rx="68" ry="8" fill="#031220" opacity=".3"/>
+<g id="hoist"><rect x="-53" y="7" width="106" height="34" rx="6" fill="url(#stripe)" stroke="#1d3044" stroke-width="4"/><circle cy="35" r="14" fill="url(#rail)" stroke="#233549" stroke-width="4"/><path id="clasp" stroke="#203347" stroke-width="5" fill="#ffcb3f" d="M-10 -14H10V5Q0 23 -10 5Z"/><path id="cable" stroke="#1b2930" stroke-width="10" fill="none"/><path id="shine" stroke="#ffe09c" stroke-width="4" fill="none"/></g>
+<path id="rope" stroke="#272017" stroke-width="7" fill="none"/>
+<path id="track" stroke="#153445" stroke-width="6" stroke-dasharray="9 6" fill="none"/>
+<circle id="origin" r="9" fill="#fff" stroke="#142b3b" stroke-width="5"/>
+<image id="ghost" opacity=".28"/><image id="load"/>
+<g id="vectors"></g>
+</svg><div role="status" id="status"></div>
+</section>
+<aside>
+<div class="row"><b id="name"></b><span id="mass"></span></div>
+<div id="set"><button id="minus" aria-label="Çekişi azalt">−</button><b id="resist"></b><button id="plus" aria-label="Çekişi artır">+</button></div>
+<div class="row gold">Kuvvet <b id="force"></b></div><div class="row green">Yer değiştirme <b id="delta"></b></div>
+<div class="work"><small id="which"></small><strong id="work"></strong></div>
+<div id="lifts"><button id="shortLift">↑ 1 m</button><button id="longLift">↑ 2 m</button></div><div id="detail"></div>
+<button id="other">Diğer kuvvetlerin işi</button>
+<button id="receipt" aria-label="Sevk fişini aç"></button><button id="ship">Teslim noktası</button></aside></main>
+<footer>
+<div class="items"><button id="item0"><img src="canta.webp" alt=""/>Çanta</button><button id="item1"><img src="../set/kutu.webp" alt=""/>Sandık</button><button id="item2"><img src="kepce.webp" alt=""/>Kepçe</button></div>
+<div class="moves"><button id="left" aria-label="Bir metre sola">←</button><button id="up" aria-label="Bir metre yukarı">↑</button><button id="down" aria-label="Bir metre aşağı">↓</button><button id="right" aria-label="Bir metre sağa">→</button><button id="hold">Sabit tut</button></div>
+<button id="take">Ölçümü al</button>
+</footer>
+<dialog id="guide"><form method="dialog"><button aria-label="Kapat">×</button></form><h2>Vinç operatörü sensin</h2><p>Teslim noktasını seç. Kesikli çerçeveye önce yükü kaldırarak ulaş. Sevk fişini tut. Aynı yükle önce yatay gidip sonra kaldır. Toplam yol ve vincin yaptığı iş aynı mı? Araya fazladan bir yükselme ve iniş ekle.</p>
+<p>Yükü sürükle veya hedefe dokun. Her seferinde tek yönde ilerlersin. Büyük aralıklar 1 m, küçük adımlar yarım metre. Ok düğmeleriyle de hareket edebilirsin. Yük seçince yeni deneme zeminde başlar.</p>
+<p>Önce yükü sabit tut, sonra kaldır, yatay taşı ve indir. Her hareketten sonra ölçüm al. Sarı ok seçilen kuvveti, turkuaz ok yer değiştirmeyi gösterir. Okların birimleri farklıdır. Birini diğerinin sayısal ölçüsü olarak kullanma.</p>
+<p>Hangi iki farklı yükü hangi yüksekliklere kaldırırsan yapılan iş aynı olur? Bir seferinde yalnızca ağırlığı, diğerinde yalnızca yer değiştirmeyi değiştir. Günlük dilde yorulduğun her durumda yüke fiziksel iş yapmış olur musun?</p>
+<h3>Modelin sınırları</h3>
+<p>Yüklerin kütleleri bu deneye ait örnek değerlerdir. Yer çekimi alan şiddeti yaklaşık 10 N/kg alınır. Her hareketin sabit süratli bölümünü inceliyoruz. Başlama, durma, ipin kütlesi ve salınım hesaba katılmaz. Yatay taşımada hava direnci yoktur.</p>
+<p>Yatay çekişte yük zemin üzerindedir. Seçilen direnç kuvveti çekişi dengeler. Düşey kuvvetlerin yatay hareketteki işi sıfırdır. Sabit tutarken de yer değiştirme sıfırdır. İşin birimi joule (J) olup 1 N kuvvet, kendi yönünde 1 m yer değiştiren yük üzerinde 1 J iş yapar.</p></dialog>
+<dialog id="bill"><form method="dialog"><button aria-label="Kapat">×</button></form><h2>Sevk fişi</h2><p id="history"></p><button id="pinBill">Karşılaştırmak için tut</button><p id="heldBill"></p><small>Her hareketi sabit süratle modelliyoruz. Ara değerleri gösterirken yuvarlıyoruz. Hesapta tam değerleri kullanıyoruz.</small></dialog><dialog id="book"><form method="dialog"><button aria-label="Kapat">×</button></form><h2>Hareket defterim</h2><p>İki kaydı seç. İşteki farkı tek bir değişkenle açıklayabilir misin?</p>
+<div id="comparison"></div><label>Gözlem ve yorumum<textarea id="note" maxlength="450" rows="2" placeholder="Aynı yükü kaldırırken ve yatay taşırken…"></textarea></label>
+<div class="scroll"><table><thead><tr><th>Seç</th><th>Yük ve hareket</th><th>Kuvvet</th><th>Yer değiştirme</th><th>İş</th><th></th></tr></thead><tbody id="entries"></tbody></table></div>
+<div id="archive"></div></dialog><script src="vinc.js"></script><script src="hangar.js?v=205e97ae8b"></script></body></html>

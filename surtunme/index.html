@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="tr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Direnç Parkuru</title><link rel="stylesheet" href="pist.css?v=6d959c53ae"><link rel="stylesheet" href="../tahta.css?v=69"></head>
+<body data-key="surtunme">
+<header><h1><svg viewBox="0 0 36 28"><path d="m1 25 13-22 7 12 5-9 9 19H1m7-12 6 3 4-5"/></svg>Direnç Parkuru</h1>
+<nav><button id="snow">Kurtarma kızağı</button><button id="tank">Hava ve su</button></nav>
+<button id="audio73" type="button" aria-pressed="true" title="Deney seslerini aç veya kapat">Ses açık</button><button id="journal"><svg viewBox="0 0 24 24"><path d="M12 6Q7 2 2 5v15q5-3 10 0 5-3 10 0V5q-5-2-10 1v14"/></svg><span>Defterim</span><b id="counter">0</b></button>
+<button id="undo" aria-label="Geri al" title="Geri al">↶</button><button id="reset" aria-label="Başa dön" title="Başa dön">↻</button><button id="guide" aria-label="Deney rehberi"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 10v7m0-11v1"/></svg></button></header>
+<main id="park">
+<div class="dash"><div><small>Alınan yol</small><b id="distance"></b></div><div><small>Sürat</small><b id="speed"></b></div><div><small>Süre</small><b id="timer"></b></div></div>
+<p id="msg" role="status"></p>
+<div id="ground"></div>
+<div id="matTools"><button id="mat"><img alt="" draggable="false" src="fren.webp"><span>Mat ser</span></button><button id="padSpan" hidden>Mat · 6 m</button></div>
+<button id="launcher" title="Yayı sola sıkıştırıp bırak" aria-label="Yaylı fırlatıcıyı sola çek veya dokunarak bırak"><span id="launchLabel"></span><img alt="" draggable="false" src="yay.webp"><span id="launchTrack"></span></button>
+<div id="lane">
+ <button id="strip" role="slider" aria-label="Fren matının başlangıcı" aria-valuemin="0" aria-valuemax="34" hidden><span id="where"></span></button>
+ <div id="ghost" hidden><span></span></div>
+ <div id="safeZone"></div><div id="post"><button id="flag" title="Hedefi sürükle veya ok tuşlarını kullan" aria-label="Hedef konumu" role="slider" aria-valuemin="2" aria-valuemax="39.5"></button></div>
+ <button id="craft" title="Çekip bırak veya başlatmak için dokun" aria-label="Aracı bırak veya duraklat"><img id="photo" alt="" src="kizak.webp" draggable="false"></button>
+ <div id="line"></div><div id="meter"></div>
+</div>
+<div id="bottom"><span id="resist">← Direncin yönü</span><span id="trace"></span></div>
+</main>
+<div id="transport"><button id="restart" aria-label="Başlangıca sar">↤</button>
+<input type="range" min="0" max="1000" step="1" value="0" aria-label="Deney zamanını değiştir" id="time">
+<button id="slow" aria-label="Oynatma hızı">1×</button>
+<button id="save">İzi kaydet</button><button id="go">Bırak</button></div>
+<footer>
+<div id="choices"></div>
+<label id="power">İlk sürat <output id="powerValue" for="v"></output><input id="v" type="range" min="2" max="8" step=".1" value="6" aria-label="İlk sürat"></label>
+<button id="action">Hedefi taşı</button>
+</footer>
+<dialog id="dialog" aria-labelledby="header"><div class="bar"><h2 id="header">Kurtarma ekibi</h2><button id="close" aria-label="Kapat">×</button></div>
+<section id="tips">
+<h3>Kurtarma çantasını bayrağa ulaştır</h3>
+<p>Yayı ya da kızağı sola çekip bırak. Daha çok sıkıştırırsan daha hızlı başlar. Yay, başlangıç süratini ayarlaman için büyütülmüş bir kumanda. Ölçüm 0 m çizgisinde başlar. Bu çizgiden sonra yay araca kuvvet uygulamaz. İstersen ilk sürati ayarlayıp Bırak’a dokun. Ölçüm noktası kızağın ortasıdır. Bayrağı sürükleyerek hedefini belirleyebilirsin. Kesikli çizgi önceki denemende nerede durduğunu gösterir.</p>
+<p>Aynı ilk süratle buzda, sıkı karda ve pütürlü matta dene. Hangi zeminde kaymak, hangisinde kısa mesafede durmak daha kolay? Hedefe göre yanıtın değişir mi?</p>
+<h3>Aynı kapsül, iki ortam</h3>
+<p>Kapsülün ilk beş saniyede ne kadar yol aldığını ölç. Ortamı değiştirirken ön alanı sabit tut. Sonra ortamı sabit bırakıp kanatları aç. Beşinci saniye ölçümün sonudur. Kapsül durmak zorunda değil.</p>
+<h3>Gerçek hayata taşı</h3>
+<p>Ayakkabı tabanı buzda neden kayabilir? Bir paraşüt havada, açık bir el suda neyi değiştirir? Kâğıda kalemle iz bırakırken sürtünmenin nasıl bir yararı olabilir?</p>
+<details><summary>Modelin sınırları</summary>
+<p>Kızak yatay yüzeyde kayar. Seçili zemin ve kızak tabanı için sabit kayma sürtünmesi kullanılır. Sayılar örnek değerlerdir. Pürüzlülük tek başına her yüzey çiftinin sürtünmesini belirlemez. Kızakta hava direnci hesaba katılmaz. Buz veya sıkı karda 3, 6 ya da 9 m uzunluğunda pütürlü mat serebilirsin. Sürükle ya da dokunarak birer metre taşı. Kızağın turuncu işareti mata gelince sürtünme değişir. Kızağın çizimi temsilîdir.</p>
+<p>Kapsülün yalnızca yatay hareketi modellenir. Düşey hareket engellenmiştir. Kütle ve biçim katsayısı sabittir. Direnç, akışkan yoğunluğu, ön alan ve bağıl süratin karesiyle orantılıdır. Kanatları açmak modelde ön alanı iki katına çıkarır. Araç simgeleri görünürlük için büyütülmüştür. Ok yalnız yön gösterir.</p></details>
+</section>
+<section id="book">
+<label>Günlük hayatta nerede gördüm?<textarea id="prior" maxlength="300" rows="2" placeholder="Karda kayan bir kızak, yüzerken açtığım ellerim…"></textarea></label>
+<button id="resume">Deneye dön</button>
+<h3>İzlerim</h3><p>İki izi seç. Kızakta durma yoluna, kapsülde aynı sürede alınan yola bak.</p>
+<div id="rows"></div>
+<p id="analysis" role="status"></p>
+<label>Örüntüm ve genellemem<textarea id="rule" rows="3" maxlength="420" placeholder="Aynı koşullarda hangi ilişkiyi gördüm? Yüzey, hava ve sudaki ortak etki ne?"></textarea></label>
+<label>Sürtünme ne zaman işime yarar, ne zaman işimi zorlaştırır?<textarea id="daily" rows="2" maxlength="380" placeholder="İki örneği gözlemlerimle ilişkilendirdim…"></textarea></label>
+<button id="write">Notumu kaydet</button><p id="memory"></p><div id="notes"></div>
+</section></dialog>
+<script src="../temas73.js?v=73"></script><script src="iz.js?v=d5ff9ab667"></script><script src="pist.js?v=233fc747e9"></script></body></html>

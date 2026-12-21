@@ -1,0 +1,133 @@
+<!doctype html><html lang="tr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Koşu Stadyumu · Sürat ve hız</title><link rel="stylesheet" href="stil.css?v=11ffe12d6b"><link rel="stylesheet" href="parkur.css">
+<link rel="stylesheet" href="arena.css?v=f5aad346e4"><script defer src="track.js?v=9f4d00ac41"></script>
+<style>@media(min-width:1100px) and (min-height:640px){#sprint .coneArea input[type=range]{height:81px}}</style><link rel="stylesheet" href="../tahta.css?v=69"></head><body class="solo">
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+ <symbol id="runner" viewBox="0 0 32 32"><circle cx="22" cy="5" r="3" fill="currentColor" stroke="none"/><path d="M7 12l6-4 6 3 4 5 5-3M18 11l-6 8 8 4-2 7M12 19l-4 6-6-1" stroke-width="3"/><path d="M3 16h6M2 20h4" stroke="#ffdb94"/></symbol>
+ <symbol id="book" viewBox="0 0 24 24"><path d="M12 6c-3-2-6-3-10-2v15c4-1 7 0 10 2 3-2 6-3 10-2V4c-4-1-7 0-10 2v15"/></symbol>
+ <symbol id="back" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></symbol>
+ <symbol id="inf" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.3"/></symbol>
+ <symbol id="play" viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z" fill="currentColor"/></symbol>
+ <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="5"/></symbol>
+ <symbol id="snap" viewBox="0 0 24 24"><path d="M2 7h5l2-3h6l2 3h5v13H2z"/><circle cx="12" cy="13" r="4"/></symbol>
+</svg>
+<nav aria-label="Görünüm">
+ <h1><svg><use href="#runner"/></svg>Koşu Stadyumu</h1>
+ <button id="solo" aria-pressed="true">Konili parkur</button>
+ <button id="duo" aria-pressed="false">İki koşucu</button>
+ <button id="free" aria-pressed="false">Serbest Saha</button>
+ <button id="path" aria-label="Alınan yol" aria-pressed="true"><i class="line"></i>Alınan yol</button>
+ <button id="tip" aria-label="Yer değiştirme" aria-pressed="true"><i class="dash"></i>Yer değiştirme</button>
+ <button class="soft" id="bookBtn" aria-label="Defterim"><svg><use href="#book"/></svg><span>Defterim</span><b id="count">0</b></button>
+ <button class="soft" id="reset" aria-label="Başa dön" title="Başa dön"><svg><use href="#back"/></svg></button>
+ <button class="soft" id="info" aria-label="Model hakkında" title="Model hakkında"><svg><use href="#inf"/></svg></button>
+</nav>
+<main>
+<div id="sprint" aria-label="Dönüş konisi deneyi">
+ <div id="meter"><div>Alınan yol<b id="distance"></b></div><div>Yer değiştirme<b id="shift"></b></div><div>Ort. sürat<b id="rate"></b></div><div>Ort. hız<b id="velocity"></b></div></div>
+ <div id="strip">
+  <div class="track"></div>
+  <div class="lane">
+   <div class="tape"></div><div class="marks"></div>
+   <div class="coneArea">
+    <div class="marker"><b>75 m</b><i></i></div>
+    <input aria-label="Dönüş konisi, metre" type="range" min="25" max="100" step="5" value="75">
+   </div>
+   <div class="chalk"></div><div class="trail"></div><div class="distance"></div>
+   <div class="athlete"><span>B</span></div>
+   <div class="guess"></div>
+   <input type="range" class="forecast" min="0" max="100" step="5" value="50" aria-label="Tahmin ettiğin bitiş noktası, metre">
+   <div class="labels"></div>
+  </div>
+ </div>
+ <div id="previous"></div>
+</div>
+ <div id="field"><canvas id="base" aria-hidden="true"></canvas><canvas id="live" aria-label="A oval pistte, B düz kulvarda koşuyor" role="img"></canvas></div>
+ <section id="pa" aria-label="A koşucusu"></section><section id="pb" aria-label="B koşucusu"></section>
+</main>
+<footer>
+ <div id="timebar"><output id="clock" for="time">0 s</output><div id="ruler"><input id="time" type="range" min="0" max="200" step="1" value="0" aria-label="Geçen süre"><div id="marks"></div></div><span class="rate">5× oynatım</span></div>
+ <div id="controls">
+ <label for="speed">B’nin sürati<span class="select"><select id="speed"><option value="5">5 m/s</option><option value="2.5">2,5 m/s</option></select></span></label>
+ <div id="message" aria-live="polite"></div>
+ <button id="save"><svg><use href="#snap"/></svg><span>Ölçümü al</span></button>
+ <button id="run" class="primary"><svg><use href="#play"/></svg><span>Başlat</span></button>
+ </div>
+</footer>
+<div id="arena" hidden>
+ <div id="meadow">
+  <div id="lawn">
+   <div id="board" role="group" aria-label="100 metreye 50 metre saha" tabindex="0" aria-describedby="fieldHint">
+    <svg viewBox="0 0 100 50" id="tracks" aria-hidden="true">
+     <defs>
+      <pattern id="mesh" x="-2.5" y="-2.5" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2.5" cy="2.5" r=".17" fill="white" opacity=".54"/></pattern>
+      <marker id="arrowhead" orient="auto" refX="5" refY="3.5" markerWidth="7" markerHeight="7" viewBox="0 0 7 7"><path d="M0 0L7 3.5L0 7L1.6 3.5Z" stroke="none" fill="white"/></marker>
+     </defs>
+     <g id="painted">
+      <path d="M0 0H100V50H0Z M50 0V50 M0 10H14V40H0 M0 18H6V32H0 M100 10H86V40H100 M100 18H94V32H100"/>
+      <circle cx="50" cy="25" r="8"/><circle cx="50" cy="25" r=".36" fill="white"/><circle cx="10" cy="25" r=".25"/><circle cx="90" cy="25" r=".25"/>
+     </g>
+     <rect width="100" height="50" fill="url(#mesh)"/>
+     <g id="guide"></g><g id="traces"></g>
+    </svg>
+    <div id="homeMark"><i></i><span>Başlangıç</span></div>
+    <div id="objects"></div><div id="actors"></div>
+    <div id="penPoint" hidden></div>
+   </div>
+   <div id="fieldHint" aria-live="polite"></div>
+   <div id="legend"><span><i></i>Yol</span><span><i></i>Yer değiştirme</span></div>
+   <div id="scaleBar">10 m</div>
+  </div>
+  <div id="score0" class="score"></div>
+  <div id="score1" class="score second"></div>
+ </div>
+ <div id="console">
+  <div class="watch">
+   <output id="raceClock" for="scrub">0 s</output>
+   <input id="scrub" aria-label="Saha süresi" type="range" min="0" max="10000" step="1" value="0">
+   <span id="endTime"></span>
+   <button id="mult" title="Oynatım katsayısı"></button>
+  </div>
+  <div class="toolbelt">
+   <button data-mode="cone"><i class="traffic"></i>Koni</button>
+   <button data-mode="draw"><svg viewBox="0 0 24 24"><path d="m5 14 11-11 5 5-11 11-7 2zM13 6l5 5M4 15l5 5"/></svg>Çiz</button>
+   <button data-mode="flag"><i class="flagpin"></i>Bayrak</button>
+   <button id="courses"><svg viewBox="0 0 24 24"><circle cx="5" cy="17" r="3"/><circle cx="19" cy="7" r="3"/><path d="M16 7H6a2.5 2.5 0 0 0 0 5h12a2.5 2.5 0 0 1 0 5H8"/></svg>Parkurlar</button>
+   <button id="undo" aria-label="Son düzenlemeyi geri al" title="Geri al"><svg viewBox="0 0 24 24"><path d="M8 5l-5 5 5 5M3 10h11a6 6 0 0 1 6 6v3"/></svg></button>
+   <button id="capture" aria-label="Saha ölçümünü al"><svg><use href="#snap"/></svg><span>Ölçümü al</span></button>
+   <button id="go" class="primary"><svg><use href="#play"/></svg><span>Başlat</span></button>
+  </div>
+ </div>
+</div>
+<dialog id="panel" aria-labelledby="title"><header><h2 id="title"></h2><button class="soft" aria-label="Kapat" id="close">×</button></header><article id="content"></article></dialog>
+<template id="fieldAbout">
+<h3>Serbest Saha</h3>
+<p>Koniyi sürükle. Boş çime dokunarak yeni bir koni ekle, kaldırmak için koniye dokun. Her sporcu en fazla 12 koniden geçer. <b>Çiz</b> ile parmağını sahada gezdir. Çizgindeki ana dönüşlere koniler yerleşir. Sporcu başlangıçtan bu konileri sırayla izleyip bayrağa gider.</p>
+<p>Bayrağı sürükle veya <b>Bayrak</b> seçiliyken bitiş yerine dokun. Başlangıca dönmek için bayrağı başlangıç çizgisinin üzerine bırak. Rakibin varsa iki parkurun başlangıcı ve bayrağı ortaktır. Yarışta koniler sırasıyla geçildikten sonra bayrağa varış sayılır.</p>
+<p><b>Sporcu seç</b> ile hareket biçimini ve sürati değiştir. İkinci sporcuyu ekleyince düzenlemek istediğin A veya B parkurunu seç. İlk koşunu tamamlayınca “Öncekiyle yarış” seçeneğiyle son A koşunu yarı saydam olarak oynatabilirsin. Bu sırada bayrak sabittir.</p>
+<h3>Ölçüm</h3>
+<p>Renkli iz gidilen yolu, beyaz kesikli ok başlangıçtan sporcunun bulunduğu noktaya yer değiştirmeyi gösterir. Ok kısalırken yol artabilir. Tam başlangıçta yer değiştirme sıfırdır ve yönü yoktur. Üst üste geçen yolların her geçişi sayılır. İlk hareketten önce görünen soluk çizgi planlanan parkurdur.</p>
+<p>Aynı saati kullanırız. Bayrağa erken gelen diğerini bekler. <b>Ortalama sürat</b> gidilen yolun, <b>ortalama hız</b> yönlü yer değiştirmenin geçen süreye oranıdır. Bekleme süresi bu ortalamalara dahildir. Sayı hızın büyüklüğünü, ok yönünü gösterir. Başlangıç anında ortalama tanımsızdır. Varış süreleri yuvarlanmadan karşılaştırılır.</p>
+<h3>Modelin sınırları</h3>
+<p>100 m × 50 m model sahada sağ ve sol ile yukarı ve aşağı aynı ölçektedir. Sporcular ve işaretler görünürlük için büyütüldü. Sporcu, renkli halkanın merkezindedir. Seçilen süratler örnektir. Sporcunun sabit süratle ilerlediğini, dönüşlerin anlık olduğunu ve çarpışma olmadığını varsayıyoruz. Farklı süratler fiziksel sınırları temsil etmez. Oynatımı hızlandırmak ölçümü etkilemez.</p>
+<p>Klavyeyle sahaya geçip ok tuşlarıyla imleci taşı. Enter ile koni ekle veya bayrağı koy. Koni ve bayraklara Tab ile geçip ok tuşlarıyla taşı. Delete koniyi kaldırır.</p>
+</template>
+<template id="about">
+<h3>Konili parkur</h3>
+<p>Turuncu koniyi sürükle. B her seferinde başlangıçla koni arasında gidip gelir. Piste dokunarak 20. saniyedeki konumunu tahmin et. Tahmin isteğe bağlıdır. Klavyede Tab ile koni veya piste geç, ok tuşlarıyla konum seç.</p>
+<p>Koşucu bir kez bile durmadan 20 saniyede başladığı yere gelebilir mi? Bir çözüm bulunca yalnız koninin yerini değiştirerek başka bir çözüm ara.</p>
+<p>Her turkuaz iz aynı doğru üzerindeki bir geçiştir. İzleri ayırt edebilmek için alt alta çiziyoruz. Yalnız yatay hareketi ölçüyoruz. Sarı kesikli ok başlangıçtan o anki konuma uzanır. Dönüşleri anlık kabul ediyoruz. Oynatım 5 kat hızlandırılır. Koniyi veya sürati değiştirince yeni koşu sıfırdan başlar. Son tamamlanan koşunun sonucu sahnede kalır.</p>
+<h3>İki koşucu, iki parkur</h3>
+<p>Sarı formalı A, 400 metrelik oval model pistte 5 m/s sabit süratle bir tur koşar. Turkuaz formalı B, 100 metrelik düz kulvarda gidip gelir. B’nin süratini değiştirip aynı anı tekrar incele.</p>
+<h3>Bir anı yakala</h3>
+<p>Zaman çubuğunu sürükle ya da doğrudan bir saniye işaretine dokun. “Ölçümü al” iki koşucunun verilerini aynı anda defterine ekler. B’nin süratini değiştirirsen koşuyu baştan itibaren yeni süratle hesaplarız. Süreyi sabit tutarak iki denemeyi karşılaştırabilirsin. Defterde eski kaydın süresine dokunursan o denemeye dönersin.</p>
+<h3>İki koşucunun izleri ve okları</h3>
+<p><b>Renkli iz</b> koşucunun geçtiği yolu gösterir. Aynı yerden tekrar geçtiğinde izler üst üste gelir. Her geçiş alınan yola eklenir. <b>Kesikli beyaz ok</b> başlangıçtan koşucunun bulunduğu yere uzanır. Bu yer değiştirmedir. Başlangıca döndüğünde yer değiştirme sıfırdır ve okun yönü yoktur.</p>
+<h3>Ortalama neyi gösterir?</h3>
+<p>Başlangıçtan seçtiğin ana kadar, birim zamanda alınan yol <b>ortalama sürati</b>, birim zamandaki yer değiştirme <b>ortalama hızı</b> verir. İkisi de m/s veya km/h ile ifade edilebilir. Hızın yönü vardır. Küçük oklar bu yönü gösterir. Süre sıfırken ortalama gösterilmez.</p>
+<p>Bir tur sonunda ortalama hız sıfırdır. Bu, koşucunun durduğu anlamına gelmez. Virajda sürat sabitken hareketin yönü ve anlık hız değişir.</p>
+<h3>Oval pist modelinin sınırları</h3>
+<p>İki düz bölüm ve iki yarım çemberin her biri 100 m uzunluğundadır. Bu bir öğretim modelidir. Mesafeler aynı ölçekte çizilir. Koşucular görünürlük için büyük gösterilir. Her koşucu kendi başlangıç noktasına göre ölçülür. B’nin dönüş süresi ve koşucuların hızlanma süresi ihmal edilir. Bir saniyelik oynatım konili parkurda 5, iki koşucu görünümünde 8 saniyelik koşuyu gösterir. Ölçümler yuvarlanır.</p>
+</template>
+</body></html>

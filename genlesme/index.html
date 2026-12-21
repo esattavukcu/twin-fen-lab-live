@@ -1,0 +1,48 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>Halka Deneyi</title><link rel="stylesheet" href="metal.css?v=302e3bf358"/><style>@media(min-width:1100px) and (min-height:640px){#options{gap:8px}}</style><link rel="stylesheet" href="../tahta.css?v=69"></head>
+<body data-key="genlesme">
+<header><h1>Halka Deneyi</h1><button id="lab">Küre ve halka</button><button id="train">Ray aralığı</button><button id="audio73" type="button" aria-pressed="true" title="Deney seslerini aç veya kapat">Ses açık</button><button id="notes">Defterim <b id="count"></b></button><button id="reset" aria-label="Başa dön">⟲</button><button id="guide" aria-label="Deney rehberi">ⓘ</button></header>
+<main>
+<section id="table">
+<svg viewBox="0 0 720 510" role="img" aria-label="Yandan görülen sabit halka ve üzerine düşen çelik küre" id="apparatus">
+<defs>
+<pattern id="mirrorBall" width="1" height="1" viewBox="0 0 100 100" preserveAspectRatio="none"><rect width="100" height="100" fill="url(#steel)"/><image href="kure.webp" x="-1" y="-1" width="102" height="102" preserveAspectRatio="none"/></pattern>
+<pattern id="brass" patternUnits="userSpaceOnUse" x="-116" y="-23.2" width="232" height="46.4" viewBox="0 0 232 46.4" preserveAspectRatio="none"><rect width="232" height="46.4" fill="url(#alloy)"/><image href="halka.webp" width="232" height="46.4" preserveAspectRatio="none"/></pattern>
+<linearGradient id="alloy"><stop id="tone0"/><stop offset=".22" stop-color="#fffef7"/><stop offset=".4" id="tone1"/><stop offset=".69" id="tone2"/><stop offset=".85" id="tone3"/><stop offset="1" id="tone4"/></linearGradient>
+<linearGradient id="chrome"><stop stop-color="#192529"/><stop offset=".3" stop-color="#e4ebee"/><stop offset=".6" stop-color="#677980"/><stop offset="1" stop-color="#263134"/></linearGradient>
+<radialGradient id="steel" cx=".29" cy=".22" r=".84"><stop stop-color="#ffffff"/><stop offset=".19" stop-color="#c6d2d8"/><stop offset=".41" stop-color="#869597"/><stop offset=".58" stop-color="#405154"/><stop offset=".7" stop-color="#243238"/><stop offset=".9" stop-color="#667876"/><stop offset="1" stop-color="#14202c"/></radialGradient>
+</defs>
+<ellipse cx="334" cy="457" rx="273" ry="26" fill="#101c2980"/>
+<rect x="113" y="449" width="435" height="23" rx="10" fill="#26333a"/><rect x="115" y="444" width="434" height="14" rx="7" fill="#5b6771"/>
+<rect x="283" y="437" width="213" height="21" rx="9" fill="#08253b"/>
+<rect x="147" y="135" width="20" height="313" rx="5" fill="url(#chrome)"/>
+<rect x="148" y="254" width="141" height="16" fill="url(#alloy)"/><rect x="125" y="240" width="67" height="44" rx="8" fill="url(#chrome)"/>
+<g transform="translate(390 262)"><path id="inside" fill="url(#alloy)"/><path id="back" fill="url(#alloy)"/><circle id="ball" fill="url(#mirrorBall)" stroke="#465860" stroke-width="1"/>
+<path id="rim" fill="url(#alloy)" stroke="#4f3e31" stroke-width=".75"/><path id="front" fill="url(#alloy)" stroke="#524739" stroke-width="1"/></g>
+<g pointer-events="none" font-weight="750" text-anchor="middle" fill="#fff" font-size="21">
+<g id="ballTag"><path id="ballLine" d="M219 0H305" stroke="#132d45" stroke-width="6"/><path id="ballLine2" d="M219 0H305" stroke="#def5ff" stroke-width="3"/><rect x="10" y="-31" width="224" height="62" rx="13" fill="#0a253aff"/><text x="122" y="-5">Çelik küre</text><text id="ballTemp" x="122" y="20" fill="#9ef4ff"></text></g>
+<path d="M236 316L281 270" stroke="#182b42" stroke-width="7"/><path d="M236 316L281 270" stroke="#ffe49b" stroke-width="3"/>
+<rect x="10" y="295" width="240" height="64" rx="13" fill="#10253b"/><text id="ringName" x="130" y="321"></text><text id="ringTemp" x="130" y="346" fill="#ffde89"></text></g>
+</svg>
+<div id="kit" aria-label="20 °C çapı"><strong>Çelik küre seç · 20 °C</strong><div><button id="smallBall">49,96 mm</button><button id="equalBall">50,00 mm</button><button id="largeBall">50,06 mm</button></div><output id="previous" hidden></output></div><button id="zoom">Çapları büyüt</button><div id="caption"></div></section>
+<section id="track" hidden><div id="rails"><div id="west"></div><div id="east"></div></div>
+<div id="measure"><b id="clearance"></b><div id="line"></div></div><p>Rayların birleşme noktası · Yakın görünüm</p></section>
+<aside><h2 id="ask">Küre geçer mi?</h2><div id="options"></div>
+<label for="idea">Neden böyle düşünüyorsun?</label><input type="text" id="idea" maxlength="160" placeholder="Önceki gözlemime göre…"/>
+<div id="numbers"></div><div role="status" id="result"></div><button id="take">Deftere kaydet</button></aside>
+</main>
+<footer>
+<div id="metals"><label for="material">Halka</label><select id="material"><option>Pirinç</option><option>Çelik</option><option>Alüminyum</option><option>Bakır</option><option>Demir</option></select></div>
+<div id="spacing" hidden><label for="size">İlk boşluk</label><select id="size"><option>6 mm</option><option>12 mm</option><option>18 mm</option></select></div>
+<div class="slider"><label for="temp" id="label">Halka</label><output id="reading"></output><div id="fine"><button id="cool" aria-label="Beş derece soğut">−</button><input id="temp" type="range" min="-20" max="160" step="5"/><button id="warm" aria-label="Beş derece ısıt">+</button></div></div>
+<div class="slider" id="second"><label for="sphere">Çelik küre</label><output id="sphereValue"></output><input id="sphere" type="range" min="-20" max="160" step="5"/></div>
+<button id="run">Küreyi bırak</button></footer>
+<dialog id="info"><form method="dialog"><button aria-label="Kapat">×</button></form><h2>Halka ısınınca delik ne olur?</h2>
+<p>En düşük ayarı bulmak için 50,06 mm küreyi 20 °C’de bırak. Pirinç halkayı ısıt. Küre geçince halkayı 5 °C soğut ve yeniden dene. Geçen ve takılan iki komşu ayarı defterine kaydet.</p><p>Üç kürenin etiketi 20 °C çapını gösterir. Sıcaklıkları sabit tutup yalnız küreyi değiştir. Eşit çapta model geçiş için boşluk bırakmaz. Bir önceki denemeyi sağ üstte görebilirsin. 20 °C’deki düzeneği dene. Önce yalnız halkayı ısıt. Sonra küreyi de ısıt. Geçiş nasıl değişti? Bir arkadaşının “Metal içe doğru genişleyip deliği kapatır” düşüncesini kendi gözleminle karşılaştır.</p>
+<p>Sıcaklık, metalin hâli değişmeden de boyutlarını değiştirebilir. Buradaki metaller ısınınca atomları arasındaki ortalama mesafe artar. Tek tek atomların büyüdüğünü düşünme. Serbest, eşit ısınan halkanın iç ve dış çapları aynı oranda büyür. Soğumada küçülür.</p>
+<p>Aynı sıcaklık değişimini önce bakır, sonra alüminyum halkaya uygula. Boyut değişimleri aynı mı? Pirinç ve çelik birer alaşım. Bakır, demir ve alüminyum için saf metal örnekleri kullanıyoruz.</p>
+<p>Görüntüde oranlar korunduğu için değişiklikleri gözle ayırmak zordur. Ölçüm satırında çap farkına bak. Bunlar gerçek bir ölçü aletinin hassasiyetini göstermeyen model değerleridir. Yuvarlama iki çapı eşit gösterecekse ek basamaklar açılır. Pozitif boşluk gerekir. Tam eşitlikte geçiş payı yok kabul edilir. Küre ve halka arasında ısı aktarımı, sürtünme ve esneme hesaba katılmaz.</p>
+<h3>Raylara geç</h3><p>20 °C’de iki çelik rayın uçları arasında bir boşluk bırak. Hava değişince rayların ulaşacağı sıcaklığı ayarla. Önce tahmin et, sonra boşluğu ölç. Daha küçük bir aralık seçerek tahminini sına.</p>
+<p>Her ray 10 m uzunluğundadır. Uzak uçları sabit, birbirine bakan uçları serbesttir. Temastan sonraki mekanik zorlanma modellenmez. Bu örnek bir demiryolu tasarım hesabı değildir.</p></dialog>
+<dialog id="book"><form method="dialog"><button aria-label="Kapat">×</button></form><h2>Tahmin defterim</h2><p>Önceki fikrini bir gözlemle karşılaştır. Ardından yeni bir durum için tahmin yürüt. Kaydı seçersen deneyi yeniden kurabilirsin.</p>
+<label>Fikrimi hangi gözlem değiştirdi?<textarea id="reflection" maxlength="500" rows="3"></textarea></label><div id="records"></div></dialog>
+<script src="../temas73.js?v=73"></script><script src="fizik.js?v=ce4da253d2"></script><script src="metal.js?v=70f6028635"></script><dialog id="closeup"><form method="dialog"><button>Kapat</button></form><h2>Büyütülmüş kenar farkı</h2><p>50 mm çizgisini referans alarak iki sağ kenarı karşılaştır. Kesikli izler 20 °C’deki kenarlar.</p><div id="bands"></div><p id="signedDiff"></p><small>Bu bir şema. Çap farkını milimetre cinsinden oku.</small></dialog></body></html>

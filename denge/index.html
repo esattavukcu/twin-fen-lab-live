@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sıcaklık Dengesi</title>
+<link rel="preload" as="image" href="suatolyesi.webp">
+<link rel="stylesheet" href="masa.css?v=0c8c0bb8d5">
+</head>
+<body data-key="denge">
+<svg aria-hidden="true" width="0" height="0" style="position:absolute">
+<defs>
+<symbol id="wave" viewBox="0 0 32 32"><path d="M2 20q4-4 9 0t10 0t9 0M2 27q4-4 9 0t10 0t9 0M16 14c5-5-4-6 1-12M8 13c4-4-3-4 0-9M24 13c4-4-3-4 0-9"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5v15q6-2 10 1 4-3 10-1V5q-6-2-10 1v15"/></symbol>
+<symbol id="back" viewBox="0 0 24 24"><path d="M4 10h10a6 6 0 0 1 0 12h-4M10 4l-6 6 6 6"/></symbol>
+<symbol id="gear" viewBox="0 0 24 24"><path d="M4 6h5m6 0h5M4 18h9m6 0h1M4 12h1m6 0h9"/><circle cx="12" cy="6" r="2.5"/><circle cx="8" cy="12" r="2.5"/><circle cx="16" cy="18" r="2.5"/></symbol>
+<symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 5 2c-1 1-2 1-2 3m0 3h.01"/></symbol>
+<symbol id="again" viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8 8 0 1 1 1 7"/></symbol>
+<symbol id="pencil" viewBox="0 0 24 24"><path d="M4 15 16 3q1-1 2 0l3 3q1 1 0 2L9 20l-6 1zM13 6l5 5M4 15l5 5"/></symbol>
+<symbol id="drop" viewBox="0 0 24 24"><path d="M12 2C9 7 5 11 5 15a7 7 0 0 0 14 0c0-4-4-8-7-13Z"/><path d="M9 15a3 3 0 0 0 3 3"/></symbol>
+<symbol id="probe" viewBox="0 0 24 24"><path d="M9 13V5a3 3 0 0 1 6 0v8a5 5 0 1 1-6 0zm3 4v-7m6-5h3m-3 4h2"/><circle cx="12" cy="17" r="1.2"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+<symbol id="goggles" viewBox="0 0 28 24"><path d="m2 11 3-6h18l3 6M2 11h24v4a5 5 0 0 1-5 5h-2a4 4 0 0 1-4-4 1 1 0 0 0-2 0 4 4 0 0 1-4 4H7a5 5 0 0 1-5-5ZM6 15h3m10 0h3"/></symbol>
+</defs></svg>
+<header>
+ <h1><svg><use href="#wave"/></svg>Sıcaklık Dengesi</h1>
+ <button id="cup" aria-pressed="true" title="Sihirli kupa ile cam kap arasında geçiş yap"><img src="kupa2.webp" alt=""><span>Sihirli kupa</span></button>
+ <button id="lens"><svg><use href="#goggles"/></svg><span>Bilim gözlüğü</span></button>
+ <button id="notes" aria-label="Defterim"><svg><use href="#book"/></svg><span>Defterim</span><b>0</b></button>
+ <button id="undo" title="Son dökmeyi geri al" aria-label="Son dökmeyi geri al" disabled><svg><use href="#back"/></svg></button>
+ <button id="info" title="Nasıl oynanır?" aria-label="Deneyi keşfet"><svg><use href="#help"/></svg></button>
+</header>
+<main id="scene">
+ <canvas id="lab" aria-hidden="true"></canvas>
+ <button id="photo" hidden>Deseni tut</button><div id="message" role="status"></div>
+ <div id="touches" aria-label="Deney malzemeleri">
+  <button data-jar="0" aria-label="A kabı"></button>
+  <button data-jar="1" aria-label="Sihirli kupa"></button>
+  <button data-jar="2" aria-label="B kabı"></button>
+  <button id="handle" aria-label="Termometre"></button>
+ </div>
+ <button class="flask" id="leftBottle" aria-label="A matarasını değiştir"><img alt=""><span><svg><use href="#gear"/></svg></span></button>
+ <button class="flask" id="rightBottle" aria-label="B matarasını değiştir"><img alt=""><span><svg><use href="#gear"/></svg></span></button>
+ <div id="summary"  class="sr" aria-live="polite"></div>
+</main>
+<footer>
+ <button id="setup"><span class="collection" aria-hidden="true"><img src="matara0.webp" alt=""><img src="matara3.webp" alt=""><img src="matara4.webp" alt=""></span>Mataralar</button>
+ <div id="dose" role="group" aria-label="Bir defada ne kadar su dökülsün?">
+  <span><svg><use href="#drop"/></svg>Dök</span>
+  <button data-amt="50" aria-pressed="false">50 g</button>
+  <button data-amt="100" aria-pressed="false">100 g</button>
+  <button data-amt="0" aria-pressed="true">Tümü</button>
+ </div>
+ <button id="read" aria-pressed="false"><svg><use href="#probe"/></svg>Ölç</button>
+ <button id="guess"><svg><use href="#pencil"/></svg><span>Tahmin et</span></button>
+ <button id="new"><svg><use href="#again"/></svg>Yeni deneme</button>
+</footer>
+<dialog id="sheet" aria-labelledby="topic">
+ <div class="bar"><h2 id="topic"></h2><button id="closeButton" aria-label="Deneye dön"><svg><use href="#close"/></svg></button></div>
+ <div id="contents"></div>
+</dialog>
+<template id="manual">
+ <h3>Aynı deseni kaç farklı karışımla bulabilirsin?</h3>
+ <p><b>Mataralar</b> ile iki su seç. Her seferinde tek bir şeyi değiştirmeyi dene. Kütleleri sen belirle. İstersen kendi sıcaklıklarını da ayarlayabilirsin.</p>
+ <p>Sıcaklıkları hangi araçla ölçersin? Termometreyi iki suya sırayla götür veya <b>Ölç</b> düğmesine, sonra bir kaba dokun. Karıştırmadan önce tahminini işaretleyebilirsin.</p>
+ <p>Bir kabı diğerinin üzerine sürükle veya iki kaba sırayla dokun. 50 g ve 100 g ile azar azar ekle. Kap dolunca kalan su ilk kapta kalır. Suyu doğrudan A ile B arasında da aktarabilirsin.</p>
+ <p>Son sıcaklığı ölç. <b>Defterim</b> bölümünde ölçümlerini karşılaştırıp fikrini yaz. <b>Bilim gözlüğü</b> ile iki suyun son karışmasını bir model olarak incele.</p>
+ <details><summary>Kupa nasıl çalışıyor?</summary>
+  <p>Bu hayalî kupada 25 °C’nin altında penguen, 25 °C’den başlayıp 45 °C’ye kadar orman, 45 °C ve üstünde volkan belirir. Desen yalnızca bir aralığı gösterir. Kesin değeri öğrenmek için termometreyi kullan.</p>
+  <p>Desenin değişmemesi, sıcaklık değişmedi demek mi? <b>Sihirli kupa</b> düğmesiyle aynı suyu cam kapta da görebilirsin.</p>
+ </details>
+ <details><summary>Başka ne deneyebilirim?</summary>
+  <p>İki eşit kütleyle aynı son sıcaklığı üç farklı yoldan yakala. Birinde iki matarayı da aynı kaynaktan seç. Son ölçümlerin aynıysa ısı alışverişi de aynı mıdır?</p>
+ </details>
+ <details><summary>Modelin sınırları</summary>
+  <p>Tüm örnekler sudur. Mataraların ilk sıcaklıkları bu deney için seçilmiştir. Kaynakların gerçek sıcaklıkları değişir. Mataralar başlangıçtaki suyu gösterir. A ile B’nin içeriği her döküşte değişebilir.</p>
+  <p>Kapların ve termometrenin aldığı ısı ile çevreyle ısı alışverişi ihmal edilir. Suyun öz ısısı sabit kabul edilir. Her döküşün sonunda denge oluşur. Gözlükteki hareket gerçek süreyi göstermez. Kütle gram, sıcaklık santigrat derece ile gösterilir. Ölçümler onda bire yuvarlanır.</p>
+ </details>
+ <details><summary>Dokunma ve klavye</summary>
+  <p>Tab ile kap veya araç seç. Enter ya da boşluk ile etkinleştir. Ok tuşlarıyla ayarları değiştir. Esc ile seçimi iptal et. Defter bu tarayıcıda saklanır. Kişisel bilgi yazma.</p>
+ </details>
+</template>
+<script src="su.js?v=de5ee96200"></script><script src="kanit.js?v=0fb628cf61"></script><script src="cam.js?v=68839852a2"></script><script src="kesif.js?v=433d7dadf8"></script><script src="deney.js?v=2e22adbe7c"></script>
+</body>
+</html>
