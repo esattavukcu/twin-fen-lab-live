@@ -43,7 +43,7 @@ const Climate=(()=>{
  function temperature(state,d){
   if(!Number.isFinite(d)||d<0||d>8)throw new RangeError('Derinlik')
   if(d===0)return state.surface
-  return 4+(state.surface-4)*(1-d/8)**7
+  return (typeof module==='undefined'?Water:require('./su.js')).profile(state.surface,d)
  }
  function replay(sample,at){
   if(!Number.isInteger(at)||at<0||at>sample.hours)throw new RangeError('Ölçüm aralığı')

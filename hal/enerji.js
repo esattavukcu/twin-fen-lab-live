@@ -65,7 +65,12 @@ const Faz=(()=>{
    return 'Önce aynı hâl değişimini iki ayrı deneyde gözle.'
   }
   if(changes.length>1)return 'Birden çok koşul farklı. Diğerlerini eşitle ve yeniden ölç.'
-  if(!changes.length)return 'Aynı geçişte sıcaklıkla birlikte hâllerin oranını da karşılaştır.'
+  if(!changes.length){
+   const x=Math.round(a.water*100),y=Math.round(b.water*100)
+   if(!Number.isFinite(x+y))return 'Aynı geçişte iki hâlin oranlarını karşılaştır.'
+   if(x===y)return 'Sıvı yüzdeleri aynı görünüyor. Eğrinin aynı yatay bölümünden başka bir an seç.'
+   return 'Sıvı oranları %'+x+' ve %'+y+' · İki ölçüm de '+String(a.temp).replace('.',',')+' °C. Aktarılan enerji neyi değiştirdi?'
+  }
   if(changes[0]==='m')return 'Madde değişti. Geçiş sıcaklığı da değişti mi?'
   return (changes[0]==='g'?'Kütle':'Güç')+' farklı. Sıcaklık aynı mı? Süreyi kıyaslarken aynı başlangıçtan ilerle.'
  }

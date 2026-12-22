@@ -22,6 +22,7 @@ function where(s){return s.x<385?'Yaprak':s.x<700?'Kelebek':'Tüy'}
 function get(k){try{return JSON.parse(localStorage.getItem(k))||[]}catch{return []}}
 function put(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{txt('hint','Bu oturumda ölçümler geçici olarak tutuluyor.')}}
 const key='twin-odak-39',memo=get(key+'-note')
+const visited=new Set()
 let s=Lens.fresh(),rows=get(key),history=[],mystery=false,drag=null
 g('explanation').value=typeof memo==='string'?memo:''
 g('explanation').oninput=()=>put(key+'-note',g('explanation').value)
@@ -36,7 +37,7 @@ function plate(){
  }
  const prev=!mystery&&s.show&&[...rows].reverse().find(o=>matches(o)&&o.screen!==s.screen)
  if(prev)for(const {y} of Lens.rays(prev))add('imprint','circle',{cx:X+prev.screen*K-3,cy:Y+y*K,r:8,fill:'none',stroke:'#a4fff0','stroke-width':3})
- txt('measureBeam',s.show?'Dış noktalar arası '+span(s)+(prev?'   ○ '+prev.screen+' cm’deki iz · '+span(prev):''):'')
+ attrs(g('measureBeam'),{x:Math.max(300,X+s.screen*K-10),'text-anchor':'end',y:67});txt('measureBeam',s.show?'Perdedeki açıklık '+span(s)+(prev?'   ○ '+prev.screen+' cm’deki iz · '+span(prev):''):'')
  g('paths').replaceChildren();g('hits').replaceChildren()
  const wide=18+(40-s.f)*.95
  const edge=s.type===1?5:wide,ctrl=s.type===1?2*wide-5:16-wide
@@ -55,6 +56,8 @@ g('catch').onclick=()=>{
 }
 function paint(msg){
  const isLight=!!s.mode
+ if(mystery)visited.add(isLight)
+ for(const id of ['convex','concave'])g(id).disabled=mystery&&visited.size<2
  visible('light',isLight);visible('samples',!isLight)
  g('study').hidden=isLight;g('beam').hidden=!isLight
  g('stage').style.background=isLight?'#102439':'#f5eede'
@@ -79,7 +82,7 @@ function paint(msg){
  txt('depthValue',slider.disabled?'—':slider.value+' cm')
  txt('curve',!s.type?'—':s.f<22?'Fazla':s.f<32?'Orta':'Az')
  txt('boundary',isLight?'Havada ideal ince mercek. Işığın yönünü sarı oklar gösterir.':'Yakın örnek · Merceği kaldırırken gözün örneğe uzaklığı sabit kalır.')
- txt('hint',msg||(mystery?'Her iki masada da dene. Sonra alttan mercek türünü seç.':isLight?s.type===-1&&s.extensions?'Turkuaz kesikler ışınların geriye uzantılarıdır.':s.show?'Işın sayısına dokun. Odak yeri değişir mi?':'Perde yokken ışınların nasıl ilerlediğine bak.':'Merceği sürükle. Aynı ayrıntıyı iki mercekten incele.'))
+ txt('hint',msg||(mystery?'Her iki masada da dene. Sonra alttan mercek türünü seç.':isLight?s.type===-1&&s.extensions?'Turkuaz kesikler ışınların geriye uzantılarıdır.':s.show?'Diğer merceği tak. Işınlara ne oldu?':'Perde yokken ışınların nasıl ilerlediğine bak.':'Merceği sürükle. Aynı ayrıntıyı iki mercekten incele.'))
  g('catch').hidden=mystery
  txt('catch',!s.goal?'Odak avı':s.goal===36?'Avı bitir':'Yeni hedef')
  if(s.goal&&isLight&&!mystery)txt('hint',!s.show?'Perdeyi aç.':s.screen!==s.goal?'Perdeyi pembe halkaya götür · '+s.goal+' cm':s.type===1&&s.f===s.goal?'Işınlar hedefte birleşti. Demeti genişletirsen ne olur?':'Tüm ışınları halkanın merkezinde birleştir. Merceği ve eğriliğini dene.')
@@ -98,7 +101,7 @@ for(const [id,type] of [['none',0],['convex',1],['concave',-1]])g(id).onclick=()
 }
 g('mystery').onclick=()=>{
  save();mystery=!mystery
- if(mystery){s.goal=null;s.type=Math.random()<.5?-1:1;s.z=9;s.extensions=false}
+ if(mystery){visited.clear();s.goal=null;s.type=Math.random()<.5?-1:1;s.z=9;s.extensions=false}
  paint()
 }
 for(const id of ['depth','power']){
@@ -108,7 +111,7 @@ for(const id of ['depth','power']){
   if(!started){save();started=true}
   if(id==='depth')s[s.mode?'screen':'z']=Number(slider.value)
   else s.f=40-Number(slider.value)
-  paint(id==='power'&&s.mode&&s.type===1&&!mystery?'Odak mercekten '+s.f+' cm uzakta. Perdeyi ışınların birleştiği yere taşı.':undefined)
+  paint(id==='power'&&s.mode&&s.type===1&&!mystery?'Perdeyi ışınların birleştiği yere taşı. Odak kaç cm’de?':undefined)
  }
  slider.onchange=slider.onblur=()=>started=false
 }
@@ -153,8 +156,22 @@ function table(){
  for(const o of [...rows].reverse()){
   const div=el('div'),show=el('button'),del=el('button')
   div.className='entry';show.textContent=names[o.type+1]+' · '+settings(o)+' · '+Lens.result(o)+(o.mode&&o.show?' · Aralık '+span(o):o.linked?' · Perde izleri '+o.linked:'')
+  if(o.mode&&o.show){
+   const mini=document.createElementNS('http://www.w3.org/2000/svg','svg')
+   attrs(mini,{viewBox:'0 0 170 94',width:170,height:94,role:'img','aria-label':'Perde '+o.screen+' cm, dış ışınların aralığı '+span(o)})
+   mini.style.cssText='display:block;margin:auto;max-width:100%;background:#0a1830;border-radius:10px'
+   const x=24+o.screen*3.2
+   const draw=(x1,y1,x2,y2,stroke,w)=>{
+     const line=document.createElementNS(mini.namespaceURI,'line')
+     mini.append(attrs(line,{x1,y1,x2,y2,stroke,'stroke-width':w}))
+   }
+   if(o.type)draw(24,22,24,72,'#78e1fa',4)
+   draw(x,4,x,90,'#aec9de',3)
+   for(const r of Lens.rays(o)){draw(3,47-r.h*3.2,24,47-r.h*3.2,'#ffd075',1.6);draw(24,47-r.h*3.2,x,47-r.y*3.2,'#ffd075',1.6)}
+   show.prepend(mini)
+  }
   show.onclick=()=>{save();s={...o};mystery=false;paint();g('book').close()}
-  del.textContent='Sil';del.onclick=()=>{rows=rows.filter(r=>r!==o);put(key,rows);g('catch').hidden=mystery
+  del.textContent='Sil';del.onclick=()=>{rows=rows.filter(r=>r!==o);put(key,rows);const isLight=!!s.mode;g('catch').hidden=mystery
  txt('catch',!s.goal?'Odak avı':s.goal===36?'Avı bitir':'Yeni hedef')
  if(s.goal&&isLight&&!mystery)txt('hint',!s.show?'Perdeyi aç.':s.screen!==s.goal?'Perdeyi pembe halkaya götür · '+s.goal+' cm':s.type===1&&s.f===s.goal?'Işınlar hedefte birleşti. Demeti genişletirsen ne olur?':'Tüm ışınları halkanın merkezinde birleştir. Merceği ve eğriliğini dene.')
  txt('count',rows.length);table()}

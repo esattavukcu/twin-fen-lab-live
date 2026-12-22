@@ -7,6 +7,12 @@ let marks={},trackKey;let mode=0,id=1,rise=2,drag=false,rate=0,T=Energy.track(),
 let time=0,last=0,raf=0,moving=false,dragging=false,hint=true,notice,pointer=null,step=0
 let w,h,cx,base,sy,sx,radius,visual
 const storeKey='twin.enerji.v1'
+let sumShown=false
+function distinctMoments(){
+ const key=o=>[o.mode,o.mode===1?o.rise:0,o.start,o.id,!!o.drag,Math.round(o.t*1000)].join('/')
+ return new Set(saved.map(key)).size
+}
+$('revealSum').onclick=()=>{if(!sumShown&&distinctMoments()<3)return flash('Üç farklı ölçüm al. Başlangıç, iniş ve en alt noktayı dene.');sumShown=!sumShown;paint()}
 let saved=[],note=''
 try{let data=JSON.parse(localStorage.getItem(storeKey));if(data&&Array.isArray(data.saved)){saved=data.saved;note=data.note||''}}catch{}
 function persist(){try{localStorage.setItem(storeKey,JSON.stringify({saved,note}))}catch{flash('Defter bu oturumda açık kalacak.')} $('count').textContent=saved.length}
@@ -85,12 +91,14 @@ function paint(){
  attrs('level',{x1:w*.055,x2:w*.96,y1:Y(R.h0),y2:Y(R.h0)})
  attrs('mark',{cx:sx0,cy:Y(R.h0),r:radius+2})
  $('hold').hidden=!hint||moving||time!==0||dragging
- $('hold').style.left=clamp(sx0,75,w-75)+'px'
+ $('hold').textContent=mode===0&&R.h0>3.99&&R.h0<4.01?'4 m’den bırakınca nereye çıkar?':'Topu sürükle'
+ $('hold').style.left=clamp(sx0,155,w-155)+'px'
  $('hold').style.top=Math.max(32,Y(R.h0)-radius-6)+'px'
  const total=Math.round(a.E*10),pot=Math.round(a.U*10),heat=a.K<1e-7&&drag?total-pot:Math.min(total-pot,Math.round(a.heat*10))
+ $('revealSum').firstElementChild.textContent=distinctMoments()>=3&&!sumShown?'Toplamı göster':'Toplam'
  const vals=[pot,total-pot-heat,heat,total]
  for(const [i,key] of ['U','K','heat','E'].entries()){
-  const s=fmt(vals[i]/10)+' J';if($(key).textContent!==s)$(key).textContent=s
+  const s=i===3&&!sumShown?'?':fmt(vals[i]/10)+' J';if($(key).textContent!==s)$(key).textContent=s
  }
  for(const [i,key] of ['uBar','kBar','hBar'].entries())$(key).style.width=(total?100*vals[i]/total:0)+'%'
  $('height').textContent=fmt(a.y,2)+' m'
@@ -146,7 +154,7 @@ $('drag').onclick=()=>{drag=!drag;prepare();flash(Object.keys(marks).length?'İl
 $('rewind').oninput=e=>{pause();hint=false;step=-1;time=(R.apex||R.half)*Number(e.target.value)/1000;paint();refresh()}
 $('go').onclick=go
 $('slow').onclick=()=>{rate=(rate+1)%rates.length;$('slow').textContent=fmt(rates[rate],2)+'×'}
-$('reset').onclick=()=>{rise=2;id=1;drag=false;rate=0;$('slow').textContent='1×';flash('');switchTo(mode,4);hint=true;paint()}
+$('reset').onclick=()=>{sumShown=false;rise=2;id=1;drag=false;rate=0;$('slow').textContent='1×';flash('');switchTo(mode,4);hint=true;paint()}
 all('[data-seek]').forEach(b=>b.onclick=()=>{
  const i=+b.dataset.seek;step=i;pause();hint=false;time=[0,R.down,R.low,R.apex,R.up][i];paint();refresh()
 })
@@ -179,8 +187,9 @@ $('help').onclick=()=>openBox('Enerji Pisti',$('instructions').innerHTML)
 $('save').onclick=()=>{
  pause()
  const t=R.repeat?time%(2*R.half):time
+ if(saved.some(o=>o.mode===mode&&(mode!==1||o.rise===rise)&&o.id===id&&o.start===start&&!!o.drag===!!drag&&Math.round(o.t*1000)===Math.round(t*1000)))return flash('Bu an zaten defterinde. Başka bir an seç.')
  saved.unshift({mode,rise,start,id,drag,t,step})
- saved=saved.slice(0,24);persist();flash('Ölçüm defterine eklendi.')
+ saved=saved.slice(0,24);persist();paint();flash('Ölçüm defterine eklendi.')
 }
 function recall(s){
  mode=s.mode;rise=s.rise;id=s.id;drag=s.drag;T=Energy.track(mode,rise)
@@ -190,10 +199,10 @@ $('bookBtn').onclick=()=>{
  const rows=saved.map((s,i)=>{
   const tt=Energy.track(s.mode,s.rise),r=Energy.run(tt,s.start,mass[s.id],s.drag),z=r.read(s.t)
   const u=Math.round(z.U*10),e=Math.round(z.E*10),d=z.K<1e-7&&s.drag?e-u:Math.min(e-u,Math.round(z.heat*10))
-  return '<button class="record" data-row="'+i+'"><img src="'+balls[s.id]+'.webp" alt=""><span>'+fmt(e/10)+' J</span><b>'+(['Başlangıç','İniş','En alt','Dönüş','Çıkış'][s.step]||'Anlık')+' · '+fmt(z.v,2)+' m/s · '+names[s.mode]+(s.mode===1?' · '+fmt(s.rise)+' m tepe':'')+' · '+fmt(mass[s.id])+' kg · '+fmt(r.h0,2)+' m → '+fmt(z.y,2)+' m</b><small>Potansiyel '+fmt(u/10)+' J · Kinetik '+fmt((e-u-d)/10)+' J'+(s.drag?' · Isıl artış '+fmt(d/10)+' J':' · Sürtünmesiz')+'</small></button>'
+  const title=['Başlangıç','İniş','En alt','Dönüş','Çıkış'][s.step]||'Anlık'
+  return '<tr><td><button class="record" style="display:block;width:auto">'+title+' · '+names[s.mode]+' · '+fmt(mass[s.id])+' kg'+(s.drag?' · sürtünmeli':'')+'</button></td>'+[fmt(z.y,2),fmt(z.v,2),fmt(u/10),fmt((e-u-d)/10),fmt(d/10),sumShown?fmt(e/10):'?'].map(v=>'<td>'+v+'</td>').join('')+'</tr>'
  }).join('')
- openBox('Defterim','<p>'+(rows?'Son 24 ölçüm saklanır. Bir ana geri dönmek için kayda dokun.':'Başlangıç, iniş ve en alt noktada “Ölçümü al” ile birer kayıt oluştur.')+'</p><b>Aynı yükseklikteki iki sürati karşılaştır. Sürtünme varken kinetik enerjideki farkı hangi ölçüm açıklıyor? Pist ve sarkaç için ortak kuralın ne?</b><textarea rows="2" aria-label="Gözlemim" placeholder="Gözlemimi ve genel kuralımı yazıyorum…"></textarea><div class="records">'+rows+'</div>')
- const input=document.querySelector('textarea');input.value=note;input.oninput=()=>{note=input.value;persist()}
+ openBox('Defterim','<p>İnişte ve çıkışta aynı yükseklikteki süratleri karşılaştır.</p><div style="overflow:auto"><table style="width:100%;text-align:center"><thead><tr><th>An</th><th>m</th><th>m/s</th><th>Potansiyel (J)</th><th>Kinetik (J)</th><th>Isıl (J)</th><th>Toplam (J)</th></tr></thead><tbody>'+rows+'</tbody></table></div>')
  all('.record').forEach((b,i)=>b.onclick=()=>recall(saved[i]))
 }
 $('count').textContent=saved.length

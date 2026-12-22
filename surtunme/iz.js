@@ -24,7 +24,7 @@ const Iz=(()=>{
    return {x,v:end?0:v,t,end}
   }
   // Horizontal translation only. Quadratic drag with fixed mass and Cd.
-  const k=(c.m===3 ? .00125 : 1)*c.w
+  const k=(c.m===3 ? .00125 : 1)*(c.w===2?16:1)
   return {x:Math.log1p(k*c.v*t)/k,v:c.v/(1+k*c.v*t),t,end}
  }
  function contrast(a,b){

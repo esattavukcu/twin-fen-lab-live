@@ -43,7 +43,7 @@ const Energy=(()=>{
   }else if(!stopped){
    // Damping force opposes tangential velocity. Integrate signed arc speed,
    // using dq/ds to project gravity. No work is done by the constraint.
-   const dt=1/240,k=0.29/mass
+   const dt=1/240,k=0.10/mass
    let q=start,v=0
    function rate(q,v){const f=1/scale(q);return [v*f,-G*slope(q)*f-k*v]}
    for(let i=0;i<240*100;i++){
@@ -92,7 +92,7 @@ const Energy=(()=>{
    crest=right
   }
   function crossing(left,right,rising){
-   const target=Math.min(h0,read(crest).y)/2
+   const top=Math.min(h0,read(crest).y),target=top>=1?1:top/2
    for(let i=0;i<44;i++){
     const t=(left+right)/2
     if((read(t).y<target)===rising)left=t

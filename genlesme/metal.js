@@ -24,11 +24,15 @@ function impact(){
  else globalThis.temas?.([1220,.45,.125],[2610,.32,.06],[3410,.11,.024],[810,.19,.045,.045])
 }
 function threshold(){
- if(rail||s.m!==0||s.ball!==20||(s.offset??60)!==60)return ''
+ if(rail)return ''
+ const comparable=lastDrop&&lastDrop.m===s.m&&lastDrop.ball===s.ball&&(lastDrop.offset??60)===(s.offset??60)&&Math.abs(lastDrop.t-s.t)===5
+ if(comparable&&Halka.ring(lastDrop).clear!==Halka.ring(s).clear){
+   const lo=Math.min(lastDrop.t,s.t),hi=Math.max(lastDrop.t,s.t)
+   return lo+' °C’de geçmedi, '+hi+' °C’de geçti. Aradaki hangi sıcaklıkları denemedik?'
+ }
+ if(s.m!==0||s.ball!==20||(s.offset??60)!==60)return ''
  const clear=Halka.ring(s).clear
  const lower=Halka.ring({...s,t:s.t-5}).clear
- const proof=lastDrop&&lastDrop.m===s.m&&lastDrop.ball===20&&(lastDrop.offset??60)===60&&Math.abs(lastDrop.t-s.t)===5&&Halka.ring(lastDrop).clear!==clear
- if(proof)return '80 °C’de takıldı, 85 °C’de geçti. Bu iki ayarın arasında geçiş başladı.'
  return clear?(lower?'Küre geçti. Halka 5 °C daha soğukken de geçer mi?':'Geçti! Halkayı 5 °C soğut. Bu kez ne olacak?'):'Küre takıldı. Sadece halkayı ısıt. Geçebildiği en düşük ayarı bul.'
 }
 for(const [id,n] of ballSet)g(id).onclick=()=>{if(!raf){selectSound();s.offset=n;setup()}}
@@ -59,7 +63,7 @@ function picture(u){
  colorSets[s.m].forEach((v,i)=>set('tone'+i,'stop-color',v))
  txt('caption',Halka.materials[s.m]+' halka · Çelik küre · Ölçüler aynı oranda')
 }
-const answer=(st,isRail)=>isRail?Halka.rail(st).trend:Halka.ring(st).clear?'Geçer':'Geçiş payı yok'
+const answer=(st,isRail)=>isRail?Halka.rail(st).trend:Halka.ring(st).clear?'Geçer':'Geçmez'
 function numbers(st,isRail,observed){
  if(isRail){
   const a=Halka.rail(st)
@@ -75,19 +79,29 @@ function ui(){
  const hunt=done?threshold():''
  if(done&&!rail)lastDrop={...s}
  g('previous').hidden=!lastDrop||done||rail
- if(lastDrop)txt('previous','Son deneme · '+unit(Halka.ring(lastDrop).ball,3)+' · '+answer(lastDrop,false))
+ if(lastDrop)txt('previous',Halka.materials[lastDrop.m]+' '+lastDrop.t+' °C · Küre '+unit(Halka.ring(lastDrop).ball,3)+' · '+answer(lastDrop,false))
  press('lab',!rail);press('train',rail)
  g('material').selectedIndex=s.m;g('size').selectedIndex=s.gap/6-1
  const T=rail?s.weather:s.t;g('temp').max=rail?70:160;g('temp').value=T;g('warm').disabled=T>=(rail?70:160);g('cool').disabled=T<=-20
  txt('label',rail?'Ray sıcaklığı':'Halka');txt('reading',T+' °C');g('sphere').value=s.ball;txt('sphereValue',s.ball+' °C')
  txt('ask',rail?'Boşluk nasıl değişir?':'Küre geçer mi?')
  const opts=g('options');opts.replaceChildren()
- for(const t of rail?['Daralır','Genişler','Değişmez']:['Geçer','Geçiş payı yok']){
+ for(const t of rail?['Daralır','Genişler','Değişmez']:['Geçer','Geçmez']){
   const b=el('button');b.textContent=t;b.setAttribute('aria-pressed',choice===t);b.disabled=done||!!raf
   b.onclick=()=>{choice=choice===t?'':t;ui()};opts.append(b)
  }
  g('take').disabled=!done;txt('count',rows.length)
- txt('numbers',numbers(s,rail,done))
+ txt('numbers',done?numbers(s,rail,true):'')
+ g('zoom').disabled=!done
+ g('holeGuess').hidden=rail||done
+ for(const btn of g('holeGuess').children){
+  btn.setAttribute('aria-pressed',g('idea').value===btn.textContent)
+  btn.onclick=()=>{g('idea').value=btn.textContent;ui()}
+ }
+ if(done&&!rail){
+  const m=Halka.ring(s)
+  g('numbers').insertAdjacentHTML('beforeend','<div style="font-size:.84em">Çap farkı büyütüldü</div>'+[m.inner,m.ball].map((v,i)=>'<div style="height:8px;margin:4px 0;background:'+(i?'#abd5ff':'#ffca71')+';width:'+(50+190*(v-50))+'%"></div>').join(''))
+ }
  let feedback=raf?'Hareketi izle.':rail?'Rayların ortadaki uçları serbest. Ölçümden önce bir tahmin seçebilirsin.':'Önce tahmin et, küreyi bırak. Sonra yalnız halkayı ısıt. + ve − ile 5 °C değiştir.'
  if(done){
   const result=answer(s,rail),match=choice===result
@@ -141,7 +155,7 @@ function show(){
   const a=row.s,item=el('div'),b=el('button'),del=el('button')
   item.className='item'
   const title=row.rail?'Ray':Halka.materials[a.m]+' '+a.t+' °C · '+unit(50+(a.offset??60)/1000,2)+' küre · '+a.ball+' °C'
-  b.textContent=[title,row.choice?'Tahminim '+row.choice:'Tahmin yok',row.reason,numbers(a,row.rail,true).replaceAll('\n',' · '),'Gözlem · '+answer(a,row.rail)].filter(Boolean).join(' / ')
+  b.textContent=[title,row.choice?'Tahminim '+row.choice:'Tahmin yok',row.reason,numbers(a,row.rail,true).replaceAll('\n',' · '),'Gözlem · '+answer(a,row.rail)].filter(Boolean).join(' · ')
   b.onclick=()=>{rail=row.rail;s={...a};setup();g('book').close();txt('result','Kayıt geri geldi. Bu kez ne bekliyorsun?')}
   del.textContent='Sil';del.onclick=()=>{rows=rows.filter(o=>o!==row);write(key,rows);show();txt('count',rows.length)}
   item.append(b,del);dest.append(item)

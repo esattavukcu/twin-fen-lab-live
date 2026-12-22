@@ -2,8 +2,8 @@
 <html lang="tr"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tutulma Atölyesi · Twin</title>
-<link rel="stylesheet" href="lab.css?v=dcb8f79ef1">
-<script defer src="geometry.js?v=f503c2730b"></script><script defer src="camera.js"></script><script defer src="scene.js?v=f089f25934"></script><script defer src="lab.js?v=37c42bc50c"></script><link rel="stylesheet" href="../tahta.css?v=69"></head>
+<link rel="stylesheet" href="lab.css?v=88">
+<script defer src="geometry.js?v=88"></script><script defer src="camera.js?v=88"></script><script defer src="scene.js?v=88"></script><script defer src="lab.js?v=88"></script><link rel="stylesheet" href="../tahta.css?v=88"></head>
 <body>
 <svg aria-hidden="true" width="0" height="0" style="position:absolute">
 <defs>
@@ -33,7 +33,7 @@
 <label id="orbit">Dünya–Ay<select id="distance" aria-label="Dünya ile Ay arasındaki uzaklık"><option value="0">363.300 km</option><option value="1">384.400 km</option><option value="2">405.500 km</option></select></label>
 <button id="shade" aria-pressed="true"><i></i>Gölge</button><button id="wide" hidden>Güneş’i göster</button></header>
 <div class="scaleNote" id="scaleNote" role="status">Deney görünümü · Boyutlar ve uzaklıklar temsilidir.</div>
-<div class="hint" id="hint"></div>
+<div id="tiltKey" hidden><svg viewBox="0 0 160 36" aria-label="Ay yörüngesinin düğüm yakınındaki kesiti"><path d="M4 18H156" stroke="#91b1cc" stroke-dasharray="4 4"/><path d="M4 25L156 11" stroke="#81efdd" stroke-width="2"/><circle id="moonMark" cx="80" cy="18" r="5.5" fill="#fff2c2"/></svg>5,1° eğim · Yan görünüş<div>◼ Tam gölge　◩ Yarı gölge</div></div><div class="hint"  id="hint"></div>
 </div>
 <div id="sky">
 <canvas id="view" aria-hidden="true"></canvas>

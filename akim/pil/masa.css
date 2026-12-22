@@ -1,0 +1,95 @@
+/* The photographic bench is shared by the two measurement experiments. */
+body:is([data-lab=pil],[data-lab=sir]) #learn{
+  background:#ab7443 url(masa.webp) 50% 50%/cover;
+  box-shadow:inset 0 1.1vh 4.5vh #3218024d,inset 0 -1vh 2vh #5425033b
+}
+body:is([data-lab=pil],[data-lab=sir]) #instruction{background:#0c2035f7;box-shadow:0 3px 7px #33130248}
+body:is([data-lab=pil],[data-lab=sir]) #desk>svg{pointer-events:none}
+body:is([data-lab=pil],[data-lab=sir]) #circuit{filter:drop-shadow(.09cqw .28cqw .18cqw #28140091)}
+body:is([data-lab=pil],[data-lab=sir]) #connections{filter:drop-shadow(.07cqw .19cqw .12cqw #30140287)}
+body:is([data-lab=pil],[data-lab=sir]) #desk :is(#holder,#lever,.gauge,#bulb){
+  filter:drop-shadow(.12cqw .32cqw .19cqw #1f1002b5) drop-shadow(.33cqw .98cqw .69cqw #32170762)
+}
+body:is([data-lab=pil],[data-lab=sir]) #desk #holder{left:19%;top:49%;width:min(20.2cqw,calc(52cqh * var(--packRatio)));aspect-ratio:var(--packRatio)}
+body:is([data-lab=pil],[data-lab=sir]) #rack{display:flex;flex-direction:column;justify-content:space-between}
+body:is([data-lab=pil],[data-lab=sir]) .packRow{position:relative;width:100%;flex:1;background:url(kutu.webp) center / 100% 100% no-repeat}
+body:is([data-lab=pil],[data-lab=sir]) .packRow:nth-child(even){transform:rotate(180deg)}
+body:is([data-lab=pil],[data-lab=sir]) .packRow:before{
+  content:"";position:absolute;left:22%;top:46%;width:6.5%;height:5%;border-radius:.2em;background:#eee9d5;
+  box-shadow:0 1px 2px #332a22
+}
+body:is([data-lab=pil],[data-lab=sir]) #holder .post{display:none}
+body:is([data-lab=pil],[data-lab=sir]) #desk #supplyValue{top:calc(100% + 2cqh);font-variant-numeric:tabular-nums}
+body:is([data-lab=pil],[data-lab=sir]) #spares img{border-radius:6%/20%}
+body:is([data-lab=pil],[data-lab=sir]) #desk #bulb{
+  top:31%;left:80.5%;width:min(15.5cqw,26.7cqh);aspect-ratio:366/424
+}
+body:is([data-lab=pil],[data-lab=sir]) #desk #bulb img{filter:brightness(calc(.95 + var(--power)*.42))}
+body:is([data-lab=pil],[data-lab=sir]) #desk #bulb i,body:is([data-lab=pil],[data-lab=sir]) #bulb:before{top:23%;left:51.4%}
+body:is([data-lab=pil],[data-lab=sir]) #desk #bulb:before{
+  width:201%;background:radial-gradient(closest-side,#fff5b9 17%,#ffd474d1 32%,#ffb8296b 60%,#ffc32f00 99%)
+}
+body:is([data-lab=pil],[data-lab=sir]) #desk #bulb i{
+  width:48%;box-shadow:0 0 2cqw #ffbc35;
+  background:radial-gradient(closest-side,#fffeef 7%,#ffdf80bd 62%,#ffbd4770 86%,transparent)
+}
+body:is([data-lab=pil],[data-lab=sir]) #desk #bulb i:after{
+  inset:48% 31% 48%;background:#fffde9;box-shadow:0 0 .55cqw .32cqw #fff594,0 0 1.1cqw .55cqw #ffd964
+}
+body:is([data-lab=pil],[data-lab=sir]) #desk #lever{top:68.8%;left:48.2%;width:min(23.5cqw,40cqh);aspect-ratio:490/404}
+body:is([data-lab=pil],[data-lab=sir]) #desk #lever .base{clip-path:none;background:url(off.webp) center/100% 100% no-repeat}
+body:is([data-lab=pil],[data-lab=sir]) #desk #lever .arm{clip-path:none;transform:none;background:url(on.webp) center/100% 100% no-repeat;right:-9.59%;opacity:0}
+body:is([data-lab=pil],[data-lab=sir]) #desk #lever[aria-pressed=true] .base{opacity:0}
+body:is([data-lab=pil],[data-lab=sir]) #desk #lever[aria-pressed=true] .arm{opacity:1}
+body:is([data-lab=pil],[data-lab=sir]) #desk #lever[aria-pressed=false]:before{
+  left:85.5%;top:16%;width:31%;border-width:2px;box-shadow:0 0 0 .28cqw #017568;translate:-50% -50%
+}
+body:is([data-lab=pil],[data-lab=sir]) #desk #lever>span{top:104%}
+body:is([data-lab=pil],[data-lab=sir]) #desk #lever[aria-pressed=false] span{background:#073b33}
+body:is([data-lab=pil],[data-lab=sir]) #desk #bulb>span{top:102%}
+body:is([data-lab=pil],[data-lab=sir]) .gauge[data-unit]{
+  aspect-ratio:866/365;border-radius:4%/10%;min-height:0;
+  background:#163f4a var(--face) center/cover no-repeat
+}
+body:is([data-lab=pil],[data-lab=sir]) .gauge[data-unit=A]{--face:url(a.webp)}
+body:is([data-lab=pil],[data-lab=sir]) .gauge[data-unit=V]{--face:url(v.webp)}
+body:is([data-lab=pil],[data-lab=sir]) #desk #ammeter{left:48.2%;top:30.3%;width:min(25.2cqw,44cqh)}
+body:is([data-lab=pil],[data-lab=sir]) #desk #voltmeter{left:80.5%;top:72.1%;width:min(25.2cqw,44cqh)}
+body:is([data-lab=pil],[data-lab=sir]) .gauge[data-unit] svg.lcd{inset:32% 26% auto;width:48%;height:33%;fill:#131d18;stroke:none}
+body:is([data-lab=pil],[data-lab=sir]) .gauge strong{display:none}
+body:is([data-lab=pil],[data-lab=sir]) .gauge.zoom{width:min(82%,68vh,540px)}
+body:is([data-lab=pil],[data-lab=sir]) #desk #voltmeter>span,body:is([data-lab=pil],[data-lab=sir]) #desk #ammeter>span{top:107%;font-size:clamp(13px,7.4cqw,27px)}
+body:is([data-lab=pil],[data-lab=sir]) #desk :is(.gauge>span,#bulb>span,#lever>span,#supplyValue){
+  line-height:1.2;border-radius:.42em;padding:.22em .62em;background-color:#102137f2
+}
+@media(orientation:portrait),(max-width:805px){
+  body:is([data-lab=pil],[data-lab=sir]) #desk :is(.gauge>span,#bulb>span,#lever>span,#supplyValue){font-size:clamp(9px,2.2vw,15px);padding:.2em .35em}
+  body:is([data-lab=pil],[data-lab=sir]) #desk #instruction{font-size:clamp(11px,3.1vw,16px)}
+}
+@container (aspect-ratio > 23/10){
+  body:is([data-lab=pil],[data-lab=sir]) #desk #bulb>span{font-size:3.1cqh}
+  body:is([data-lab=pil],[data-lab=sir]) #desk #lever>span{font-size:3.3cqh}
+}
+
+body:is([data-lab=pil],[data-lab=sir]) .dragPic{border-radius:6%/20%}
+body:is([data-lab=pil],[data-lab=sir]) #desk #voltmeter{top:71.5%}
+@media (max-width:805px),(orientation:portrait){
+ body:is([data-lab=pil],[data-lab=sir]) #desk #voltmeter>span,body:is([data-lab=pil],[data-lab=sir]) #desk #ammeter>span{font-size:clamp(10px,2.35vw,16px)}
+}
+/* Keep the hot filament distinct from the glass even with one cell. */
+body:is([data-lab=pil],[data-lab=sir]) #desk #bulb i{opacity:calc(var(--light) * 1.08)}
+body:is([data-lab=pil],[data-lab=sir]) #desk #bulb i:after{inset:47% 31% 48%;box-shadow:0 0 .3cqw .22cqw #fff8ba,0 0 .8cqw .7cqw #ffb52c}
+body:is([data-lab=pil],[data-lab=sir]) #desk #bulb img{filter:brightness(calc(.9 + var(--power)*.48))}
+
+/* Same physical socket. The rim marks the sample, not a change in light colour. */
+body[data-lab=sir] #desk #bulb:after{display:none}
+body[data-lab=sir] #desk #bulb>span{top:101%;font-size:clamp(12px,min(1.7cqw,3cqh),24px);padding:.17em .46em}
+body[data-lab=sir] #bulb.drop{outline:3px dashed #0d544a;outline-offset:6px}
+body[data-lab=sir] #bulb.over{outline-style:solid;background:#8efad42e}
+body[data-lab=sir] .dragPic{width:clamp(55px,6.5vw,110px);border-radius:0}
+body[data-lab=sir] .sample img{filter:drop-shadow(0 4px 3px #020a12a8)}
+body[data-lab=sir] #comparison{font-weight:600;color:#135c57}
+body[data-lab=sir] #compare p{color:#314761}
+body[data-lab=sir] #compare h2{line-height:1.12}
+body[data-lab=sir] #meters button[aria-pressed=true]{background:#e4f7f2}
+@media(max-width:805px),(orientation:portrait){body[data-lab=sir] #desk #bulb>span{font-size:clamp(10px,2.1vw,14px)}}

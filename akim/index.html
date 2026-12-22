@@ -2,8 +2,8 @@
 <html lang="tr"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ölçü İstasyonu</title>
-<link rel="preload" href="akca.webp" as="image"><link rel="stylesheet" href="masa.css?v=79">
-<link rel="stylesheet" href="kesif.css?v=79"><link rel="stylesheet" href="tezgah.css?v=79"><style>
+<link rel="preload" href="akca.webp" as="image"><link rel="stylesheet" href="masa.css?v=88">
+<link rel="stylesheet" href="kesif.css?v=88"><link rel="stylesheet" href="tezgah.css?v=88"><style>
 body[data-lab=serbest]{display:block;min-height:0;overflow:hidden}
 body[data-lab=serbest]>:is(header,#learn,#tray,#table,#tools),#workbench{display:none!important}
 body[data-lab=serbest] #workbench{display:block!important;width:100%;height:100%;border:0}
@@ -25,8 +25,9 @@ body[data-lab=kur] header h1{font-size:1.8vw}
  body:not([data-lab=serbest]) header nav button{flex:auto;padding-inline:.12em;min-width:0;font-size:clamp(10px,2.95vw,16px)}
  body[data-lab=kur] header h1{display:flex;font-size:clamp(14px,3.2vw,20px)}
 }
-</style></head>
-<body data-lab="serbest">
+@media(min-width:1200px){body[data-lab=pil] header #open span,body[data-lab=sir] header #open span{display:inline}}
+</style><link rel="stylesheet" href="grafik.css?v=88"><link rel="stylesheet" href="pil/masa.css?v=88"><link rel="stylesheet" href="pil/adim.css?v=88"></head>
+<body data-lab="pil">
 <svg aria-hidden="true" width="0" height="0" style="position:fixed"><defs>
 <symbol id="logo" viewBox="0 0 45 38"><path d="M5 23a17 17 0 1 1 33 0M8 34h27M14 34v-5m15 5v-5M10 16l2 1m10-9v3m10 5 2-1"/><path stroke="#ffdb86" d="M22 24l7-12"/><circle cx="22" cy="24" r="2"/></symbol>
 <symbol id="book" viewBox="0 0 24 24"><path d="M12 5Q6 2 2 4V20Q6 18 12 21Q18 18 22 20V4Q18 2 12 5V21"/></symbol>
@@ -66,8 +67,8 @@ body[data-lab=kur] header h1{font-size:1.8vw}
 </section>
 <aside id="sheet" aria-label="Deney sonuçları">
  <section id="compare" hidden>
-<h2>Direnci değiştir</h2>
-<p>Ek keşif · İki pil sabit. Ω (ohm), direncin birimidir. Akımları karşılaştır.</p>
+<h2>Aynı gerilimde</h2>
+<p>İki pil sabit. Farklı dirençteki ampulleri sırayla dene. Ω, direncin birimi olan ohmu gösterir.</p>
 <div id="meters"></div>
 <div id="comparison" role="status"></div>
 </section>
@@ -95,9 +96,9 @@ body[data-lab=kur] header h1{font-size:1.8vw}
 </div>
 <div id="lighting" aria-hidden="true"></div><svg id="guide" aria-hidden="true"></svg><svg id="wires" aria-hidden="true"></svg>
 <div id="source" class="part"><div id="supply"><span id="cells"></span><output id="dc" hidden></output></div><button id="powerLabel" title="Pil yönünü veya kaynak türünü değiştir"></button></div>
-<button id="lamp" class="part lampModel" aria-label="Ampulü sök"><img src="dolu.webp" alt="" draggable="false"><img hidden src="bos.webp" alt="" draggable="false"><i></i><span id="lampName"></span></button>
-<button hidden id="lamp2" class="part lampModel" aria-label="Ampulü sök"><img src="dolu.webp" alt="" draggable="false"><img hidden src="bos.webp" alt="" draggable="false"><i></i><span id="lampName2"></span></button>
-<button hidden id="lamp3" class="part lampModel" aria-label="Ampulü sök"><img src="dolu.webp" alt="" draggable="false"><img hidden src="bos.webp" alt="" draggable="false"><i></i><span id="lampName3"></span></button>
+<button id="lamp" class="part lampModel" aria-label="Ampulü sök"><img src="pil/lamba.webp" alt="" draggable="false"><img hidden src="pil/lamba.webp" alt="" draggable="false"><i></i><span id="lampName"></span></button>
+<button hidden id="lamp2" class="part lampModel" aria-label="Ampulü sök"><img src="pil/lamba.webp" alt="" draggable="false"><img hidden src="pil/lamba.webp" alt="" draggable="false"><i></i><span id="lampName2"></span></button>
+<button hidden id="lamp3" class="part lampModel" aria-label="Ampulü sök"><img src="pil/lamba.webp" alt="" draggable="false"><img hidden src="pil/lamba.webp" alt="" draggable="false"><i></i><span id="lampName3"></span></button>
 <button id="gate" class="part" aria-label="Anahtarı aç"><i class="base"></i><i class="arm"></i><span id="switchLabel">Anahtar</span></button>
 <button class="part meter" id="amp"><strong id="ampReading">—</strong><span>Ampermetre</span></button>
 <button class="part meter" id="volt"><strong id="voltReading">—</strong><span>Voltmetre</span></button>
@@ -111,11 +112,11 @@ body[data-lab=kur] header h1{font-size:1.8vw}
 </main>
 <footer id="tools">
 <div id="cableKit"><button id="lead"><svg viewBox="0 0 44 32"><use href="#plug"/></svg>Kablo</button><button id="detach" aria-label="Kablo veya prob sök">Sök</button></div>
-<div id="materials"><div id="quick" class="quantity"><button id="power"><img src="../lamba/pil.webp" draggable="false" alt=""><span id="numCells">2 pil</span></button>
+<div id="materials"><div id="quick" class="quantity"><button id="power"><img src="pil/pil.webp" draggable="false" alt=""><span id="numCells">2 pil</span></button>
 <button id="takeCell" aria-label="Son pili çıkar">−</button><button id="giveCell" aria-label="Bir pil ekle">+</button></div>
 <div class="quantity" id="lampKit"><button id="bulbs"><img src="../set/ampul.webp" draggable="false" alt=""><span id="numLamps">1 ampul</span></button>
 <button id="lessLamp" aria-label="Son duyu çıkar">−</button><button id="moreLamp" aria-label="Seri ampul ekle">+</button></div>
-</div><button id="meterTool"><img src="ibreli.webp" alt="" draggable="false"><span>Ölçü aletleri</span></button>
+</div><button id="meterTool"><img src="pil/a.webp" alt="" draggable="false"><span>Ölçü aletleri</span></button>
 <button id="vision"><svg viewBox="0 0 40 30"><use href="#eyes"/></svg>Bilim gözlüğü</button>
 <button id="graphBtn"><svg viewBox="0 0 34 30"><use href="#graph"/></svg>Grafik</button>
 <button id="save"><svg viewBox="0 0 36 32"><use href="#camera"/></svg>Ölçümü al</button>
@@ -124,6 +125,7 @@ body[data-lab=kur] header h1{font-size:1.8vw}
 <div class="row"><h2 id="panelTitle"></h2><button id="close" aria-label="Kapat">×</button></div>
 <section id="content"></section>
 </dialog>
-<script src="ses.js?v=79"></script><script src="devre.js?v=79"></script><script src="masa.js?v=79"></script>
-<script src="kesif.js?v=80"></script>
+<script src="ses.js?v=88"></script><script src="devre.js?v=88"></script><script src="defter.js?v=88"></script><script src="pil/masa.js?v=88"></script>
+<script src="masa.js?v=88"></script>
+<script src="kesif.js?v=88"></script>
 </body></html>

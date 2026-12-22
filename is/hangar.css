@@ -19,3 +19,5 @@ aside #receipt,aside #ship{position:static;width:100%;max-width:100%;min-height:
 #lifts:not([hidden]){display:flex;gap:.5em}
 #lifts button{flex:1;color:#90ffdf;min-height:44px}
 @media(max-height:760px){aside{font-size:15px;padding:.5em}}
+
+#receipt,#other,#up{display:none!important}

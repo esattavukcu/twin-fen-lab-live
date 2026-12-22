@@ -14,7 +14,7 @@ function showVehicle(){
  if(frame.getAttribute('src')!==vehicleImage(s))frame.src=vehicleImage(s)
  frame.alt=vehicleName(s)
  cart.setAttribute('aria-label',description(s)+'. '+loadInfo(s)+'. Garajı aç')
- assign('weight',Track.massOf(s)+' kg')
+ assign('weight','Model · '+Track.massOf(s)+' kg')
  $('garage').setAttribute('aria-label','Garaj · '+description(s))
  $('garage').disabled=cart.disabled=playing
  const signature=String(s.cargo||[])

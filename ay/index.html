@@ -169,7 +169,7 @@ header #soundFx[aria-pressed=false]{background:#fbd69012;border-color:#fbd69048;
 @media(max-width:435px){header .tools{gap:0}header .tools button{min-width:41px}header #book{padding-inline:3px;gap:3px}}
  @media(max-width:399px){header #full{display:none}}
  @media(max-width:359px){header .brand{font-size:1rem}header .tools button{min-width:39px}}
-</style><style>@media(min-width:1100px) and (min-height:640px){.track{min-height:48px;margin-block:8px 0}#scrub{margin:0}#phases{column-gap:8px}#phases button{gap:4px}footer{padding-block:7px}}</style><style>@media(min-width:1100px) and (min-height:640px){.tools,.layers{gap:8px}}</style><link rel="stylesheet" href="../tahta.css?v=69"><style>#snapshots{display:flex;align-items:center;justify-content:center;gap:.5em;flex-wrap:wrap}#holdMoon{font-size:var(--s);background:#112b40;color:#9afcf0;border:1px dashed #9afcf0;border-radius:3em;padding:0 .85em}#heldMoon{border-radius:50%;outline:2px dashed #77efdc;outline-offset:3px}.moonFrame.pair{display:flex;align-items:center;justify-content:center;gap:6%}#scene.zoom #snapshots{align-self:start;margin-top:1em}#scene.zoom #save{margin-top:0}@media(max-width:760px){#holdMoon,#snapshots #save{padding:0 .44em;min-height:38px;font-size:12px}#snapshots #save .ico{display:none}}</style></head>
+</style><style>@media(min-width:1100px) and (min-height:640px){.track{min-height:48px;margin-block:8px 0}#scrub{margin:0}#phases{column-gap:8px}#phases button{gap:4px}footer{padding-block:7px}}</style><style>@media(min-width:1100px) and (min-height:640px){.tools,.layers{gap:8px}}</style><link rel="stylesheet" href="../tahta.css?v=88"><style>#snapshots{display:flex;align-items:center;justify-content:center;gap:.5em;flex-wrap:wrap}#holdMoon{font-size:var(--s);background:#112b40;color:#9afcf0;border:1px dashed #9afcf0;border-radius:3em;padding:0 .85em}#heldMoon{border-radius:50%;outline:2px dashed #77efdc;outline-offset:3px}.moonFrame.pair{display:flex;align-items:center;justify-content:center;gap:6%}#scene.zoom #snapshots{align-self:start;margin-top:1em}#scene.zoom #save{margin-top:0}@media(max-width:760px){#holdMoon,#snapshots #save{padding:0 .44em;min-height:38px;font-size:12px}#snapshots #save .ico{display:none}}</style></head>
 <body>
 <main id="app">
 <header>
@@ -191,7 +191,7 @@ header #soundFx[aria-pressed=false]{background:#fbd69012;border-color:#fbd69048;
 <div id="observed">
 <div class="moonFrame"><canvas id="heldMoon" width="384" height="384" hidden></canvas><canvas id="disc" width="550" height="550" role="img" aria-label="Ay’ın Dünya’dan görülen yüzü"></canvas></div>
 <div class="reading"><h1 id="phase"></h1><span id="fraction"></span><span id="scopeHint">Evreyi değiştirmek için Ay’ı sağa veya sola sürükle.</span></div>
-<div id="snapshots"><button id="holdMoon">Ay’ı tut</button><button id="save" data-i="camera">Gözlemi kaydet</button></div>
+<div id="snapshots"><button id="holdMoon">Ay’ı yanda tut</button><button id="save" data-i="camera">Gözlemi kaydet</button></div>
 </div>
 <div id="work" hidden>
 <div id="models">
@@ -587,7 +587,7 @@ function fit(){
  if(rays){
   for(let i=-3;i<=3;i++){
    const v=y+i*r*.248,u=sx+Math.sqrt(Math.max(0,sunR**2-(y-v)**2))+r*.07;
-   const end=x-er-r*.16;
+   const end=Math.abs(i)>1?Math.min(w-8,x+r*1.18):x-er-r*.16;
    let ray=c.createLinearGradient(u,0,end,0);
    ray.addColorStop(0,'#ffad3944');ray.addColorStop(.34,'#ffcb68ca');ray.addColorStop(1,'#ffca5a33');
    c.strokeStyle=ray;c.lineWidth=clamp(w*.00145,1,2.1);c.beginPath();c.moveTo(u,v);c.lineTo(end,v);c.stroke();
@@ -649,7 +649,7 @@ function drawOrbit(m){
 function holdAngle(value){
  heldAngle=value;$('heldMoon').hidden=value===null
  $('disc').parentElement.classList.toggle('pair',value!==null)
- $('holdMoon').textContent=value===null?'Ay’ı tut':'İzi sil'
+ $('holdMoon').textContent=value===null?'Ay’ı yanda tut':'İzi sil'
  if(value!==null){disk($('heldMoon'),value);$('heldMoon').setAttribute('aria-label','İlk görüntü · '+phaseName(moonAt(value)));tell('Soldaki Ay sabit. Aynı aydınlık oranını başka bir günde bul.')}
  fit()
 }
@@ -660,8 +660,10 @@ function render(){
  if(!ready||!box)return;
  const m=moonAt(angle);if(!scope)drawOrbit(m);orbit.setAttribute('aria-valuenow',angle.toFixed(1));
  if(making){orbit.setAttribute('aria-valuetext','Konum '+(slot+1));return studio()}
- disk($('disc'),angle);$('phase').textContent=phaseName(m);
- $('fraction').textContent=fmt(m.fraction)+' aydınlık';
+ disk($('disc'),angle);const pair=heldAngle!==null;
+ $('phase').style.cssText=pair?'display:grid;grid-template-columns:1fr 1fr;width:100%;font-size:clamp(15px,1.45vw,26px)':'';
+ $('phase').innerHTML=pair? [moonAt(heldAngle),m].map(o=>'<span>'+phaseName(o)+' · '+fmt(o.fraction)+'</span>').join(''):phaseName(m);
+ $('fraction').textContent=m.idx===4?'Ay çoğu kez Dünya gölgesinin üstünden veya altından geçer.':pair?'Sol görüntü sabit':fmt(m.fraction)+' aydınlık';
  $('disc').setAttribute('aria-label',phaseName(m)+', '+$('fraction').textContent);
  $('back').disabled=angle===0;$('next').disabled=angle===360;$('day').textContent=num(m.days)+' gün';$('scrub').value=angle;
  $('scrub').setAttribute('aria-valuetext',$('day').textContent+', '+phaseName(m));
@@ -740,6 +742,11 @@ function notebook(){
   row.innerHTML='<button class="record"><canvas width="180" height="180"></canvas>'+phaseName(m)+'<span>'+num(m.days)+' gün · '+fmt(m.fraction)+'</span></button><button class="delete">Kaldır</button>';
   $('log').append(row);disk(row.querySelector('canvas'),d);
   row.firstChild.onclick=()=>{dismiss();pick(d)};
+  const fix=document.createElement('button')
+  fix.className='subtle';fix.textContent='Yanda tut'
+  fix.setAttribute('aria-label',num(m.days)+' günlük Ay’ı sabitle')
+  fix.onclick=()=>{dismiss();stop();if(scope)telescope(false);holdAngle(d);render()}
+  row.insertBefore(fix,row.lastChild)
   row.lastChild.onclick=()=>{records.splice(i,1);remember();refreshCount();render();notebook()}
  })
 }
@@ -764,7 +771,7 @@ function guide(){
  <p>5. sınıf · Ay’ın evreleri · Yaklaşık 8 dakika</p>
  <h3>Keşfet · 2 dakika</h3><p>Oynat’a dokun. Ana evrelerde hareket kısa süre durur. Göz simgesini açarak Ay’ın Dünya’ya bakan yarısını izle. Aydınlatılan yarı ile bize bakan yarının nasıl örtüştüğünü sınıfla incele.</p>
  <button class="subtle" id="demo">Yeni aydan başlat</button>
- <h3>İki dördünü karşılaştır · 2 dakika</h3><p>Teleskop’a dokun. Ay’ı sağa sola sürükle ve kraterlerin aydınlık sınırındaki görünümünü incele. İlk dördünü ve son dördünü ayrı ayrı kaydet. İlk dördünde Ay’ı tut’a basıp son dördüne geç. Soldaki ilk görüntüyle sağdakini karşılaştır. İkisinde de yarısını aydınlık gördüğümüz Ay’ın hangi tarafı değişti?</p>
+ <h3>İki dördünü karşılaştır · 2 dakika</h3><p>Teleskop’a dokun. Ay’ı sağa sola sürükle ve kraterlerin aydınlık sınırındaki görünümünü incele. İlk dördünü ve son dördünü ayrı ayrı kaydet. İlk dördünde Ay’ı yanda tut’a basıp son dördüne geç. Soldaki ilk görüntüyle sağdakini karşılaştır. İkisinde de yarısını aydınlık gördüğümüz Ay’ın hangi tarafı değişti?</p>
  <button id="quarter" class="subtle">İlk dördünü göster</button>
  <h3>Model Kur · 4 dakika</h3><p>Anlatımdan sonra tahtayı öğrencilere bırak. Bir grup 2. ve 8. konumları çizip modeline eklesin. Diğer grup gözlemle karşılaştırıp gerekirse düzeltsin. Model geçmişinde hangi kanıtı kullandıklarını açıklasınlar.</p>
  <button id="lesson" class="primary">Model Kur’a geç</button>
@@ -857,7 +864,7 @@ function draft(){
  place(canvas,n);disk(canvas,d);
  if(p.shown){
  const pct=Math.round(100*moonAt(angle).fraction)
- $('draftCaption').textContent=Math.abs(p.f-pct)>1?'Orana bak':pct>0&&pct<100&&p.right!==(angle<180)?'Aydınlık taraf ters':'Gözlemle uyumlu'
+ $('draftCaption').textContent=Math.abs(p.f-pct)>10?(p.f>pct?'Aydınlık kısmı daralt':'Aydınlık kısmı genişlet'):pct>0&&pct<100&&p.right!==(angle<180)?'Aydınlık taraf ters':'Gözlemle uyumlu'
  place($('eMoon'),n);disk($('eMoon'),angle)}
 }
 click('left',()=>{plans[slot].right=false;draft()});click('right',()=>{plans[slot].right=true;draft()});
@@ -886,8 +893,8 @@ function report(){
    original.style.cursor='pointer';original.title='İlk çizimi taslağa al';
    original.tabIndex=0;original.setAttribute('role','button');original.setAttribute('aria-label','İlk çizimi taslağa al');original.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();original.onclick()}}
   }
-  const field=document.createElement('textarea');field.rows=2;field.placeholder='Hangi gözleme dayanarak neyi değiştirdik veya koruduk?';field.setAttribute('aria-label','Konum '+(i+1)+' için açıklama');field.value=p.note;field.oninput=()=>{p.note=field.value;remember()};
-  $('comparisons').append(row,field)
+
+  $('comparisons').append(row)
  })
 }
 click('history',report);

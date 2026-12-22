@@ -3,6 +3,8 @@ const el=t=>document.createElement(t),g=id=>document.getElementById(id),txt=(id,
 const key='twin-teras-42'
 function load(k){try{return JSON.parse(localStorage.getItem(k))||[]}catch{return []}}
 function write(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{txt('tip','Kayıtlar yalnızca bu oturumda saklanıyor.')}}
+let rays=false,priorSeries=null
+g('rays').onclick=()=>{rays=!rays;render()}
 let series=[Teras.initial()],rows=load(key),challenge=false,timer=null
 const current=()=>series.at(-1),memo=load(key+'-note')
 g('note').value=typeof memo==='string'?memo:''
@@ -14,7 +16,7 @@ function mission(data){
  const a=sunny(data,0),b=sunny(data,1),s=data.at(-1)
  if(s.minute<30)return 'Kalan '+(30-s.minute)+' dk · 30. dakikada her kap en çok 25 °C. En az 10 dk güneş · A '+a+' dk, B '+b+' dk.'
  if(a<10||b<10)return 'Güneşte geçen süre yetersiz. A '+a+' dk, B '+b+' dk. Önce ışığı, sonra gölgeyi dene.'
- return s.temp.every(t=>Number(t.toFixed(1))<=25)?'Başardın. İki kap da süreyi ve sıcaklık hedefini karşıladı. Başka bir yol bulabilir misin?':'Güneş süresi tamam. Sıcak kalan kap için başka bir kılıf veya tente zamanı dene.'
+ return s.temp.every(t=>Number(t.toFixed(1))<=25)?'Başardın. İki kap da süreyi ve sıcaklık hedefini karşıladı. Başka bir yol bulabilir misin?':'Güneş süresi tamam. Sıcak kalan kap için başka bir tente zamanı dene.'
 }
 let pinTime=null,tracked=null;let whole=false,fromMinute=0
 function interval(s){
@@ -52,10 +54,19 @@ function graph(){
 function render(msg){
  const s=current(),end=s.minute===30,base=interval(s)
  g('sky').style.opacity=[0,.35,.79][s.sky]
- txt('weather',Teras.sky[s.sky]);txt('time',s.minute+' dk');g('elapsed').value=s.minute
+ txt('weather','Hava · '+Teras.sky[s.sky]);txt('time',s.minute+' dk');g('elapsed').value=s.minute
  for(const i of [0,1]){
   const area=g(i?'B':'A'),pic=g('pic'+i),src=Teras.files[s.coat[i]]+'.webp'
   if(pic.getAttribute('src')!==src)pic.src=src
+  const can=g('can'+i)
+  can.disabled=challenge
+  for(const b of g('colors'+i).children)b.disabled=challenge
+  can.querySelector('.beamView')?.remove()
+  if(rays&&s.minute>=10){
+   const count=Math.round(Teras.alpha[s.coat[i]]*10),energy=Teras.flux(s,i)
+   const marks=Array.from({length:10},(_,k)=>'<path d="M'+(13+8*k)+' 3l-8 26 -2 -5m2 5 5 -3" stroke="#ffcf50" stroke-width="1.6" fill="none"/>'+(k<count?'<circle cx="'+(5+8*k)+'" cy="32" r="2.4" fill="#fd9041"/>':'<path d="M'+(5+8*k)+' 32l16 -21 -1 6m1 -6 -6 2" fill="none" stroke="#7dffff" stroke-width="1.6"/>')).join('')
+   can.insertAdjacentHTML('beforeend','<span class="beamView">'+(energy?'<svg viewBox="0 0 100 37" style="opacity:'+Math.max(.45,energy/800)+'">'+marks+'</svg>≈ '+count+' soğurulan · '+(10-count)+' yansıyan':'Işık yok')+'</span>')
+  }
   pic.style.opacity=s.sky===2?.64:1
   area.className='station'+(s.shade[i]?' shaded':'')
   txt('temp'+i,fmt(s.temp[i]));const change=Number(s.temp[i].toFixed(1))-Number(series[base].temp[i].toFixed(1))
@@ -64,10 +75,12 @@ function render(msg){
   g('shade'+i).setAttribute('aria-pressed',s.shade[i])
   for(let j=0;j<4;j++)g('colors'+i).children[j].setAttribute('aria-pressed',s.coat[i]===j)
  }
- txt('coincide',(pinTime!=null?'Seçilen aralık':base?'Son değişimden beri':'Başlangıçtan beri')+' · '+base+'–'+s.minute+' dk · A düz, B kesikli. Aralığı grafikte sürükle.'+(Math.abs(s.temp[0]-s.temp[1])<.05?' Göstergeler aynı değeri gösteriyor.':''))
+ const gap=Math.abs(+s.temp[0].toFixed(1)-Number(s.temp[1].toFixed(1)))
+ txt('coincide',base+'–'+s.minute+' dk · A düz, B kesikli · Son fark '+fmt(gap))
+ g('coincide').title='Aralığı değiştirmek için grafikte sürükle.'
  txt('tip',msg||('A · '+coat(s,0)+'    /    B · '+coat(s,1)+'    /    Ortam 20 °C'))
  txt('observation',challenge?mission(series):Teras.analysis(series))
- g('trade').disabled=end;g('back').disabled=!s.minute;g('skip').disabled=g('step').disabled=end;g('save').disabled=!s.minute
+ g('rays').hidden=s.minute<10;txt('rays',rays?'Işığı gizle':'Işığı göster');g('trade').disabled=end||challenge;g('weather').disabled=challenge;g('back').disabled=!s.minute;g('skip').disabled=g('step').disabled=end;g('save').disabled=!s.minute
  txt('play',end?'Tekrar dene':timer?'Duraklat':s.minute?'Devam et':'Başlat')
  g('challenge').setAttribute('aria-pressed',challenge);txt('count',rows.length);graph()
 }
@@ -106,7 +119,7 @@ g('play').onclick=()=>{
 }
 g('back').onclick=()=>{stop();if(series.length>1)series.pop();render()}
 g('restart').onclick=restart
-g('challenge').onclick=()=>{challenge=!challenge;render()}
+g('challenge').onclick=()=>{stop();challenge=!challenge;if(challenge){priorSeries=series;series=[{...Teras.initial(),coat:[0,0]}]}else series=priorSeries;pinTime=null;rays=false;render()}
 g('reset').onclick=()=>{stop();series=[Teras.initial()];challenge=false;render()}
 g('info').onclick=()=>{stop();render();g('guide').showModal()}
 g('save').onclick=()=>{stop();rows.push(series.map(Teras.clone));render('Dakika dakika kaydedildi. Defterimden tekrar açabilirsin.');write(key,rows)}
@@ -134,12 +147,12 @@ function records(){
   const end=data.at(-1),start=data[0],item=el('div'),loadRun=el('button'),del=el('button')
   item.className='row'
   loadRun.textContent=end.minute+' dk · İlk kılıflar '+coat(start,0)+' / '+coat(start,1)+' · Son '+fmt(end.temp[0])+' / '+fmt(end.temp[1])
-  loadRun.textContent=end.minute+' dk · '+fmt(end.temp[0])+' / '+fmt(end.temp[1])
+  loadRun.setAttribute('aria-label',loadRun.textContent+' · Deneyi aç')
   for(const i of [0,1]){
    const entry=el('span');entry.className='condition';entry.textContent='AB'[i]+' · Başlangıç '
    entry.append(swatch(start,i));loadRun.append(entry)
   }
-  loadRun.onclick=()=>{series=data.map(Teras.clone);render();records();g('book').close()}
+  loadRun.onclick=()=>{challenge=false;series=data.map(Teras.clone);render();records();g('book').close()}
   del.textContent='Sil';del.onclick=()=>{rows=rows.filter(r=>r!==data);write(key,rows);records();render()}
   item.append(loadRun,del);list.append(item)
  }

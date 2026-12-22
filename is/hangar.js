@@ -57,8 +57,8 @@ function scene(m,t,preview=false){
  txt('force',Math.abs(m.fx||m.fy)+' N '+dir(m.fx,m.fy))
  txt('delta',num(f.length)+' m '+dir(f.dx,f.dy))
  txt('which',(preview?'Öngörü · ':'')+(o.pull?'Çekme kuvvetinin işi':'Vinç · Bu adımın işi'))
- txt('work',num(f.W)+' J')
- txt('detail',showOthers?'Ağırlığın işi '+num(f.gravity)+' J. Direncin işi '+num(f.drag)+' J. Tüm kuvvetlerin toplam işi 0 J.':!f.length?'Yük yer değiştirmiyor. Kuvvet uygulanıyor ama yük üzerinde iş yapılmıyor.':!f.W?'Yük yatay gidiyor. Yukarı yönlü kuvvet bu harekete dik.':f.W<0?'Vinç yukarı çekerken yük aşağı iniyor. Vincin yaptığı iş negatif.':'Kuvvet ve hareket aynı yönde. '+Math.abs(m.fx||m.fy)+' N × '+num(f.length)+' m ≈ '+num(f.W)+' J.')
+ txt('work',m.b<0||(!trace&&!now&&!preview)?'—':num(f.W)+' J')
+ txt('detail',m.b<0?'Yük yerine dönüyor.':!f.length?'':!f.W?'Kuvvetle hareket hangi yönlerde?':t===1?Math.abs(m.fx||m.fy)+' N × '+num(f.length)+' m = '+num(f.W)+' J':'Hareketi izle.')
 }
 function controls(){
  const busy=!!now||!!drag
@@ -71,16 +71,16 @@ function controls(){
  g('set').hidden=!s.pull;txt('resist',s.force+' N direnç')
  g('minus').disabled=busy||s.force===5;g('plus').disabled=busy||s.force===20
  g('up').disabled=busy||s.pull||s.y>=3;g('down').disabled=busy||s.pull||!s.y
- g('left').disabled=busy||s.x<=0;g('right').disabled=busy||s.x>=8
- g('undo').disabled=busy||!moves.length;g('take').disabled=busy||!trace
+ g('left').disabled=busy||(!s.pull&&!s.y)||s.x<=0;g('right').disabled=busy||(!s.pull&&!s.y)||s.x>=8
+ g('undo').disabled=busy||!moves.length;g('take').disabled=busy||!trace||trace.b<0
  txt('other',showOthers?'İşaretli kuvvete dön':'Diğer kuvvetlerin işi');txt('count',rows.length)
 }
 function ready(message){
  scene(trace||stay(),1);controls()
- txt('receipt','Sevk fişi · '+(slip.length?dir(trace.a,trace.b)+' '+num(trace.work)+' J · ':'')+(s.pull?'Çekiş':'Vinç')+' toplamı '+num(sum())+' J')
+ txt('receipt','Sevk fişi · '+(slip.length?(trace.b<0?'İndirme · ':dir(trace.a,trace.b)+' '+num(trace.work)+' J · '):'')+(s.pull?'Çekiş':'Vinç')+' toplamı '+num(sum())+' J')
  g('receipt').onclick=()=>{if(now||drag)return;txt('history',Vinc.goods[s.id].name+' · '+(s.pull?'Yatay çekiş':'Vinç')+'\n'+slip.map((o,i)=>(i+1)+'. '+dir(o.a,o.b)+' '+o.kind+' · '+num(o.length)+' m · '+num(o.work)+' J').join('\n')+'\nSeçili kuvvetin toplam işi '+num(sum())+' J · Net iş 0 J');g('bill').showModal()}
  g('pinBill').onclick=()=>txt('heldBill','Önceki fiş\n'+g('history').textContent)
- txt('status',message||(s.pull?'Yükü sağa ya da sola çek. Zemin direnci çekişi dengeliyor.':'Aynı yükü önce 1 m, sonra 2 m kaldır. Vinç hangi adımda daha çok iş yapar?'));delivery()
+ txt('status',message||(s.pull?'Yükü sağa ya da sola çek. Zemin direnci çekişi dengeliyor.':'Önce yükü kaldır. 1 m ve 2 m için ölçümleri karşılaştır.'));delivery()
 }
 function stop(){cancelAnimationFrame(raf);now=null;drag=null}
 function saveState(){moves.push({s:{...s},trace,slip})}
@@ -100,7 +100,7 @@ function begin(m){
   else{
    slip=[...slip,m];trace=m;s={...m.s,x:m.s.x+m.a,y:m.s.y+m.b};now=null
    const prev=slip.at(-2)
-   ready(m.b===1&&s.y<=1?'1 m için '+num(m.work)+' J. Şimdi yükü 2 m daha kaldır.':m.b===2&&prev?.b===1&&prev.s.id===s.id?'Aynı yükle 1 m için '+num(prev.work)+' J, 2 m için '+num(m.work)+' J. İş iki katına çıktı.':m.kind+' · Ölçümü kaydet veya yükü sürükle.')
+   ready(m.b<0?'Yükü yerine bıraktın. Yeni bir ölçüm yap.':m.b===1&&s.y<=1?'1 m için '+num(m.work)+' J. Şimdi yükü 2 m daha kaldır.':m.b===2&&prev?.b===1&&prev.s.id===s.id?'Aynı yükle 1 m için '+num(prev.work)+' J, 2 m için '+num(m.work)+' J. İki ölçümü karşılaştır. Ne değişti?':m.kind+' · Ölçümü kaydet veya yükü sürükle.')
   }
  }
  raf=requestAnimationFrame(next)
@@ -138,15 +138,17 @@ g('reset').onclick=()=>{dest=null;stop();moves=[];slip=[];txt('heldBill','');tra
 g('other').onclick=()=>{showOthers=!showOthers;controls();if(!now&&!drag)scene(trace||stay(),1)}
 g('help').onclick=()=>g('guide').showModal()
 g('take').onclick=()=>{
- if(!trace||now||drag)return
+ if(!trace||trace.b<0||now||drag)return
  rows.push(trace);store(key,rows);txt('count',rows.length);txt('status','Ölçüm defterde. Tek bir koşulu değiştirerek yeniden dene.')
 }
 function compare(){
  if(selected.length<2)return txt('comparison',selected.length?'Bir kayıt daha seç.':'')
  const [a,b]=selected
- const output=num(a.work)+' J ve '+num(b.work)+' J. '
+ const formula=o=>o.kind+' · '+num(Math.abs(o.fx||o.fy))+' N × '+num(Math.abs(o.fx?o.a:o.b))+' m = '+num(o.work)+' J'
+ const output=formula(a)+' / '+formula(b)+'. '
  let explain='Birden fazla koşul değişti. Yalnızca birini değiştirip tekrar dene.'
- if(a.kind===b.kind&&a.a===b.a&&a.b===b.b)explain='Aynı yer değiştirmede kuvvetleri karşılaştır.'
+ if([a,b].some(o=>o.fy&&o.a&&!o.b))explain='Yük yatay giderken yukarı yönlü kuvvet doğrultusunda kaç metre ilerledi?'
+ else if(a.kind===b.kind&&a.a===b.a&&a.b===b.b)explain='Aynı yer değiştirmede kuvvetleri karşılaştır.'
  else if(a.fx===b.fx&&a.fy===b.fy)explain='Kuvvet aynı. Yer değiştirmenin yönü ve büyüklüğü işi nasıl etkiledi?'
  else if(a.work===b.work&&a.work)explain='Farklı koşullarla aynı işi elde ettin. İki çarpımı yaz.'
  txt('comparison',output+explain)

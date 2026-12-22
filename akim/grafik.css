@@ -1,0 +1,48 @@
+/* Ölçü İstasyonu — grafikte tahmin ve ortak defter */
+#panel:has(.graphGrid),#panel:has(.bookComment){width:min(92vw,155dvh);padding:0 1.35em 1.05em}
+#panel:has(.graphGrid) .row,#panel:has(.bookComment) .row{padding:.55em 0}
+.graphGrid{display:grid;grid-template-columns:1.16fr 1fr;gap:1.4em;align-items:center;margin:.85em auto}
+.graphGrid>div{min-width:0}
+#panel .graphGrid .bigchart{position:relative;width:100%;height:auto;aspect-ratio:332/267;margin:0 auto;max-width:74dvh;overflow:hidden}
+.bigchart svg{position:absolute;inset:0}
+.guessBand{position:absolute;left:14.15%;right:4%;height:3px;transform:translateY(-50%);background:repeating-linear-gradient(90deg,#7656c5 0 6px,transparent 6px 10px);opacity:.8}
+button.guessDot{position:absolute;transform:translate(-50%,-50%);border:none;border-radius:100%;width:10%;aspect-ratio:1;padding:0;background:transparent;min-height:44px;min-width:44px}
+.guessDot::after{content:"";width:40%;aspect-ratio:1;border-radius:50%;background:#f6f1ff;border:3px solid #7141b3;box-shadow:0 0 0 2px #fff}
+.guessDot:hover::after,.guessDot:focus-visible::after{background:#ddc6ff}
+.guessDot[aria-pressed=true]::after{background:#7933ce;box-shadow:0 0 0 3px white,0 0 0 6px #7933ce}
+.plotKeys,.graphActions,.bookbar{display:flex;gap:.72em;align-items:center}
+.plotKeys{justify-content:center;gap:1.4em;margin:.42em 0 0}
+.plotKeys span:first-child{color:#ffb079}
+.plotKeys span:nth-child(2),[data-ratio],.ratioBtn{color:var(--mint)}
+.plotKeys span:nth-child(3),.guessValue{color:#d9c4ff}
+.graphData{display:grid;gap:.76em}
+.guessPrompt{background:#262d50;border:1px solid #7866b0;padding:.6em .85em;border-radius:.78em;line-height:1.36}
+.guessPrompt b{font-size:1.1em}
+.guessValue{font-size:.96em;margin-top:.2em}
+#panel .graphGrid table{font-size:1.05em;font-variant-numeric:tabular-nums}
+.graphGrid th,.graphGrid td{padding:.34em .3em}
+.graphGrid th{color:#acc1d9}
+#content .graphGrid .notice{margin:0;font-size:.97em}
+.graphActions button{flex:1;padding-inline:.32em}
+.bookbar{justify-content:space-between;margin: .6em auto}
+.bookbar button{white-space:nowrap}
+.bookscroll{max-height:41dvh;overflow:auto}
+.measureBook{font-size:.96em}
+.measureBook th{position:sticky;top:0;background:#162e4a}
+.measureBook td{padding:.32em .45em}
+.bookNote{white-space:normal;overflow-wrap:anywhere;max-width:26ch;color:#c4d8e9}
+.bookComment textarea{display:block;min-height:3em;height:3.4em;margin-top:.3em}
+@media(max-width:805px){
+ #panel:has(.graphGrid),#panel:has(.bookComment){width:96vw;padding:0 .7em .8em}
+ .graphGrid{display:block}.graphData{margin-top:.7em}
+ .graphActions,.bookbar{flex-wrap:wrap}.graphActions button{flex:1 1 42%}
+ button.guessDot{min-height:0;min-width:0;width:12%}
+ .guessDot::after{border-width:2px}
+ .bookscroll{max-height:48dvh}
+}
+/* Decorative light extends above the desk. Only physical parts accept touches. */
+#bulb::before,#bulb::after,#bulb i{pointer-events:none}
+body>header{position:relative;z-index:9}
+@media(min-width:1200px){
+ body[data-lab=kur] header #open :is(span,#count){display:inline}
+}

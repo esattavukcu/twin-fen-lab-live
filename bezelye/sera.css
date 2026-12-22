@@ -56,3 +56,5 @@ dialog{width:min(95vw,740px);background:#122740;color:white;border:1px solid #6c
 #garden.simple:not(.second) #pod:disabled{display:none}
 
 button#pin[hidden]{display:none!important}
+
+.unknownSeed{display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle at 35% 25%,#adb7bd,#465762);width:1.8em;height:1.8em;font-size:1.8em;margin-bottom:.25em}.pickSeed{display:flex;flex-wrap:wrap;gap:.5em;justify-content:center;margin-top:.5em}.pickSeed button{width:auto;position:static;font-size:1em;min-height:46px;background:#172740;padding:.5em .7em;color:white}.pickSeed button[aria-pressed=true]{background:#17675b;outline:2px solid #92ffe0}#options [hidden]{display:none!important}

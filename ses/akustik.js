@@ -4,19 +4,22 @@ const Ses=(()=>{
  const surfaces=[
   {file:'duz',name:'Düz taş',definition:'Sert ve düzgün',r:84,a:10,t:6},
   {file:'puruz',name:'Pürüzlü taş',definition:'Sert ve pürüzlü',r:76,a:18,t:6},
-  {file:'gozenek',name:'Sünger',definition:'Yumuşak, gözenekli ve girintili',r:12,a:70,t:18},
+  {file:'gozenek',name:'Sünger',definition:'Yumuşak, gözenekli ve girintili',r:8,a:52,t:40},
   {file:'dokuma',name:'İnce kumaş',definition:'İnce ve dokulu',r:8,a:16,t:76}
  ]
  const start=()=>({one:0,two:2,ratio:100,power:100})
  function read(s){
-  const parts=['r','a','t'].map(k=>(surfaces[s.one][k]*s.ratio+surfaces[s.two][k]*(100-s.ratio))/100)
+  const front=surfaces[s.one],back=surfaces[s.two]
+  // Incoherent energy, symmetric faces, no lateral losses. Sum repeated internal returns.
+  const factor=1/(1-front.r*back.r/10000)
+  const r=front.r+front.t**2*back.r*factor/10000,t=front.t*back.t*factor/100
+  const parts=s.ratio===100?[front.r,front.a,front.t]:[r,100-r-t,t]
   const energy=parts.map(p=>s.power*p/100)
   return {parts,energy}
  }
  function amplitude(power){return .07*Math.sqrt(power/100)}
  function same(a,b){
-  const share=(d,i)=>(d.one===i?d.ratio:0)+(d.two===i?100-d.ratio:0)
-  return surfaces.every((v,i)=>share(a,i)===share(b,i))
+  return a.one===b.one&&(a.ratio===100&&b.ratio===100||a.ratio!==100&&b.ratio!==100&&a.two===b.two)
  }
  function compare(s,u){
   if(same(s,u))return s.power===u.power?'İki yüzey düzeni ve kaynak enerjisi aynı.':'Aynı panelde enerji miktarları değişti, yüzdeler aynı kaldı.'

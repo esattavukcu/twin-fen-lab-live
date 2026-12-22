@@ -1,6 +1,6 @@
 'use strict'
 const $=k=>document.getElementById(k),el=(tag,text='',cls='')=>{const x=document.createElement(tag);x.className=cls;x.textContent=text;return x}
-const pct=x=>'%'+Number((100*x).toFixed(2)).toLocaleString('tr-TR',{maximumFractionDigits:2})
+const pct=x=>(Math.abs(100*x-Math.round(100*x))>1e-8?'≈ %':'%')+Math.round(100*x)
 const B=Bezelye,pressed=(el,b)=>el.setAttribute('aria-pressed',String(b)),key='twin-bezelye-2'
 let guided=true
 let pinned=null,d=B.start(),picks=[],show=false,odds=false,undo=[],rows=[],notes=[],choice=[],durable=true,old=[]
@@ -70,10 +70,10 @@ function mark(){
  $('selection').textContent=!d.seeds.length?'Bir bakla aç veya Yetiştir ile bir grup oluştur.':d.parent?(n?'İncelediğin tohum · '+names:'Tohuma dokunarak genotipini incele.'):(n?names+(n===1?' · Bir eş seç veya kendiyle çaprazla.':' · F₂ için iki ebeveyn seçtin.'):'F₂ için bir ya da iki tohum seç.')
  if(pinned&&!n)$('selection').textContent='Yenile ile aynı ebeveynlerden yeni bir grup yetiştir.'
  if(guided){
-  $('pin').hidden=!d.parent||!d.seeds.length
+  $('pin').hidden=true
   $('next').disabled=!d.parent&&n!==2
   $('next').textContent=d.parent?'İlk kuşağa dön':n===2?'İkinci kuşağı yetiştir':'İki tohum seç · '+n+'/2'
-  $('selection').textContent=d.parent?(d.seeds.length?'Her tohumun yeşil çıkma olasılığı ¼. Bir bakla daha açıp karşılaştır.':'Bir bakla aç. Yeşil geri gelebilir mi?'):!d.seeds.length?'Sarı ve yeşil tohumlu bitkileri çaprazladık. Baklayı aç.':n===2?'Seçtiğin iki tohumdan yetişen bitkileri çaprazla.':'Yeşil kayboldu mu? İki sarı tohuma dokun.'
+  $('selection').textContent=d.parent?(d.seeds.length?'Bir bakla daha aç. Yeşil sayısı nasıl değişiyor?':'Bir bakla aç. Yeşil geri gelebilir mi?'):!d.seeds.length?'Sarı ve yeşil tohumlu bitkileri çaprazladık. Baklayı aç.':n===2?'Seçtiğin iki tohumdan yetişen bitkileri çaprazla.':'Yeşil kayboldu mu? İki sarı tohuma dokun.'
  }
  Array.from($('tray').children).forEach((b,i)=>{
   if(!d.seeds.length)return
@@ -90,6 +90,7 @@ function draw(animate=false){
  for(const id of ['tabs','garden','options']){
   $(id).classList.toggle('simple',guided);$(id).classList.toggle('second',!!d.parent&&!!n)
  }
+ $('number').parentElement.hidden=guided;$('grow').hidden=guided
  $('explore').textContent=guided?'Serbest deney':'İki kuşak'
  pressed($('color'),!d.k);pressed($('shape'),!!d.k)
  for(const k of ['a','b']){
@@ -110,9 +111,15 @@ function draw(animate=false){
  const col=n>=16?8:n>8?6:n>=4?4:2
  tray.style.setProperty('--cols',col);tray.style.setProperty('--rows',Math.max(1,Math.ceil(n/col)))
  if(!n){
-  const card=el('div','','empty'),img=el('img');img.src=image(d.k,0);img.alt=''
+  const card=el('div','','empty'),img=el('strong','?','unknownSeed')
   card.append(img,el('b',d.parent?'İkinci kuşakta ne bekliyorsun?':'İlk kuşağın tohumlarını tahmin et.'))
-  tray.append(card)
+  const guesses=el('div','','pickSeed')
+  for(const word of ['Hepsi '+tr.F[0].toLocaleLowerCase('tr'),'Hepsi '+tr.F[1].toLocaleLowerCase('tr'),'Karışık']){
+   const choice=el('button',word)
+   choice.onclick=()=>{for(const b of guesses.children)pressed(b,b===choice);$('guess').value=word}
+   guesses.append(choice)
+  }
+  card.append(guesses);tray.append(card)
  }
  d.seeds.forEach((x,i)=>{
   const b=el('button'),img=el('img')
@@ -161,7 +168,7 @@ function describe(v){
  const tr=B.traits[v.k],n=v.seeds.length
  function stats(arr){
   const counts=B.counts(arr)
-  return ['G','F'].map(k=>tr[k].map((name,i)=>name+' '+pct(counts[k][i]/arr.length)).join(' · ')).join('\n')
+  return ['G','F'].map(k=>tr[k].map((name,i)=>name+' '+counts[k][i]+'/'+arr.length+' ('+pct(counts[k][i]/arr.length)+')').join(' · ')).join('\n')
  }
  return title(v)+' · '+n+' tohum\nBeklenen\n'+stats(B.cross(v.a,v.b))+'\nGözlenen\n'+stats(v.seeds)
 }
@@ -177,7 +184,9 @@ function list(){
  $('advice').textContent='Karşılaştırmak için iki grup seç.'
  if(choice.length===2){
   const [x,y]=choice.map(i=>rows[i].d)
-  $('advice').textContent=x.k!==y.k?'İki farklı karakteri inceliyorsun. Aynı karakterden iki grup seç.':B.same(x,y)?'Ebeveynlerin genotipleri aynı. Beklenen oran değişmeden gözlem değişebilir mi?':'Ebeveynlerde hangi aleller var? İki kuşağın fenotip ve genotip oranlarını karşılaştır.'
+  const trait=B.traits[x.k].F[1]
+  const countOf=q=>B.counts(q.seeds).F[1]+'/'+q.seeds.length
+  $('advice').textContent=x.k!==y.k?'İki farklı karakteri inceliyorsun. Aynı karakterden iki grup seç.':B.same(x,y)?trait+' · '+countOf(x)+' ve '+countOf(y)+' gözlendi. Aynı çaprazlamada beklenen oran neden değişmedi?':'Ebeveynlerde hangi aleller var? İki kuşağın fenotip ve genotip oranlarını karşılaştır.'
  }
  $('memory').textContent=durable?'Bu tarayıcıdaki grup kayıtların korunur.':'Kayıtlar yalnızca bu oturumda saklanır.'
  $('notes').replaceChildren()

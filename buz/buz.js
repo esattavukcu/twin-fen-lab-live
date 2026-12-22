@@ -6,8 +6,8 @@ const key='twin-buz-44'
 function load(k){try{return JSON.parse(localStorage.getItem(k))||[]}catch{return []}}
 function store(k,d){try{localStorage.setItem(k,JSON.stringify(d))}catch{txt('result','Bu oturumda kayıtlar geçici olarak tutuluyor.')}}
 let mode=0,s=Durak.sample(),from=0,pane={t:-12,wet:true},guess='',revealed=false,rows=load(key),memo=load(key+'-note'),timer=null,trail=''
-g('note').value=typeof memo==='string'?memo:''
-g('note').oninput=()=>store(key+'-note',g('note').value)
+
+
 let looking=false,step=1
 for(const [i,id] of ['early','mid','late'].entries())g(id).onclick=()=>{step=i;showModel(!!pane.drop)}
 function showModel(drop){
@@ -60,11 +60,15 @@ function paint(){
  for(const id of ['desk','water','heatControls','stop'])g(id).hidden=!!mode
  for(const id of ['view','case','paneControls'])g(id).hidden=!mode
  press('pane',mode===1);press('thermal',mode===0);txt('count',rows.length)
+ txt('save',mode?'Gözlemi kaydet':'Ölçümü al')
  if(mode)return windowScene()
  const a=Durak.detail(s),end=!Durak.stop(s)
  press('hot',s.sign===1);press('cold',s.sign===-1);g('origin').selectedIndex=from
  txt('power',s.w+' W');txt('temp',C(a.temp));txt('phase',a.phase);txt('time',fmt(s.t)+' sn');txt('amounts',amounts(a,s.g))
- txt('caption','Saf su · '+s.g+' g · 1 atm')
+ txt('caption','Esnek hazne · '+s.g+' g su · 1 atm')
+ g('bag').style.setProperty('--gas',a.gas)
+ const recent=rows.filter(o=>!o.mode&&o.s).slice(-5)
+ g('latest').innerHTML=recent.length?'<table><thead><tr><th>sn</th><th>°C</th><th>Buz (g)</th><th>Su (g)</th><th>Gaz (g)</th></tr></thead><tbody>'+recent.map(o=>{const d=Durak.detail(o.s);return '<tr>'+[o.s.t,d.temp,...d.parts.map(p=>p*o.s.g)].map(v=>'<td>'+fmt(v)+'</td>').join('')+'</tr>'}).join('')+'</tbody></table>':''
  g('cube').disabled=!Durak.addIce(s);g('preMix').hidden=!previous.length
  txt('clue',s.g>=35?'İki küp eklendi':g('cube').disabled?'Sıvı su gerekli':s.g===30?'Bir küp daha?':'')
  for(let j=0;j<3;j++)g(['solid','fluid','vapor'][j]).style.width=100*a.parts[j]+'%'
@@ -84,7 +88,7 @@ function paint(){
  g('plate').style.background=timer?(s.sign>0?'#ff6a28':'#52cbff'):'transparent'
  txt('trail',trail||'Isı yönünü seç ve başlangıç ölçümünü al.')
  txt('run',timer?'Duraklat':'Başlat');g('run').disabled=g('stop').disabled=end;g('save').disabled=false
- txt('result',s.mixed?'Dengeye geldi. '+(a.ice?'Buzun ne kadarı kaldı?':'Eklediğin buzun tamamı eridi.') :end?'Model sınırına geldin. Isı yönünü tersine çevir.':a.gas===1?'Buhar görünmez. Su sistemin içinde gaz hâlinde.':a.i===1||a.i===3?'Bir ölçüm al. Sonraki ölçümde sıcaklık ve miktarları karşılaştır.':'Gücü değiştirirsen süreye ne olur?')
+ txt('result',s.mixed?'Dengeye geldi. '+(a.ice?'Buzun ne kadarı kaldı?':'Eklediğin buzun tamamı eridi.') :end?'Model sınırına geldin. Isı yönünü tersine çevir.':a.gas===1?'Buhar görünmez. Su sistemin içinde gaz hâlinde.':a.i===1||a.i===3?'Bir ölçüm al. Sonraki ölçümde sıcaklık ve miktarları karşılaştır.':'Isı alan suyun sıcaklığı hep artar mı?')
 }
 function clearTest(){step=1;looking=false;revealed=false;guess='';g('run').disabled=false}
 g('pane').onclick=()=>{halt();mode=1;clearTest();paint()}
@@ -156,6 +160,13 @@ function records(){
   }
   del.textContent='Sil';del.onclick=()=>{rows=rows.filter(r=>r!==o);store(key,rows);records();paint()}
   cell(del);list.append(tr)
+ }
+ const samples=rows.filter(o=>!o.mode).map(o=>({s:o.s,a:Durak.detail(o.s)}))
+ for(let i=samples.length-1;i>0;i--){
+  const y=samples[i],x=samples.slice(0,i).reverse().find(x=>x.s.g===y.s.g&&x.s.sign===y.s.sign&&x.s.w===y.s.w&&Math.abs(x.a.temp-y.a.temp)<1e-7&&Math.abs(x.a.water-y.a.water)>.001)
+  if(!x)continue
+  arrows.add(C(y.a.temp)+' · Sıvı su '+fmt(x.a.water*x.s.g)+' g → '+fmt(y.a.water*y.s.g)+' g. Sıcaklık aynıyken ne değişti?')
+  break
  }
  for(const t of arrows){const chip=el('span');chip.textContent=t;map.append(chip)}
  if(!arrows.size)map.textContent='Bir geçiş gözlemleyip kaydet. Haritan burada oluşacak.'

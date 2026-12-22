@@ -98,7 +98,12 @@ function update(){
  $('rim').textContent=rim?'İzi sil':'Ay izini tut'
  $('rim').title='Kesikli çember, önceki Ay kenarını gösterir.'
  $('skyTitle').textContent=trial?'Hedef görüntü':'Dünya’dan'
- $('filter').textContent=(trial?target:g.far)?'Gece tarafı':'Güneş filtreli'
+ $('filter').textContent=(trial?target:g.far)?'Gece tarafı':trial||g.kind==='total'?'Tam örtülme anı':'Güneş filtreli'
+ $('align').hidden=building
+ $('tiltKey').hidden=building||goal!==0
+ const fraction=s.y/Eclipse.limit
+ $('moonMark').setAttribute('cx',80+68*fraction)
+ $('moonMark').setAttribute('cy',18-68*7/76*fraction)
  $('result').textContent=trial?'Tam '+(target?'Ay':'Güneş')+' tutulması':g.result
  $('detail').textContent=trial?(blank?'Bu görüntü için cisimleri nasıl sıralarsın?':'Ay’ın yerini ayarla ve modelini sına.'):g.detail
  $('move').value=s.y
@@ -114,7 +119,7 @@ function update(){
  $('hint').innerHTML=blank?'<b>'+(focusSlot+1)+'. konuma</b> alttan bir cisim seç.':
    building?(s.test?'Sonucu defterindeki gözlemlerle karşılaştır.':'<b>Ay’ı sürükle</b> veya cisimlerin yerini değiştir.'):
    !chosen?'<b>Ay’ı yukarı veya aşağı sürükle.</b> Gölgeyi izle.':
-   !g.far&&s.y===0&&s.site?'<b>Hiza aynı kaldı.</b> Merkeze dönersen ne görürsün?':!g.far&&s.y===0?'<b>Merkez yerine Üst 15°’yi seç.</b> Güneş nasıl görünüyor?':g.kind==='total'?'Ay’ı biraz kaydır. <b>Ne değişiyor?</b>':g.kind==='miss'?'<b>Hizala</b> düğmesine bas. Görüntü nasıl değişti?':'<b>Ay’ı sürükle.</b> Gölgeyi izle.'
+   !g.far&&s.y===0&&s.site?'<b>Hiza aynı kaldı.</b> Merkeze dönersen ne görürsün?':!g.far&&s.y===0?'<b>Gözlemi kaydet.</b> Sonra Ay’ı en üste kaydır.':g.kind==='total'?'Ay’ı biraz kaydır. <b>Ne değişiyor?</b>':g.kind==='miss'?'<b>Hizala</b> düğmesine bas. Görüntü nasıl değişti?':'<b>Ay’ı sürükle.</b> Gölgeyi izle.'
  scaleStatus(s,blank,trial)
  $('system').setAttribute('aria-label',blank?'Güneş ve iki boş konum':orderOf(s.far)+'. Ay’ın konumu '+positionOf(s.y)+'. '+Eclipse.km(g.d))
  draw()
@@ -181,7 +186,8 @@ function evidencePair(list){
  const moved=(a.site||0)!==(b.site||0)
  if(+offset+(+range)+(+moved)!==1)continue
  const observed=o=>Eclipse.observe(o.far,o.y,o.index,o.site).result
- return {i,j,changed:moved?'gözlem noktası':offset?'hiza':'uzaklık',fixed:moved?positionOf(a.y)+' · '+Eclipse.km(Eclipse.distances[a.index]):offset?Eclipse.km(Eclipse.distances[a.index]):positionOf(a.y),phase:phaseOf(a.far),before:observed(a),after:observed(b)}
+ const conditions=o=>moved?siteName(o.site):offset?positionOf(o.y):Eclipse.km(Eclipse.distances[o.index])
+ return {i,j,changed:moved?'gözlem noktası':offset?'hiza':'uzaklık',fixed:moved?positionOf(a.y)+' · '+Eclipse.km(Eclipse.distances[a.index]):offset?Eclipse.km(Eclipse.distances[a.index]):positionOf(a.y),phase:phaseOf(a.far),before:conditions(a)+' · '+observed(a),after:conditions(b)+' · '+observed(b)}
  }
  return null
 }
@@ -196,7 +202,7 @@ function openBook(page){
    body='<div class="records">'+list.join('')+'</div>'
    if(!page&&arr.length>1){
      const p=evidencePair(arr)
-     body='<p>'+(p?'<b>'+p.phase+' · '+(p.j+1)+'. ve '+(p.i+1)+'. gözlem</b><br>Yalnızca '+p.changed+' değişti. Sabit kalan '+(p.changed==='gözlem noktası'?'hiza ve uzaklık':p.changed==='hiza'?'uzaklık':'hiza')+' · '+p.fixed+'<br>'+p.before+' → '+p.after+'<br>Bu iki gözlemden hangi sonucu çıkarabilirsin?':'Aynı evrede kal. Sadece hizayı veya sadece uzaklığı değiştirip yeniden kaydet.')+'</p>'+body
+     body='<p>'+(p?'<b>'+p.phase+' · '+(p.j+1)+'. ve '+(p.i+1)+'. gözlem</b><br>Yalnızca '+p.changed+' değişti. Sabit kalan '+(p.changed==='gözlem noktası'?'hiza ve uzaklık':p.changed==='hiza'?'uzaklık':'hiza')+' · '+p.fixed+'<br>'+p.before+' → '+p.after+'<br>Bu iki gözlemden hangi sonucu çıkarabilirsin?':'Aynı evrede kal. Yalnız hizayı, uzaklığı veya Güneş tutulmasında gözlem noktasını değiştirip yeniden kaydet.')+'</p>'+body
    }
    if(page){
      const relevant=books.obs.map((o,i)=>({o,i})).filter(({o,i})=>i>=arr[0].after&&o.far===!!(page-1))

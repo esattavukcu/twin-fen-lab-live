@@ -5,7 +5,7 @@ const Vinc=(()=>{
  const snap=(n,limit)=>Math.max(0,Math.min(limit,Math.round(n*2)/2))
  function plan(s,x,y){
   let a=snap(x,8)-s.x,b=snap(y,3)-s.y
-  if(s.pull)b=0
+  if(s.pull)b=0;else if(!s.y)a=0
   if(Math.abs(a)>Math.abs(b))b=0;else a=0
   const still=!a&&!b,fx=s.pull?(Math.sign(a)||1)*s.force:0,fy=s.pull?0:goods[s.id].m*10
   const kind=still?'Sabit tut':s.pull?'Yatay çek':a?'Yatay taşı':b>0?'Kaldır':'İndir'

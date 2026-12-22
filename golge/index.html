@@ -2,7 +2,7 @@
 <html lang="tr"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Gölge Perdesi</title>
-<link rel="stylesheet" href="../enerji/enerji.css"><style>
+<link rel="stylesheet" href="../enerji/enerji.css?v=88"><style>
 /* Reserve the two views and limit cutout size during the first paint. */
 main{background:#30171b;grid-template-columns:56% 44%;grid-template-rows:100%}
 #rig,#theatre{position:relative;min-height:0;min-width:0}
@@ -10,9 +10,9 @@ main{background:#30171b;grid-template-columns:56% 44%;grid-template-rows:100%}
 #props{display:flex;flex:1;min-width:0}
 #props img{max-height:3.4em;max-width:100%;object-fit:contain}
 </style>
-<link rel="stylesheet" href="golge.css?v=1745c9b07a">
-<script defer src="model.js?v=a8f980f027"></script><script defer src="golge.js?v=a4a6a501aa"></script>
-<style>@media(min-width:1100px) and (min-height:640px){header nav,.tools{gap:8px}}</style><link rel="stylesheet" href="../tahta.css?v=69"></head>
+<link rel="stylesheet" href="golge.css?v=88">
+<script defer src="model.js?v=88"></script><script defer src="golge.js?v=88"></script>
+<style>@media(min-width:1100px) and (min-height:640px){header nav,.tools{gap:8px}}</style><link rel="stylesheet" href="../tahta.css?v=88"><style>footer #grow,.review #lock{position:static;max-width:9em;font-size:.98em}.review{gap:.85vw}.review #lockB,.review #lock{font-size:.95em;padding:.5em}#props button{min-width:0;flex:1}</style></head>
 <body>
 <svg style="display:none" xmlns="http://www.w3.org/2000/svg">
 <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5Q17 3 12 6v15"/></symbol>
@@ -35,7 +35,7 @@ main{background:#30171b;grid-template-columns:56% 44%;grid-template-rows:100%}
 <div id="rig">
  <h3>Yandan görünüm</h3>
  <canvas id="light" aria-label="Yandan görünümde ışık kaynağını ve cismin tutacağını sürükle. Alt sürgülerle de konum seçebilirsin."></canvas>
- <button id="grow">Boy · 10 cm</button><button id="lock">Sabitle</button><div id="tip">Cismi veya lambayı sürükle</div>
+ <div id="tip">Cismi veya lambayı sürükle</div>
 </div>
 <div id="theatre">
  <h3>Perdeye önden bakış</h3>
@@ -45,11 +45,11 @@ main{background:#30171b;grid-template-columns:56% 44%;grid-template-rows:100%}
 <div id="alert" role="status"></div>
 </main>
 <section class="review" aria-label="Uzaklıklar">
- <label>Işık kaynağı <output id="distance" for="lamp object"></output><input type="range" min="0" max="75" value="10" id="lamp" aria-label="Işık kaynağının raydaki yeri"></label>
- <label>Cisim <output id="behind" for="object"></output><input type="range" min="30" max="110" value="55" id="object" aria-label="Cismin raydaki yeri"></label>
+ <button id="lock">Işığı sabitle</button><label>Işık kaynağı <output id="distance" for="lamp object"></output><input type="range" min="0" max="75" value="10" id="lamp" aria-label="Işık kaynağının raydaki yeri"></label>
+ <button id="lockB">Cismi sabitle</button><label>Cisim <output id="behind" for="object"></output><input type="range" min="30" max="110" value="55" id="object" aria-label="Cismin raydaki yeri"></label>
  <button id="raysBtn" aria-pressed="true"><svg><use href="#rays"/></svg>Işınlar</button>
 </section>
-<footer>
+<footer><button id="grow">Kuklanın boyu 10 cm</button>
  <div id="props" role="group" aria-label="Cisimler"></div>
  <button id="compare" title="Önceki gölgenin izini göster veya kaldır" aria-pressed="false"><svg><use href="#trace"/></svg><span>İz bırak</span></button>
  <button id="save" aria-label="Ölçümü al"><svg><use href="#camera"/></svg><span>Ölçümü al</span></button>

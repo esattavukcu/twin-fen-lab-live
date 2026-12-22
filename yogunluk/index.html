@@ -290,7 +290,7 @@ header #soundFx[aria-pressed=false]{background:#fbd69012;border-color:#fbd69048;
  @media(max-width:399px){header #full{display:none}}
  @media(max-width:359px){header .brand{font-size:1rem}header .tools button{min-width:39px}}
 #detail{border:1px solid #7adcd069;min-height:40px;border-radius:12px;background:#133444;padding:.25em .5em;color:#94faed;font:inherit;font-size:var(--s)}
-</style><style>@media(min-width:1100px) and (min-height:640px){header nav,header .tools{gap:8px}}</style><link rel="stylesheet" href="../tahta.css?v=69"></head>
+</style><style>@media(min-width:1100px) and (min-height:640px){header nav,header .tools{gap:8px}}</style><link rel="stylesheet" href="../tahta.css?v=88"></head>
 <body>
 <main id="app" data-mode="0">
 <header>
@@ -317,7 +317,7 @@ header #soundFx[aria-pressed=false]{background:#fbd69012;border-color:#fbd69048;
 <p id="prompt"></p>
 <div id="compareSetting" class="toggle"><button id="choiceA">A kabı</button><button id="choiceB">B kabı</button></div>
 <button id="swap" class="dark"></button>
-<button id="idea" class="dark" data-i="draft">Hipotez yaz</button>
+<button id="idea" class="dark" data-i="draft">Hipotez seç</button>
 </div>
 <div class="card" id="mission">
 <span class="kicker" data-i="apply">Tasarım görevi</span>
@@ -944,7 +944,7 @@ function select(i){
 }
 function setDensity(v){
  const d=clamp(v,10,300)/100,k=state.active;
- state.items[k]=4;state.rhos[k]=state.custom=d;adjustScene()
+ if(state.mode===2&&state.rhos[k]!==d){state.dropped=false;state.marks=[null,null]}state.items[k]=4;state.rhos[k]=state.custom=d;adjustScene()
 }
 function release(){
  if(!experiment(state).t)return tell('Önce bir sıvı ekle.');
@@ -1001,15 +1001,20 @@ function paint(fall=false,instant=false){
    $('choiceA').textContent=s.pair?'A kabı':'Su';$('choiceB').textContent=s.pair?'B kabı':'Yağ';
    $('compareSetting').hidden=!s.pair;
    press('choiceA',!s.active);press('choiceB',!!s.active);
-   $('prompt').textContent=s.dropped?'İki sonucu yoğunluk tablosuyla karşılaştır. Gözlemini deftere kaydet.':s.pair?'Bir kap seçip bloğunu değiştir. Her kapta tahmin ettiğin yere dokun.':'Aynı bloğu iki sıvıda dene. Her kapta tahmin ettiğin yere dokun.';
+   $('prompt').textContent=s.dropped?'İki sonucu yoğunluk tablosuyla karşılaştır. Gözlemini deftere kaydet.':s.pair?'Bir kap seçip bloğunu değiştir. Her kapta tahmin ettiğin yere dokun.':'Suda yüzen cisim zeytinyağında da yüzer mi? İki kaba dokun.';
+   if(s.dropped&&!s.pair){
+    const before=twinOf(s,ex,0)
+    if(before&&before!==s.size)$('prompt').textContent=before+' → '+s.size+' cm³ · '+num(before*rho,2)+' → '+num(s.size*rho,2)+' g. Aynı malzemede yüzme durumu değişti mi?'
+    else $('prompt').textContent='“Boyunu değiştir”e dokun. Aynı malzemeden daha büyük bir blok denersek ne olur?'
+   }
    $('swap').hidden=!s.pair;
    $('swap').innerHTML=icon('explore')+(s.liquid?'İkisinde de su kullan':'İkisinde de yağ kullan');
-   $('idea').innerHTML=icon('draft')+(s.hypothesis?'Hipotezim':'Hipotez yaz')
+   $('idea').innerHTML=icon('draft')+(s.hypothesis?'Hipotezim':'Hipotez seç')
  }
  $('release').innerHTML=icon(s.dropped?'reset':'play')+(s.mode===1?(s.dropped?'Blokları al':'İkisini bırak'):(s.dropped?'Bloğu al':actions[item]+' bırak'));
  $('release').disabled=!ex.t;$('save').disabled=!ex.t;
  $('selectedName').textContent=(s.mode===1&&s.pair?(active?'B · ':'A · '):'')+solids[item][0];
- $('detail').textContent=s.size+' cm³ · '+num(rho*s.size,2)+' g ▾';
+ $('detail').textContent='Boyunu değiştir · '+s.size+' cm³ · '+num(rho*s.size,2)+' g ▾';
  $('amount').textContent=num(rho,2)+' g/cm³';
  $('density').value=Math.round(rho*100);$('density').style.setProperty('--v',((rho-.1)/2.9*100)+'%');
  $('density').setAttribute('aria-valuetext',$('amount').textContent);
@@ -1052,7 +1057,7 @@ function init(){
  window.addEventListener('resize',resize);
  if(window.ResizeObserver){const ro=new ResizeObserver(resize);ro.observe($('bench'));ro.observe($('glassA'))}
  if(vessel.complete)loadGlass();else vessel.onload=loadGlass;
- document.fonts?.ready.then(resize);changeMode(0)
+ document.fonts?.ready.then(resize);changeMode(1)
 }
 
 const escapeText=t=>t.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
@@ -1081,12 +1086,12 @@ function details(s){
 }
 function count(){ $('count').hidden=!journal.length;$('count').textContent=journal.length}
 function notebook(){
- dialog('Deney defteri','<div class="line"><button id="draft" class="subtle">'+icon('draft')+(state.hypothesis?'Hipotezimi aç':'Hipotez yaz')+'</button><button class="subtle" id="lookup">'+icon('table')+'Yoğunluk tablosu</button></div><p style="margin-top:1em">'+(journal.length?'Deneyler ve notlar bu sayfa açıkken saklanır.':'Tahminini belirtmek için kapta bir noktaya dokun. Bloğu bırakıp kamera düğmesiyle sonucu kaydet.')+'</p><div id="entries"></div>');
+ dialog('Deney defteri','<div class="line"><button id="draft" class="subtle">'+icon('draft')+(state.hypothesis?'Hipotezimi aç':'Hipotez seç')+'</button><button class="subtle" id="lookup">'+icon('table')+'Yoğunluk tablosu</button></div><p style="margin-top:1em">'+(journal.length?'Deneyler ve notlar bu sayfa açıkken saklanır.':'Tahminini belirtmek için kapta bir noktaya dokun. Bloğu bırakıp kamera düğmesiyle sonucu kaydet.')+'</p><div id="entries"></div>');
  click('draft',hypothesis);click('lookup',table);
  journal.forEach(({data:s,note},j)=>{
    const row=document.createElement('div');row.className='results';
-   row.innerHTML='<h3>'+titles[s.mode]+' · '+(j+1)+'. deney</h3>'+details(s)+'<textarea rows="2" maxlength="600" aria-label="Deney '+(j+1)+' yorumu" placeholder="Gözlemin hipotezini nasıl etkiledi?"></textarea><div class="line"><button class="subtle">Düzeneği aç</button><button class="subtle">'+(s.mode===0?'Karşılaştır':s.mode===1?'Uygula':'Başka karışım')+'</button></div>';
-   const field=row.querySelector('textarea');field.value=note;field.oninput=()=>journal[j].note=field.value;
+   row.innerHTML='<h3>'+titles[s.mode]+' · '+(j+1)+'. deney</h3>'+details(s)+'<div class="line"><button class="subtle">Düzeneği aç</button><button class="subtle">'+(s.mode===0?'Karşılaştır':s.mode===1?'Uygula':'Başka karışım')+'</button></div>';
+
    const [open,transfer]=row.querySelectorAll('button');
    open.onclick=()=>{dismiss();if(!s.mode)lab=clone(s);else if(s.mode===1)pair=clone(s);else project=clone(s);changeMode(s.mode)};
    transfer.onclick=()=>{
@@ -1109,9 +1114,9 @@ function save(){
  journal.push({data:clone(state),note:''});count();notebook()
 }
 function hypothesis(){
- dialog('Hipotezimiz','<p>Hangi özelliği değiştirirsek ne olmasını bekliyoruz? Nedenini sınıfça tartışın.</p><label for="statement">Eğer … ise … olur, çünkü …</label><textarea id="statement" rows="4" maxlength="450" placeholder="Sınıfın fikrini yaz."></textarea><p>Hipotezini sözlü de açıklayabilirsin. Kaydettiğin deneylerde o anki metin korunur.</p><button class="primary" id="acceptIdea">Deneye dön</button>');
- $('statement').value=state.hypothesis;
- click('acceptIdea',()=>{state.hypothesis=$('statement').value.trim();dismiss();paint(false,true)})
+ const opts=['Ağır olan batar','Büyük olan batar','Yoğunluğu sıvıdan büyük olan batar'];
+ dialog('Hipotezimiz','<p>Hangi fikri sınayalım?</p>'+opts.map((o,i)=>'<button class="choice" id="hyp'+i+'">'+(state.hypothesis===o?'✓ ':'')+o+'</button>').join(''))
+ opts.forEach((o,i)=>click('hyp'+i,()=>{state.hypothesis=o;dismiss();paint(false,true);tell(o+' · İki sıvıda dene.')}))
 }
 function table(){
  const rows=[...solids.slice(0,4),['Saf su',water],['Zeytinyağı',oil],['Özel blok',state.rhos[state.active]]];
@@ -1145,7 +1150,7 @@ function science(){
 click('hint',()=>dialog('İpucu','<p>Önce sıvının yoğunluğunu bul. Suda yüzen plastik yağda neden battı? Bloğun yoğunluğunu sıvınınkine yaklaştır ve ne olduğunu izle.</p><button id="weigh" class="subtle">Ölçümü incele</button>')||click('weigh',showMath));
 click('idea',hypothesis);click('book',notebook);click('table',table);click('save',save);
 click('more',()=>{
- dialog('Menü',[['teach','teach','Öğretmen rehberi'],['write','draft','Hipotez yaz'],['lookup','table','Yoğunluk tablosu'],['info','info','Deney ve model'],['reset','reset','Bu düzeneği sıfırla']].map(([id,ico,text])=>'<button class="choice" id="'+id+'">'+icon(ico)+text+'</button>').join(''),true);
+ dialog('Menü',[['teach','teach','Öğretmen rehberi'],['write','draft','Hipotez seç'],['lookup','table','Yoğunluk tablosu'],['info','info','Deney ve model'],['reset','reset','Bu düzeneği sıfırla']].map(([id,ico,text])=>'<button class="choice" id="'+id+'">'+icon(ico)+text+'</button>').join(''),true);
  click('teach',guide);click('write',hypothesis);click('lookup',table);click('info',science);
  click('reset',()=>{
   const i=state.mode;dismiss();

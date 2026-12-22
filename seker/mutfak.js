@@ -9,13 +9,16 @@ try{
  if(Array.isArray(a))rows=a
  if(Array.isArray(b))old=b
 }catch{permanent=false}
-const fields=()=>({q:$('question').value.trim(),f:$('factor').value,fixed:$('fixed').value.trim()})
+const fields=()=>({q:$('predict87').textContent,f:'',fixed:''})
+$('predict87').onclick=()=>$('pick87').showModal()
+$('pick87').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{if(i<3)$('predict87').textContent=b.textContent;$('pick87').close()})
+const canLog=()=>drop===0&&t>0&&(done()||Number($('alarm').value)>0&&!running&&Math.abs(t-Number($('alarm').value))<.01)
 const results=()=>pair.map(d=>C.state(d,t))
 const done=()=>results().every(x=>x.complete)
 function stop(){running=false;stamp=null;cancelAnimationFrame(raf)}
 function snap(){undo.push({pair,t,drop,trial});if(undo.length>60)undo.shift()}
 function setup(p){
- stop();snap();pair=p;t=0;trial=null;drop=-1;sync()
+ stop();snap();pair=p;t=0;trial=null;drop=-1;$('predict87').textContent='Tahmin';sync()
  note('Ayarlara bak. Birinde yalnız tek bir özelliği değiştir.')
 }
 function note(txt){$('msg').textContent=txt}
@@ -44,7 +47,7 @@ function contact(sugar){
 function stir(i){
  if(C.state(pair[i],t).complete)return
  contact(false);snap();pair=pair.map((c,k)=>i===k?C.stir(c,t):c)
- sync();note(drop>0?'AB'[i]+(pair[i].mix[0]?' · Şeker eklenince karıştırma başlayacak.':' · Kaşık seçimi kaldırıldı.'):t>0?'AB'[i]+' · '+fmt(t)+' s · '+differences():C.check(pair))
+ sync();note(drop>0?'AB'[i]+(pair[i].mix[0]?' · Şeker eklenince karıştırma başlayacak.':' · Kaşık seçimi kaldırıldı.'):t>0?'AB'[i]+' · '+Math.round(t)+' s · '+differences():C.check(pair))
 }
 panels.forEach((node,i)=>{
  node.append($('station').content.cloneNode(true))
@@ -152,11 +155,11 @@ function scene(){
 }
 function mass(x){return x>0&&x<.005?'< 0,01':x<5&&x>4.995?'> 4,99':fmt(x)}
 function meter(){
- $('time').textContent=fmt(t,1)+' s'
+ $('time').textContent=Math.round(t)+' s'
  results().forEach((z,i)=>{
   const panel=panels[i]
   panel.querySelector('.meters').textContent=drop<0?'Hazır · 5 g şeker':'Katı · '+mass(z.mass)+' g\nÇözünmüş · '+mass(z.dissolved)+' g'
-  panel.querySelector('.finish').textContent=z.complete?'Bitti · '+fmt(z.done)+' s':drop<0?'100 g su':drop>0?'Ekleniyor':pair[i].mix.length>1?'Kaşık · '+fmt(pair[i].mix.at(-1))+' s':'Çözünüyor'
+  panel.querySelector('.finish').textContent=z.complete?'Bitti · '+Math.round(z.done)+' s':drop<0?'100 g su':drop>0?'Ekleniyor':pair[i].mix.length>1?'Kaşık · '+fmt(pair[i].mix.at(-1))+' s':'Çözünüyor'
   const b=panel.querySelector('.mix');b.disabled=z.complete;if(z.complete){b.textContent='Tamamlandı';pressed(b,false)}
  })
  scene()
@@ -170,7 +173,7 @@ function sync(){
  })
  $('count').textContent=rows.length+old.length;$('undo').disabled=!undo.length;$('same').disabled=drop>=0
  $('run').textContent=running?'Duraklat':done()?'Yeniden':drop<0?'Şekeri ekle':'Sürdür'
- $('save').disabled=drop!==0||t===0;$('rate').textContent=rate+'×';pressed($('lens'),lens)
+ $('save').disabled=!canLog();$('predict87').disabled=drop>=0;$('rate').textContent='Hız '+rate+'×';pressed($('lens'),lens)
  $('lens').textContent=lens?'Tanecikleri gizle':'Tanecikleri göster';meter()
 }
 $('alarm').onchange=()=>{
@@ -190,9 +193,9 @@ function frame(now){
    return
   }
   t=Math.min(limit,t+dt*rate)
-  if(t>=limit){stop();sync();note('5 g şekerin çözünme süresi · '+results().map((z,i)=>'AB'[i]+' '+fmt(z.done)+' s').join(' · ')+' · '+differences());return}
+  if(t>=limit){stop();sync();note('5 g şekerin çözünme süresi · '+results().map((z,i)=>'AB'[i]+' '+Math.round(z.done)+' s').join(' · ')+' · '+differences());return}
  }
- meter();$('save').disabled=drop>0||t===0;raf=requestAnimationFrame(frame)
+ meter();$('save').disabled=!canLog();raf=requestAnimationFrame(frame)
 }
 function fresh(){return pair.map(c=>({...c,mix:[c.mix[0]]}))}
 $('run').onclick=()=>{
@@ -210,7 +213,7 @@ $('rate').onclick=()=>{rate=rate===1?4:rate===4?10:1;sync()}
 function desc(pair,t){
  return pair.map((c,i)=>{
   const z=C.state(c,t)
-  return 'AB'[i]+' · '+c.t+' °C · '+C.sugar[c.g]+' · '+(c.mix[0]?'karıştırarak':'durgun')+(c.mix.length>1?' · kaşık değişimi '+c.mix.slice(1).map(x=>fmt(x)+' s').join(', '):'')+'\n'+(z.complete?'Tamamı çözündü · '+fmt(z.done)+' s':mass(z.dissolved)+' g çözünmüş · '+mass(z.mass)+' g katı')
+  return 'AB'[i]+' · '+c.t+' °C · '+C.sugar[c.g]+' · '+(c.mix[0]?'karıştırarak':'durgun')+(c.mix.length>1?' · kaşık değişimi '+c.mix.slice(1).map(x=>fmt(x)+' s').join(', '):'')+'\n'+(z.complete?'Tamamı çözündü · '+Math.round(z.done)+' s':mass(z.dissolved)+' g çözünmüş · '+mass(z.mass)+' g katı')
  }).join('\n')
 }
 function check(){
@@ -218,35 +221,48 @@ function check(){
  return C.check(pair)+(f.f!==''&&k>=0&&Number(f.f)!==k?' Planındaki değişkenle düzenek farklı.':'')
 }
 function record(){
- if(drop!==0||!t)return
+ if(!canLog())return
  stop()
  const now=fields(),v=trial?{q:trial.q||now.q,f:trial.f||now.f,fixed:trial.fixed||now.fixed}:now
- rows.unshift({pair,t,v,report:[$('why').value.trim(),check()].filter(Boolean).join('\n')})
+ rows.unshift({pair:JSON.parse(JSON.stringify(pair)),t,v:{...v},report:[check()].filter(Boolean).join('\n')})
  try{localStorage.setItem(key,JSON.stringify(rows))}catch{permanent=false}
- $('why').value='';sync();note(permanent?'İki bardak tek kayıt olarak saklandı.':'Kayıt yalnızca bu oturumda saklandı.')
+ sync();note(permanent?'İki bardak tek kayıt olarak saklandı.':'Kayıt yalnızca bu oturumda saklandı.')
  $('modal').close()
 }
 function list(){
- $('current').textContent=drop===0?desc(pair,t)+'\n'+check():'Önce şekeri ekle ve ölçüm yap.'
- $('write').disabled=drop!==0||t===0
- $('memory').textContent=permanent?'Kayıtlar bu tarayıcıda saklanır.':'Kayıtlar yalnızca bu oturumda kalır.'
- $('rows').replaceChildren()
- rows.forEach(({pair:p,t:at,v,report},i)=>{
-  const a=el('article',['Deneme '+(rows.length-i)+' · '+fmt(at)+' s',v.q,v.f!==''?C.names[Number(v.f)]:'',v.fixed,desc(p,at),report].filter(Boolean).join('\n'))
-  const b=el('button','Bu ana dön');b.onclick=()=>{stop();snap();pair=p;t=at;drop=0;trial=v;$('question').value=v.q;$('factor').value=v.f;$('fixed').value=v.fixed;sync();note('Kaydedilen andasın.');$('modal').close()}
-  a.append(b);$('rows').append(a)
- })
- old.forEach(x=>$('rows').append(el('article',['Önceki deney',x.params,x.observation,x.note].filter(Boolean).join('\n'))))
+ const table=el('table')
+ table.innerHTML='<tr><th>Değişen</th><th>A</th><th>B</th><th>A süresi</th><th>B süresi</th></tr>'
+ for(const {pair:p,t:at,v} of rows){
+  const tr=table.insertRow(),k=C.variable(p)
+  const feature=c=>[c.t+' °C',C.sugar[c.g],c.mix.length>1?'Kaşık değişti':c.mix[0]?'Karıştı':'Durgun']
+  const end=c=>{const z=C.state(c,at);return z.complete?Math.round(z.done)+' s':Math.round(at)+' s · sürüyor'}
+  for(const value of [C.names[k]||C.check(p),...p.map(c=>feature(c)[k]||feature(c).join(' · ')),...p.map(end)])tr.insertCell().textContent=value
+  if(v?.q&&v.q!=='Tahmin')tr.cells[0].append(el('small',' · '+v.q))
+  const open=el('button','Getir')
+  open.setAttribute('aria-label','Bu ölçüme dön, '+Math.round(at)+' saniye')
+  tr.cells[0].append(open)
+  tr.onclick=()=>{stop();snap();pair=JSON.parse(JSON.stringify(p));t=at;drop=0;trial=v?{...v}:null;sync();$('modal').close()}
+ }
+ $('rows').replaceChildren(table)
+ $('memory').textContent=rows.length?'Satıra dokunarak denemeye dön.':'Ölçüm bitince kaydet.'
+ if(rows.length){
+  const {pair:p,t:at}=rows[0],k=C.variable(p),[a,b]=p.map(c=>C.state(c,at))
+  if(k>=0&&a.complete&&b.complete){
+    const diff=Math.round(a.done)-Math.round(b.done)
+    $('memory').textContent='Son çift · '+C.names[k]+' değişti. '+(diff?(diff>0?'B':'A')+' yaklaşık '+Math.abs(diff)+' s önce bitti.':'Süreler aynı saniyeye yuvarlandı.')
+  }
+ }
+ old.forEach(x=>$('rows').append(el('article',x.observation)))
 }
 function panel(help){
  stop();sync();$('head').textContent=help?'Şeker Mutfağı':'Deney defterim'
  $('book').hidden=help;$('guide').hidden=!help;if(!help)list();$('modal').showModal();$('modal').scrollTop=0
 }
 $('journal').onclick=()=>panel(false);$('help').onclick=()=>panel(true)
-$('save').onclick=$('write').onclick=record
+$('save').onclick=record
 $('close').onclick=$('resume').onclick=()=>$('modal').close()
 function resize(){const box=cv.getBoundingClientRect(),r=Math.min(window.devicePixelRatio||1,2);W=box.width;H=box.height;cv.width=Math.round(W*r);cv.height=Math.round(H*r);g.setTransform(r,0,0,r,0,0);scene()}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){stop();sync()}})
 window.addEventListener('resize',resize)
 if(typeof ResizeObserver!=='undefined')new ResizeObserver(resize).observe(cv)
-resize();sync();note('Her bardakta 100 g su var. Bir kaşığa dokun, sonra şekeri ekle.')
+resize();sync();note('Hangi bardakta şeker önce çözünür?')

@@ -56,12 +56,17 @@ function paint(){
  $('craft').style.left=pct(d.x);$('line').style.width=pct(d.x);$('time').value=Math.round(1000*t/Iz.duration(c))
  $('time').setAttribute('aria-valuetext',fmt(t)+' saniye')
  $('resist').hidden=d.v===0||!t
+ $('resist').textContent='← '+(c.m===3?'Hava direnci':wet?'Su direnci':'Sürtünme kuvveti')
+ $('resist').style.left=pct(clamp(d.x,4,36))
  $('go').textContent=playing?'Duraklat':d.end?'Yeniden':t>0?'Sürdür':'Bırak'
  $('save').disabled=!d.end
  let text
- if(!t&&!playing)text=wet?'Kapsülü sola ya da yukarı çek. 5 saniyede ne kadar yol alır?':'Bayrakta durabilir misin? Yayı veya kızağı sola çekip bırak.'
+ if(!t&&!playing)text=wet?'Kapsülü sola ya da yukarı çek. 5 saniyede ne kadar yol alır?':'Kızak hangi zeminde daha uzağa kayar?'
  else if(!d.end)text=(wet?'Akış kanalı':'Kayma deneyi')+' · '+Iz.describe(c)
- else if(wet)text='5 saniye doldu. Kapsül hâlâ hareket ediyor.'
+ else if(wet){
+   const delta=prev&&prev.m===c.m&&prev.v===c.v&&prev.w!==c.w?d.x-finish(prev).x:null
+   text=delta===null?'5 saniye doldu. Kapsül hâlâ hareket ediyor.':'5 s’de '+fmt(Math.abs(delta))+' m daha '+(delta>0?'fazla':'az')+' yol · Yalnız ön alan değişti.'
+ }
  else {
   const gap=d.x-target
   text=Math.abs(gap)>.5&&Math.abs(gap)<.505?'Sınırın hemen dışında. Gösterge yuvarlandı.':Math.abs(gap)<=.5?'Hedefte durdun! Başka bir zeminde de deneyebilirsin.':gap>0?'Hedefi '+fmt(gap)+' m geçtin.':'Hedefe '+fmt(-gap)+' m kaldı.'
@@ -201,7 +206,7 @@ mat.onkeydown=e=>{
 }
 function remember(){
  if(t<Iz.duration(c))return
- rows.unshift({c:{...c},prior:$('prior').value.trim(),target:fluid()?null:target})
+ rows.unshift({c:{...c},prior:'',target:fluid()?null:target})
  selected=rows.slice(0,2).map((x,i)=>i);persist();prev={...c};update()
  $('msg').textContent=persistent?'İz kaydedildi. Bir koşulu değiştir ve tekrar dene.':'İz bu oturumda saklanıyor.'
 }
@@ -213,7 +218,7 @@ function list(){
   pressed(pick,selected.includes(i))
   pick.setAttribute('aria-label','İz '+(rows.length-i)+' seç')
   pick.onclick=()=>{selected=selected.includes(i)?selected.filter(j=>j!==i):[...selected.slice(-1),i];list();div.children[i].firstChild.focus({preventScroll:true})}
-  bring.onclick=()=>{change(()=>{c={...r.c};target=flagPosition(r.target||target);prev={...c}});$('prior').value=r.prior||'';$('dialog').close()}
+  bring.onclick=()=>{change(()=>{c={...r.c};target=flagPosition(r.target||target);prev={...c}});$('dialog').close()}
   const end=finish(r.c)
   row.append(pick,el('span',Iz.describe(r.c)+'\n'+(r.c.m<3?'Durma yolu':'5 saniyede')+' · '+fmt(end.x)+' m · '+fmt(end.t)+' s'+(r.target?' · Hedef '+fmt(r.target)+' m':'')),bring);div.append(row)
  })
@@ -223,12 +228,11 @@ function list(){
  for(const l of legacy)$('notes').append(el('p',['Önceki araç deneyinden',l.params,l.observation,l.note].filter(Boolean).join('\n')))
  $('memory').textContent=persistent?'Notların bu tarayıcıda saklanır.':'Kayıtlar bu oturumda tutulur.'
 }
-$('write').onclick=()=>{
- const lines=['prior','rule','daily'].map(k=>$(k).value.trim()).filter(Boolean)
- if(!lines.length){$('rule').focus();return}
- notes.unshift([selected.map(i=>'İz '+(rows.length-i)).join(' ve '),...lines].filter(Boolean).join('\n'))
- persist();list();$('rule').value='';$('daily').value='';$('notes').scrollIntoView({block:'nearest'})
+for(const name of ['Fren yapıp durmak','Kutuyu zeminde itmek','Ayakkabıyla yürümek','Kayakta yavaşlamak']){
+ const b=el('button',name);$('cards').append(b)
+ b.onclick=()=>{const next=b.parentNode.id==='cards'?'easy':b.parentNode.id==='easy'?'hard':'cards';$(next).append(b)}
 }
+$('cards').before(el('p','Bir örneğe dokun. Yeniden dokunarak grubunu değiştir.'))
 function panel(help){stop();paint();$('tips').hidden=!help;$('book').hidden=help;$('header').textContent=help?'Kurtarma ekibi':'Deney defterim';if(!help)list();$('dialog').showModal();$('dialog').scrollTop=0}
 $('guide').onclick=()=>panel(true);$('journal').onclick=()=>panel(false)
 $('resume').onclick=$('close').onclick=()=>$('dialog').close()

@@ -2,10 +2,11 @@ const $=x=>document.getElementById(x),all=x=>[...document.querySelectorAll(x)]
 const D=document.querySelector('dialog'),days=all('.frames button'),panels=all('article'),cv=$('space')
 const number=(x,n=2)=>String(+x.toFixed(n)).replace('.',',')
 const times=x=>{const mins=Math.round(x*60);return Math.floor(mins/60)+' sa '+String(mins%60).padStart(2,'0')+' dk'}
-const angle=x=>x<=0?'Ufuk altında':number(x,2)+'°'
-const shadow=x=>x===null?'Ölçülemez':x===0?'0 m · Dik':x>99?'> 99 m':x>0&&x<.005?'< 0,5 cm':number(x)+' m'
+const angle=x=>x<=0?'Ufuk altında':number(x,0)+'°'
+const shadow=x=>x===null?'Ölçülemez':x===0?'0 cm · Dik':x<.005?'< 1 cm':Math.round(x*100)+' cm'
 const key='twin.year.v1'
-let pole=1,d=92,lat=41,tilt=Season.tilt,side=false,scale=0,target=0,scaleFrame,playFrame,playing=false
+let pole=1,d=0,lat=41,tilt=Season.tilt,side=false,scale=0,target=0,scaleFrame,playFrame,playing=false
+let show=false,slow=false
 let geometry=null,pointer=null,toast,saved=[],note='',hint=true
 try{let data=JSON.parse(localStorage.getItem(key));if(data&&Array.isArray(data.saved)){saved=data.saved;note=data.note||''}}catch{}
 const flash=msg=>{clearTimeout(toast);$('alert').textContent=msg;toast=setTimeout(()=>$('alert').textContent='',2900)}
@@ -26,8 +27,8 @@ function render(){
  z.halves.forEach((s,i)=>{
   const p=panels[i]
   p.querySelector('h3').textContent=lat===0?'Ekvator':number(lat)+'° '+(i?'Güney':'Kuzey')
-  p.querySelector('strong').textContent=p.classList.contains('closed')?'Tahminin ne?':!tilt?'Model · 0° eğim':s.season
-  p.querySelector('.data').innerHTML=p.classList.contains('closed')?'':['Gündüz','Öğle açısı','Gölge'].map((name,j)=>'<div><span>'+name+'</span><b>'+[times(s.hours),angle(s.angle),shadow(s.shadow===null?null:s.shadow*pole)][j]+'</b></div>').join('')
+  p.querySelector('strong').textContent=p.classList.contains('closed')?'Tahminin ne?':!show?'':!tilt?'Model · 0° eğim':s.season
+  p.querySelector('.data').innerHTML=p.classList.contains('closed')?'':['Gündüz','Güneş ışınlarının geliş açısı (öğle)','Gölge'].map((name,j)=>'<div><span>'+name+'</span><b>'+[times(s.hours),angle(s.angle),shadow(s.shadow===null?null:s.shadow*pole)][j]+'</b></div>').join('')
   SkyYear.station(p.querySelector('canvas'),s,pole)
   let shutter=p.querySelector('.shutter')
   if(!shutter){
@@ -50,12 +51,14 @@ $('axis').onclick=()=>viewAxis(true)
 $('orbit').onclick=()=>viewAxis(false)
 $('go').onclick=()=>{
  if(playing){stop();return}
- playing=true;hint=false;const start=performance.now(),day=d
+ playing=true;hint=false;let next=performance.now()+100,n=0
  $('go').innerHTML='<svg><use href="#pause"/></svg>Duraklat'
  function play(now){
-  const n=Math.min(365,Math.floor((now-start)/52))
   if(!playing)return
-  if(Season.norm(day+n)!==d){d=Season.norm(day+n);render()}
+  if(now>=next){
+   n++;d=Season.norm(d+1);render()
+   next=now+(Season.dates.includes(d)?2000:slow?110:52)
+  }
   if(n===365)stop();else playFrame=requestAnimationFrame(play)
  }
  playFrame=requestAnimationFrame(play)
@@ -88,7 +91,15 @@ cv.onlostpointercapture=()=>pointer=null
 $('pole').onchange=e=>{stop();pole=+e.target.value;render()}
 $('lat').onchange=e=>{stop();lat=+e.target.value;render()}
 $('tilt').onchange=e=>{stop();tilt=+e.target.value;render();if(tilt!==Season.tilt)flash(tilt===0?'Eğiklik yok. Haziran ile aralığı karşılaştır.':'35° eğiklik varsayımsal. Dünya’nın eğikliği yaklaşık 23,44°.')}
-$('reset').onclick=()=>{hint=true;$('pole').value=pole=1;d=92;$('lat').value=lat=41;$('tilt').value=tilt=Season.tilt;viewAxis(false);flash('')}
+function setOptions(){
+ $('names').textContent=show?'Mevsimleri gizle':'Mevsimleri göster'
+ $('names').setAttribute('aria-pressed',show)
+ $('rate').textContent=slow?'Yavaş':'Normal'
+ $('rate').setAttribute('aria-pressed',slow)
+}
+$('names').onclick=()=>{show=!show;setOptions();render()}
+$('rate').onclick=()=>{slow=!slow;setOptions()}
+$('reset').onclick=()=>{show=slow=false;setOptions();panels.forEach(p=>p.classList.remove('closed'));hint=true;$('pole').value=pole=1;d=0;$('lat').value=lat=41;$('tilt').value=tilt=Season.tilt;viewAxis(false);flash('')}
 function modal(name,html){stop();$('heading').textContent=name;$('body').innerHTML=html;D.showModal();D.scrollTop=0}
 $('close').onclick=()=>D.close()
 D.onclick=e=>{const b=D.getBoundingClientRect();if(e.target===D&&(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom))D.close()}
@@ -107,7 +118,7 @@ function direction(s,length=pole){
  if(s.shadow===null)return 'Güneş yok'
  if(s.shadow===0)return '0 cm'
  const cm=100*s.shadow*length
- return (cm>9900?'> 9 900':cm<.05?'< 0,05':number(cm,1))+' cm '+(s.side<0?'K':'G')
+ return (cm<.5?'< 1':Math.round(cm))+' cm '+(s.side<0?'K':'G')
 }
 function weekTable(){
  const series=Season.week(d,lat,tilt)
@@ -123,9 +134,19 @@ $('bookBtn').onclick=()=>{
   const z=Season.view(a.d,a.lat,a.tilt)
   return '<button class="measure"><b>'+Season.dayName(a.d)+' · '+number(a.lat)+'° enlem · '+number(a.tilt)+'° eğiklik · '+number(a.pole??1)+' m çubuk</b>'+z.halves.slice(0,a.lat?2:1).map((s,i)=>'<span>'+(a.lat===0?'Ekvator':i?'Güney':'Kuzey')+' · '+times(s.hours)+' · '+angle(s.angle)+' · '+direction(s,a.pole??1)+'</span>').join('')+'</button>'
  }).join('')
- modal('Defterim','<button id="week">7 gün izle · '+Season.dayName(d)+'</button><p>'+(rows?'Gündüz süresi, öğle açısı ve gölge boyu. Bir kayda dokunarak o güne dön. Son 20 tarih saklanır.':'Haziran ve aralıkta “Ölçümü al” düğmesiyle iki gözlem kaydet.')+'</p><b>Aynı tarihte iki yarım küre nasıl farklı ışık alıyor? Eksen eğikliği sıfır olsaydı ne değişirdi?</b><textarea rows="2" aria-label="Çıkarımım" placeholder="Ölçümlerime göre…"></textarea>'+rows)
+ modal('Defterim','<button id="week">7 gün izle · '+Season.dayName(d)+'</button><p>'+(rows?'Gündüz süresi, öğle açısı ve gölge boyu. Bir kayda dokunarak o güne dön. Son 20 tarih saklanır.':'Haziran ve aralıkta “Ölçümü al” düğmesiyle iki gözlem kaydet.')+'</p><b>Aynı tarihte iki yarım küre nasıl farklı ışık alıyor? Eksen eğikliği sıfır olsaydı ne değişirdi?</b>'+rows)
  $('week').onclick=weekTable
- const field=document.querySelector('textarea');field.value=note;field.oninput=()=>{note=field.value;persist()}
+ const first=saved[0],other=first&&saved.find(a=>a.lat===first.lat&&a.tilt===first.tilt&&(a.pole??1)===(first.pole??1)&&a.d!==first.d)
+ if(other){
+  const a=Season.view(other.d,other.lat,other.tilt),b=Season.view(first.d,first.lat,first.tilt)
+  const line=document.createElement('p')
+  line.textContent='Aynı istasyonlar · '+Season.dayName(other.d)+' → '+Season.dayName(first.d)+' · '+b.halves.slice(0,first.lat?2:1).map((h,i)=>{
+   const diff=Math.round(60*h.hours)-Math.round(60*a.halves[i].hours)
+   return (first.lat?(i?'Güney':'Kuzey'):'Ekvator')+' gündüzü '+(diff?Math.abs(diff)+' dk '+(diff>0?'uzadı':'kısaldı'):'aynı sürede')
+  }).join(' · ')
+  $('week').after(line)
+ }
+
  all('.measure').forEach((b,i)=>b.onclick=()=>{const a=saved[i];d=a.d;pole=a.pole??1;$('pole').value=pole===.5?'.5':pole;$('tilt').value=tilt=a.tilt;$('lat').value=lat=a.lat;hint=false;D.close();viewAxis(a.side)})
 }
 $('count').textContent=saved.length

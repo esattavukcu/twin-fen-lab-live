@@ -73,7 +73,7 @@ header #soundFx[aria-pressed=false]{background:#fbd69012;border-color:#fbd69048;
 @media(max-width:510px){header .brand svg{display:none}header #flow{padding-inline:4px}header #book{gap:3px}header #flow .icon{display:none}}
  @media(max-width:419px){header #flow .icon{display:block}header #flow span{display:none}header #flow{justify-content:center}header #count{display:none}}
  @media(max-width:353px){header #full{display:none}}
-</style><style>#baseline{text-align:center;color:#a7e9df;font-size:clamp(12px,1.06vw,19px);line-height:1.15;margin:0 0 .38em;font-variant-numeric:tabular-nums}#lastRun{color:#99f3e6}#toast{min-width:0;width:max-content;max-width:94%}</style><style>@media(min-width:1100px) and (min-height:640px){#homes,#parts,#choices,.piece{gap:8px}.groups button{padding-inline:.55rem}}</style><link rel="stylesheet" href="../tahta.css?v=69"><style>#homes button{white-space:nowrap}#homes #twinHome{padding:0 .28rem;font-size:.9rem;border:1px dashed #7cefdc;color:#97ffed;flex:0 0 auto}</style></head><body><main id="main"><header><div class="brand"><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M4 21L22 5l18 16m-32-1v17h28V20" fill="none" stroke="#7df4e1" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M17 29q-4-4 0-8m10 8q-4-4 0-8m-5 8q-4-5 0-11" fill="none" stroke="#ffd476" stroke-width="3" stroke-linecap="round"/></svg>Isı Atölyesi<small>Isı yalıtımı</small></div><nav><button id="flow" aria-label="Isı akışı" title="Isı akışı" data-icon="light"><span>Isı akışı</span></button><button id="book" aria-label="Deney defteri" data-icon="note"><span class="optional">Deneyler</span><span id="count">0</span></button><button id="teach" data-icon="teacher" aria-label="Öğretmen rehberi"><span class="optional">Öğretmen</span></button><button id="reset" class="square" data-icon="reset" aria-label="Sıfırla" title="Sıfırla"></button><button id="full" class="square" aria-label="Tam ekran" title="Tam ekran" data-icon="full"></button></nav></header><div class="arena" id="valley">
+</style><style>#baseline{text-align:center;color:#a7e9df;font-size:clamp(12px,1.06vw,19px);line-height:1.15;margin:0 0 .38em;font-variant-numeric:tabular-nums}#lastRun{color:#99f3e6}#toast{min-width:0;width:max-content;max-width:94%}</style><style>@media(min-width:1100px) and (min-height:640px){#homes,#parts,#choices,.piece{gap:8px}.groups button{padding-inline:.55rem}}</style><link rel="stylesheet" href="../tahta.css?v=88"><style>#homes button{white-space:nowrap}#homes #twinHome{padding:0 .28rem;font-size:.9rem;border:1px dashed #7cefdc;color:#97ffed;flex:0 0 auto}</style></head><body><main id="main"><header><div class="brand"><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M4 21L22 5l18 16m-32-1v17h28V20" fill="none" stroke="#7df4e1" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M17 29q-4-4 0-8m10 8q-4-4 0-8m-5 8q-4-5 0-11" fill="none" stroke="#ffd476" stroke-width="3" stroke-linecap="round"/></svg>Isı Atölyesi<small>Isı yalıtımı</small></div><nav><button id="flow" aria-label="Isı akışı" title="Isı akışı" data-icon="light"><span>Isı akışı</span></button><button id="book" aria-label="Deney defteri" data-icon="note"><span class="optional">Deneyler</span><span id="count">0</span></button><button id="teach" data-icon="teacher" aria-label="Öğretmen rehberi"><span class="optional">Öğretmen</span></button><button id="reset" class="square" data-icon="reset" aria-label="Sıfırla" title="Sıfırla"></button><button id="full" class="square" aria-label="Tam ekran" title="Tam ekran" data-icon="full"></button></nav></header><div class="arena" id="valley">
 <div class="weather"><button id="winter" data-icon="ice">Kış</button><label for="out">Dışarısı <b id="outNum" class="value"></b></label><input type="range" id="out" min="-15" max="40" step="1" value="-5"><button id="summer" data-icon="sun">Yaz</button></div>
 <div class="pair" id="pair"></div>
 <div id="toast" role="status" hidden></div>
@@ -294,7 +294,7 @@ function clock(t){const m=Math.round(t*60);return Math.floor(m/60)+' sa '+String
 
 
 const colors=['#ffcc73','#75ffe1'],letters=['A','B'],copy=x=>JSON.parse(JSON.stringify(x)),temp=t=>num(t)+' °C';
-let homes=[house(),house(3)],out=-5,hour=0,active=1,part=0,running=false,showFlow=false,frame=0,last=0,records=[],weather='winter';
+let homes=[house(),house()],out=-5,hour=0,active=1,part=0,running=false,showFlow=false,frame=0,last=0,records=[],weather='winter';
 $('valley').style.setProperty('--outdoors','url('+pics.scenery+')');
 function tile(k,windowPane){
  if(!windowPane)return '<img class="sample" src="'+pics['sample'+k]+'" alt="" draggable="false">';
@@ -344,7 +344,7 @@ btn('twinHome',()=>{
 })
 function forecast(){
  const s=previousRun;
- $('baseline').textContent=s?'Önceki · '+s.out+' °C · '+clock(s.hour)+' · '+letters.map((l,i)=>l+' '+temp(estimate(s.homes[i],s.out,s.hour).temp)).join(' / '):'İki evin başlangıcı · 22 °C';
+ $('baseline').textContent=s?'Önceki · '+s.out+' °C · '+clock(s.hour)+' · '+letters.map((l,i)=>l+' '+temp(estimate(s.homes[i],s.out,s.hour).temp)).join(' / '):'Hangi duvar evi daha uzun süre sıcak tutar? · İki evde de ısıtıcı kapalı · 22 °C';
 }
 function choose(i,j){active=i;part=j;design()}
 function design(){
@@ -372,14 +372,14 @@ function arrows(i,result){
  const len=138+Math.min(210,Math.abs(power)*.11),w=12+Math.min(32,Math.abs(power)*.018);
  str+='<g transform="translate('+x+' '+y+') rotate('+(a+(dir<0?180:0))+')"><path d="M'+(-len/2)+' '+(-w/2)+'H'+(len/2-55)+'v-30L'+(len/2)+' 0L'+(len/2-55)+' '+(w/2+30)+'v-30H'+(-len/2)+'Z" fill="#ff944b" stroke="#562407" stroke-width="6" stroke-linejoin="round"/></g>'
  }
- arrow(73,901,180,result.flows[0]);arrow(383,297,-128,result.flows[1]);return str
+ arrow(73,901,180,result.flows[0]);arrow(383,297,-128,result.flows[1]);arrow(1200,822,0,result.flows[2]);return str
 }
 function update(){forecast();
  $('clock').textContent=clock(hour);$('hours').value=Math.round(hour*60);$('hours').setAttribute('aria-valuetext',clock(hour));$('outNum').textContent=out+' °C';
  for(let i=0;i<2;i++){
  let result=estimate(homes[i],out,hour);$('temp'+i).textContent=temp(result.temp);
  $('arrows'+i).innerHTML=arrows(i,result);$('loss'+i).hidden=!showFlow;
- $('loss'+i).textContent=(out===T0?'Net akış yok':(out<T0?'Isı kaybı ':'Isı kazanımı ')+num(Math.abs(result.energy))+' kWh')
+ $('loss'+i).textContent=(out===T0?'Net akış yok':(out<T0?'Isı dışarı akıyor':'Isı içeri akıyor'))
  }
  if(!running)$('start').innerHTML=icon('play')+(hour===12?'Tekrar':hour===0?'Başlat':'Devam')
 }
@@ -394,7 +394,7 @@ btn('start',()=>{if(running)return stop();if(hour>=12)hour=0;if(weather==='winte
 btn('end',()=>{hour=12;stop()});
 btn('flow',()=>{showFlow=!showFlow;press('flow',showFlow);update()});
 function reset(){previousRun=null;labSound.hush('wind');
- stop();homes=[house(),house(3)];active=1;part=0;out=-5;weather='winter';hour=0;showFlow=false;press('flow',false);design()
+ stop();homes=[house(),house()];active=1;part=0;out=-5;weather='winter';hour=0;showFlow=false;press('flow',false);design()
 }
 btn('reset',reset);reset();
 function snapshot(){hour=Math.round(hour*60)/60;update();return copy({homes,hour,out,weather})}
@@ -442,8 +442,8 @@ function compareDesign(first,last){
  if(changes.length!==1)return changes.length+' özellik değişti. Tek etkiyi ayırmak için diğerlerini sabit tut.'
  if(!last.hour||last.out===22)return 'Sıcaklık farkı veya geçen süre sıfır. Bu deney yalıtımları ayırt edemez.'
  const [i,what]=changes[0],read=s=>estimate(s.homes[i],s.out,s.hour).temp
- const diff=Math.abs(read(first)-22)-Math.abs(read(last)-22)
- return letters[i]+' evi · '+what+' değişti. '+temp(read(first))+' → '+temp(read(last))+'. '+(Math.abs(diff)<.05?'Fark 0,05 °C’den küçük.':('Başlangıç sıcaklığından '+temp(Math.abs(diff))+(diff>0?' daha az':' daha fazla')+' uzaklaştı.'))
+ const diff=Math.abs(+read(first).toFixed(1)-22)-Math.abs(+read(last).toFixed(1)-22)
+ return letters[i]+' evi · '+what+' değişti. '+temp(read(first))+' → '+temp(read(last))+'. '+(Math.abs(diff)<.05?'İki okuma aynı onda bir dereceye yuvarlandı.':('Başlangıç sıcaklığından '+temp(Math.abs(diff))+(diff>0?' daha az':' daha fazla')+' uzaklaştı.'))
 }
 const notes=new WeakMap()
 function book(){
@@ -451,13 +451,14 @@ function book(){
  if(!records.length)$('list').textContent='Henüz kayıt yok.';
  records.forEach((s,i)=>{
  const item=document.createElement('div');item.className='entry';item.innerHTML='<div class="row"><h3>'+clock(s.hour)+' · Dışarısı '+s.out+' °C</h3><div class="group"><button>Geri yükle</button><button>Sil</button></div></div>'+summary(s);
+ const readings=s.homes.map(h=>+estimate(h,s.out,s.hour).temp.toFixed(1))
+ const gap=readings[1]-readings[0],line=document.createElement('p')
+ line.textContent='A ve B · '+(Math.abs(gap)<.05?'Göstergeler aynı sıcaklığı gösteriyor.':(gap>0?'B':'A')+' evi '+temp(Math.abs(gap))+' daha sıcak.')+(s.out>T0?' Dışarısı daha sıcak. Hangi ev daha az ısı aldı?':s.out<T0?' Hangi ev daha az ısı kaybetti?':'')
+ item.append(line)
  if(records[i+1]){
  const evidence=document.createElement('p');evidence.textContent='Önceki kayıtla karşılaştırma · '+compareDesign(records[i+1],s);item.append(evidence)
  }
- const reason=document.createElement('textarea');reason.style.cssText='font:inherit;background:#142942;color:white;border:1px solid #587883;border-radius:12px;width:100%;padding:.6em;margin-top:.6em;user-select:text'
- reason.placeholder='Neyi neden değiştirdim? Kararımı hangi sıcaklık ölçümü destekliyor?'
- reason.setAttribute('aria-label','Tasarım gerekçesi');reason.value=notes.get(s)||'';reason.oninput=()=>notes.set(s,reason.value)
- item.append(reason);$('list').append(item);
+ $('list').append(item);
  item.querySelector('button').onclick=()=>{previousRun=null;({homes,out,weather,hour}=copy(s));closeModal();design()};
  item.querySelector('button:last-child').onclick=()=>{records.splice(i,1);$('count').textContent=records.length;closeModal();book()}
  })
@@ -470,7 +471,7 @@ btn('book',book);btn('snap',()=>{
 });
 btn('teach',()=>modal('Öğretmen rehberi',`<h3>5. sınıf · FB.5.5.6</h3>
 <p>Öğrenci ısı yalıtımı için bir model önerir, deneyden elde ettiği kanıtla tasarımını geliştirir. Malzemeleri karşılaştırmak FB.5.5.5 kazanımını da destekler.</p>
-<h3>İki ev, tek değişken</h3><p>İki ev 22 °C’de başlar. İlk durumda yalnızca B evinin duvarında 5 cm köpük levha vardır. Başlat’a dokun. Sıcaklıkları karşılaştırıp sonucu kaydet. B’nin duvarını aynı kalınlıkta ahşapla kapla. Grafikte aynı saate bak. Bir deneyi yeniden açmak için Deneyler’i kullan.</p>
+<h3>İki ev, tek değişken</h3><p>İki ev 22 °C’de başlar. İkisi de kaplamasız. B evine 5 cm köpük levha tak. Başlat’a dokun. Sıcaklıkları karşılaştırıp sonucu kaydet. B’nin duvarını aynı kalınlıkta ahşapla kapla. Grafikte aynı saate bak. Bir deneyi yeniden açmak için Deneyler’i kullan.</p>
 <h3>Yalıtım yazın da işe yarar</h3><p>Yaz’ı seç ve ısı akışını aç. Sıcak ortamdan serin eve enerji aktarılır. Dışarıyı 22 °C’ye getir. Sıcaklık farkı sıfırsa net ısı geçişi de sıfırdır. Yalıtım ısı üretmez, ısı geçişini yavaşlatır.</p>
 <h3>Kendi modelini geliştir</h3><p>Evlerin üzerindeki dairelere dokun. Duvarı, çatıyı ve camı ayrı ayrı değiştir. Seçtiğin kaplamanın kalınlığını ayarla. Koşul değişince iki ev de 22 °C’den yeniden başlar. Önceki deneyi grafikte görebilirsin. Zamanı ileri geri kaydırarak karşılaştırabilirsin.</p>
 <details><summary>Modelin sınırları ve kaynaklar</summary><p>Bu sayılar öğretim amaçlı örneklerdir. İki evde ısıtıcı, soğutucu, doğrudan güneş kazancı ve iç ısı kaynağı yoktur. Hava sabit sıcaklıktadır. Mevsim görseli yalnızca dış sıcaklık seçimini temsil eder. Çatı ve duvardaki oklar o andaki ısı akışının yönünü ve yaklaşık büyüklüğünü gösterir. Evlerin altında başlangıçtan itibaren aktarılan toplam enerji kWh cinsinden gösterilir. Bu değer çizilmeyen diğer geçişleri de içerir.</p>

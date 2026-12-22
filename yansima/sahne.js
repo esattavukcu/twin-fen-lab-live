@@ -66,6 +66,9 @@ function paint(){
  }
  if(s.scale){
   for(let j=-90;j<=90;j+=5)segment(point(s.r+j,.29),point(s.r+j,j%10 ? .307 : .33),'#e3eeffbb',j%10?1:2)
+  g.save();g.fillStyle='#f6f8ff';g.font='bold '+Math.max(15,S*.035)+'px sans-serif';g.textAlign='center'
+  for(let j=-90;j<=90;j+=30)g.fillText(Math.abs(j)+'°',...point(s.r+j,.362))
+  g.restore()
   if(s.reveal&&z.inc){
    for(const [a,col] of [[s.a,gold],[z.out,mint]]){
     g.beginPath();g.arc(x,y,.206*S,A.rad(Math.min(a,s.r)-90),A.rad(Math.max(a,s.r)-90))
@@ -88,7 +91,7 @@ function paint(){
  const head=point(s.a,.468)
  beam(head,o,gold)
  if(s.reveal){
-  const len=aim&&z.hit ? .548 : z.inc===0 ? .468 : radius(z.out)
+  const len=aim&&s.reveal&&z.hit ? .548 : z.inc===0 ? .468 : radius(z.out)
   beam(o,point(z.out,len),mint)
   tip(z.out,.375,mint)
  }
@@ -97,10 +100,10 @@ function paint(){
  if(aim){
   const mid=point(s.star,.548),size=S*.193
   g.save();g.translate(...mid)
-  if(z.hit){g.shadowBlur=38;g.shadowColor='#ffca34'}
+  if(s.reveal&&z.hit){g.shadowBlur=38;g.shadowColor='#ffca34'}
   if(star.naturalWidth)g.drawImage(star,-size/2,-size/2,size,size)
-  g.beginPath();g.arc(0,0,.548*S*Math.sin(A.rad(4)),0,2*Math.PI);g.strokeStyle=z.hit?'#fffcaa':'#553d18';g.lineWidth=2;g.stroke()
-  if(z.hit){g.fillStyle='#fffac4';g.fill()}
+  g.beginPath();g.arc(0,0,.548*S*Math.sin(A.rad(4)),0,2*Math.PI);g.strokeStyle=s.reveal&&z.hit?'#fffcaa':'#553d18';g.lineWidth=2;g.stroke()
+  if(s.reveal&&z.hit){g.fillStyle='#fffac4';g.fill()}
   g.restore()
  }
  g.save();g.translate(...head);g.rotate(A.rad(s.a+90))
@@ -118,15 +121,15 @@ function paint(){
  $('star').disabled=!!s.fixed&&aim
  $('trace').hidden=draw||aim;press($('trace'),!!visible);$('trace').textContent=visible?'İzi sil':'İzi tut'
  $('student').hidden=!draw;$('deco').hidden=!aim;$('align').hidden=aim
- $('special').hidden=!draw||s.guess===null;$('special').disabled=s.guess===null
- $('special').textContent=s.reveal?'Tekrar çiz':'Tahminimi sına'
+ $('special').hidden=!aim&&(!draw||s.guess===null);$('special').disabled=!aim&&s.guess===null
+ $('special').textContent=aim?(s.reveal?'Işığı gizle':'Işığı gönder'):s.reveal?'Tekrar çiz':'Tahminimi sına'
  $('angle').max=aim?-15:60;$('angle').value=s.a;$('mirror').value=s.r;$('guess').value=s.guess??0;$('star').value=s.star
  $('undo').disabled=!prior.length;$('count').textContent=rows.length+old.length;$('save').disabled=!s.reveal
- $('message').textContent=draw&&!s.reveal?(s.guess===null?'Yansıyan ışının geçeceğini düşündüğün noktaya dokun.':'Mor çizgi senin. “Tahminimi sına”ya dokun.'):aim?(z.hit?'Yıldız yandı! Aynı hedef için başka bir düzenek kurmayı dene.':'Yıldızı taşı. Feneri veya aynayı döndürerek ışını merkez halkasına getir.'):!z.inc?'Dik gelişte iki yol çakışır. Oklar karşıt yönleri gösterir.':draw?(s.guess===z.out?'Tahminin ve yansıyan ışın çakıştı.':'Mor tahminini turkuaz ışınla karşılaştır.'):'Feneri veya aynanın uçlarını sürükle. Ayna dönerken normal nasıl değişiyor?'
+ $('message').textContent=draw&&!s.reveal?(s.guess===null?'Yansıyan ışının geçeceğini düşündüğün noktaya dokun.':'Mor çizgi senin. “Tahminimi sına”ya dokun.'):aim&&!s.reveal?'Feneri ayarla ve ışığı gönder.':aim?(s.reveal&&z.hit?'Yıldız yandı! Aynı hedef için başka bir düzenek kurmayı dene.':'Yıldızı taşı. Feneri veya aynayı döndürerek ışını merkez halkasına getir.'):!z.inc?'Dik gelişte iki yol çakışır. Oklar karşıt yönleri gösterir.':draw?(s.guess===z.out?'Tahminin ve yansıyan ışın çakıştı.':((s.guess-s.r)*(s.a-s.r)>0?'Mor çizgi gelen ışınla normalin aynı tarafında. Normalin iki yanını karşılaştır.':'İki ışın arasındaki fark '+Math.abs(s.guess-z.out)+'°. Normalden başlayıp tekrar ölç.')):'Feneri veya aynanın uçlarını sürükle. Ayna dönerken normal nasıl değişiyor?'
  if(aim&&s.fixed){
-   if(z.hit&&!s.trace)s.trace={a:s.a,r:s.r,star:s.star,mode:2}
+   if(s.reveal&&z.hit&&!s.trace)s.trace={a:s.a,r:s.r,star:s.star,mode:2}
    const first=s.trace
-   $('message').textContent=!first?'Hedef kilitli. Şimdi fener ve aynayla yıldızı yak.':z.hit&&Math.abs(s.a-first.a)>=6&&Math.abs(s.r-first.r)>=3?'İki ayrı düzenekle aynı hedefi aydınlattın.':'İlk isabetin izini tuttuk. Fener ve aynayı çevirip başka bir yoldan ulaş.'
+   $('message').textContent=!first?'Hedef kilitli. Şimdi fener ve aynayla yıldızı yak.':s.reveal&&z.hit&&Math.abs(s.a-first.a)>=6&&Math.abs(s.r-first.r)>=3?'İki ayrı düzenekle aynı hedefi aydınlattın.':'İlk isabetin izini tuttuk. Fener ve aynayı çevirip başka bir yoldan ulaş.'
  }else if(visible){
   const old=A.ray(before)
   $('message').textContent=(before.a===s.a?'Fener sabit. ':before.r===s.r?'Ayna sabit. ':'İki ayar değişti. ')+(s.scale?'Gelme açısı '+old.inc+'° → '+z.inc+'°. Yansıyan ışının yönü '+Math.abs(z.out-old.out)+'° değişti.':'Kesikli çizgiler ilk konumu gösteriyor.')
@@ -173,7 +176,7 @@ for(const [id,k] of [['angle','a'],['mirror','r'],['guess','guess'],['star','sta
 $('trace').onclick=()=>change(()=>{s.trace=s.trace?null:{a:s.a,r:s.r,star:s.star,mode:0}})
 $('free').onclick=()=>change(()=>s={...s,mode:0,guess:null,reveal:true,fixed:false,trace:null})
 $('draw').onclick=()=>change(()=>s={...s,mode:1,fixed:false,trace:null,guess:null,reveal:false})
-$('aim').onclick=()=>change(()=>s={...s,a:Math.min(-15,s.a),mode:2,fixed:false,trace:null,guess:null,reveal:true})
+$('aim').onclick=()=>change(()=>s={...s,a:Math.min(-15,s.a),mode:2,fixed:false,trace:null,guess:null,reveal:false})
 $('pinStar').onclick=()=>change(()=>{s.fixed=!s.fixed;s.trace=null})
 $('toggle').onclick=()=>change(()=>s.scale=!s.scale)
 $('align').onclick=()=>change(()=>s=A.move(s,'a',s.r))
@@ -193,7 +196,7 @@ function diagram(q){
  if(q.guess!==null)line(q.guess,0,53,purple,true)
  return svg
 }
-function describe(q){const z=A.ray(q);return 'Gelme '+z.inc+'° · Yansıma '+z.ref+'°\nAyna eğimi '+q.r+'°'+(q.guess!==null?' · Tahmin '+Math.abs(q.guess-q.r)+'°':'')}
+function describe(q){const z=A.ray(q);return 'Gelme '+z.inc+'° · Yansıma '+z.ref+'°\nAyna eğimi '+q.r+'°'+(q.guess!==null?' · Tahmin '+Math.abs(q.guess-q.r)+'° · Işınlar arası fark '+Math.abs(q.guess-z.out)+'°':'')}
 function list(){
  const div=$('rows');div.replaceChildren()
  rows.forEach(({q,idea},i)=>{
@@ -217,7 +220,7 @@ $('save').onclick=()=>{
  $('message').textContent=storage?'Çizim ve açı çifti kaydedildi. Yeni bir geliş yönü dene.':'Ölçüm yalnızca bu oturumda saklanıyor.'
 }
 $('write').onclick=()=>{
- const txt=$('comment').value.trim();if(!txt){$('comment').focus();return}
+ const txt=$('comment').value.trim();
  comments.unshift([...selection.map(i=>'#'+(rows.length-i)+' · '+describe(rows[i].q)),txt].join('\n'))
  store();selection=[];$('comment').value='';list();$('notes').scrollIntoView({block:'nearest'})
 }

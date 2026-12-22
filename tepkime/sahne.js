@@ -61,7 +61,7 @@ g('track').onclick=()=>{tracking=!tracking;redraw(tracking?'Numaralar aynı renk
 g('example').onclick=()=>txt('hint','Her su molekülünde iki hidrojen ve bir oksijen var. İki molekül için kaç çift gerekir?')
 g('clearChoice').onclick=()=>{chosen=[];redraw()}
 g('undo').onclick=()=>{groups=past.pop();chosen=[];redraw()}
-let collected=false;g('bag').onclick=()=>{if(done&&bottle.vent){collected=!collected;weigh(1)}}
+let predicted88='',collected=false;g('bag').onclick=()=>{if(done&&bottle.vent){collected=!collected;weigh(1)}}
 function weigh(t){
  const r=Boncuk.weigh(bottle,t)
  txt('start',massText(r.start));const both=done&&bottle.vent&&collected
@@ -72,19 +72,24 @@ function weigh(t){
  g('bag').hidden=!done||!bottle.vent;press('bag',both);txt('bag',both?'Torbayı kefeden al':'Gaz torbasını kefeye koy')
  g('scale').classList.toggle('included',both)
  txt('end',done?massText(r.left):'—');txt('lost',done?massText(r.escaped):'—')
+ for(const id of ['end','lost'])g(id).parentElement.hidden=!done
+ g('gas').hidden=!done
+ g('predict').hidden=!!(done||animation)
+ for(const b of g('predict').children)b.onclick=()=>{for(const v of g('predict').children)v.setAttribute('aria-pressed',v===b)}
  txt('gas',both?'Kap + gaz torbası':bottle.vent?'Gaz çıkışı açık':'Gaz içeride')
  g('port').hidden=bottle.vent
  txt('amount','Karbonat · '+bottle.portion+' ölçek')
  press('closed',!bottle.vent);press('vent',bottle.vent)
- txt('explain',done?both?'İkisini birlikte tarttın. İlk değerden farkı ne?':bottle.vent?'Gaz ayrı bir sanal torbada. Boş torbanın darası alındı.':'Gaz da terazinin üzerinde. Aynı miktarla çıkışı açıp dene.':animation?'Kabarcıkları ve göstergeyi izle.':'Tartım nasıl değişir? Önce tahminini deftere yaz.')
+ txt('explain',done?both?'İkisini birlikte tarttın. İlk değerden farkı ne?':bottle.vent?'Gaz ayrı bir sanal torbada. Boş torbanın darası alındı.':'Gaz da terazinin üzerinde. Aynı miktarla çıkışı açıp dene.':animation?'Kabarcıkları ve göstergeyi izle.':'Karışınca kefedeki kütle nasıl değişir?')
  status()
 }
-function clear(){collected=false;
+function clear(){collected=false;predicted88='';
  cancelAnimationFrame(animation);animation=0;done=false;g('foam').replaceChildren()
 }
-function setup(fields){clear();Object.assign(bottle,fields);weigh(0)}
+function setup(fields){clear();for(const b of g('predict').children)b.setAttribute('aria-pressed','false');Object.assign(bottle,fields);weigh(0)}
 function mix(){
  if(done||animation)return setup({})
+ predicted88=g('predict').querySelector('[aria-pressed=true]')?.textContent||''
  let start=null
  const foam=g('foam')
  for(let i=0;i<bottle.portion*8;i++){
@@ -113,7 +118,7 @@ g('save').onclick=()=>{
  if(mode&&!done)return
  const reading=Boncuk.weigh(bottle)
  const withBag=!!(bottle.vent&&collected)
- rows.push(mode?{mode,bottle:{...bottle},withBag,display:reading.left+(withBag?reading.escaped:0)}:{mode,white,red,groups,past:past.slice()})
+ rows.push(mode?{mode,predicted:predicted88,bottle:{...bottle},withBag,display:reading.left+(withBag?reading.escaped:0)}:{mode,white,red,groups,past:past.slice()})
  put(key,rows);status();txt(mode?'explain':'hint','Veriler defterde. Aynı koşullarda tek bir değişkeni değiştir.')
 }
 function summary(o){
@@ -127,17 +132,28 @@ function table(){
  const list=g('entries');list.replaceChildren()
  const pair=rows.find(o=>o.mode&&o.bottle.vent&&rows.some(u=>u.mode&&!u.bottle.vent&&u.bottle.portion===o.bottle.portion))
  txt('pair',pair?pair.bottle.portion+' ölçek için iki deneyin var. Çıkan gazı da hesaba kattığında ne buluyorsun?':'Aynı miktarla bir kapalı ve bir açık tartım kaydet.')
+ const chart=el('table')
+ chart.style.cssText='width:100%;text-align:center'
+ chart.innerHTML='<thead><tr><th>Kefede</th><th>İlk tahmin</th><th>Önce</th><th>Kapta</th><th>Çıkan gaz</th><th>Terazi</th><th>Toplam</th><th></th></tr></thead><tbody></tbody>'
+ if(rows.some(o=>o.mode))list.append(chart)
  for(const o of [...rows].reverse()){
   const div=el('div'),restore=el('button'),del=el('button')
   div.className='entry';restore.textContent=summary(o)
   restore.onclick=()=>{
    g('book').close();if(animation)clear();mode=o.mode
-   if(mode){bottle={...o.bottle};collected=!!o.withBag;done=true;weigh(1)
+   if(mode){bottle={...o.bottle};predicted88=o.predicted||'';collected=!!o.withBag;done=true;weigh(1)
     if(bottle.vent&&o.withBag==null)txt('explain','Eski kayıtta torbanın yeri bilinmiyor. Şimdi yalnız kap kefede.')}
    else{white=o.white;red=o.red;groups=o.groups;past=o.past.slice();chosen=[];redraw()}
   }
   del.textContent='Sil';del.onclick=()=>{rows=rows.filter(v=>v!==o);put(key,rows);status();table()}
-  div.append(restore,del);list.append(div)
+  if(o.mode){
+   const r=Boncuk.weigh(o.bottle),line=chart.tBodies[0].insertRow()
+   restore.textContent=(o.bottle.vent?'Açık':'Kapalı')+(o.withBag?' + torba':'')
+   line.insertCell().append(restore)
+   line.insertCell().textContent=o.predicted||'—'
+   for(const v of [r.start,r.left,r.escaped,o.display,r.left+r.escaped])line.insertCell().textContent=Number.isFinite(v)?massText(v):'—'
+   line.insertCell().append(del)
+  }else{div.append(restore,del);list.append(div)}
  }
  for(const o of get('twin-lab-3-tepkime')){let p=el('p');p.textContent=['Önceki kayıt',o.params,o.observation,o.note].filter(Boolean).join(' · ');list.append(p)}
 }

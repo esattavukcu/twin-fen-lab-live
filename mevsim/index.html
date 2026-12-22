@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="tr"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Mevsim Çemberi</title><link rel="stylesheet" href="../enerji/enerji.css"><link rel="stylesheet" href="mevsim.css?v=41df410695">
-<script defer src="model.js?v=46033b44bc"></script><script defer src="gok.js?v=2566e9f1eb"></script><script defer src="mevsim.js?v=2bd2c31aff"></script>
-<style>@media(min-width:1100px) and (min-height:640px){header nav,.tools,.frames{gap:8px}}</style><link rel="stylesheet" href="../tahta.css?v=69"></head><body>
+<title>Mevsim Çemberi</title><link rel="stylesheet" href="../enerji/enerji.css?v=88"><link rel="stylesheet" href="mevsim.css?v=88">
+<script defer src="model.js?v=88"></script><script defer src="gok.js?v=88"></script><script defer src="mevsim.js?v=88"></script>
+<style>@media(min-width:1100px) and (min-height:640px){header nav,.tools,.frames{gap:8px}}</style><link rel="stylesheet" href="../tahta.css?v=88"></head><body>
 <svg style="display:none" xmlns="http://www.w3.org/2000/svg">
 <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5Q17 3 12 6v15"/></symbol>
 <symbol id="restart" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 9"/></symbol>
@@ -33,18 +33,18 @@
  <article><canvas aria-hidden="true"></canvas><h3></h3><strong></strong><div class="data"></div></article>
  <article><canvas aria-hidden="true"></canvas><h3></h3><strong></strong><div class="data"></div></article>
 </section>
-<div id="alert" role="status"></div>
+
 </main>
 <section class="review" aria-label="Takvim">
- <output id="date"></output><input type="range" min="0" max="364" value="92" id="calendar" aria-label="21 Mart ile sonraki 20 Mart arasında tarih seç">
+ <output id="date"></output><input type="range" min="0" max="364" value="0" id="calendar" aria-label="21 Mart ile sonraki 20 Mart arasında tarih seç">
  <div class="frames"><button>21 Mart</button><button>21 Haziran</button><button>23 Eylül</button><button>21 Aralık</button></div>
 </section>
-<footer>
+<footer><div id="alert" role="status"></div>
 <div class="selects"><label>Çubuk<select id="pole" aria-label="Çubuk boyu"><option value=".5">50 cm</option><option selected value="1">1 m</option><option value="1.5">1,5 m</option></select></label>
 <label>Enlem<select id="lat" aria-label="Enlem çifti"><option value="0">Ekvator</option><option value="23.44">Dönenceler</option><option value="41" selected>41° K ve G</option><option value="60">60° K ve G</option><option value="70">70° K ve G</option></select></label>
 <label>Eksen eğikliği<select id="tilt" aria-label="Eksen eğikliği"><option value="23.44">23,44°</option><option value="0">0°</option><option value="35">35°</option></select></label>
 </div>
-<button id="save" aria-label="Ölçümü al"><svg><use href="#camera"/></svg><span>Ölçümü al</span></button>
+<button id="names" aria-pressed="false">Mevsimleri göster</button><button id="rate" aria-label="Oynatma hızı" aria-pressed="false">Normal</button><button id="save" aria-label="Ölçümü al"><svg><use href="#camera"/></svg><span>Ölçümü al</span></button>
 <button id="go"><svg><use href="#play"/></svg>Yılı oynat</button>
 </footer>
 <dialog aria-labelledby="heading"><div class="head"><h2 id="heading"></h2><button id="close" aria-label="Kapat"><svg><use href="#cross"/></svg></button></div><div id="body"></div></dialog>

@@ -1,0 +1,51 @@
+/* Adım adım keeps its own wiring surface and directly selectable posts. */
+body[data-lab=kur] #table{
+ background:#986036 url(masa.webp) center/cover;
+ box-shadow:inset 0 5px 32px #32180242
+}
+#bench[data-count] #gate{aspect-ratio:490/404}
+#bench[data-count] #gate .base,#bench[data-count] #gate .arm{inset:0;clip-path:none;transform:none;filter:none;transition:none;background:center/100% 100% no-repeat}
+#bench[data-count] #gate .base{background-image:url(off.webp)}
+#bench[data-count] #gate .arm{background-image:url(on.webp);right:-9.59%;opacity:0}
+#bench[data-count] #gate[aria-pressed=true] .base{opacity:0}
+#bench[data-count] #gate[aria-pressed=true] .arm{opacity:1}
+#bench[data-count] #gate>span{top:105%}
+#bench[data-count] .lampModel{aspect-ratio:366/424}
+#bench[data-count] .lampModel img{filter:drop-shadow(.2cqw .53cqw .35cqw #411c0175) brightness(calc(.92 + .42*var(--glow)))}
+#bench[data-count] .lampModel i{top:23%;width:48%;opacity:calc(1.15*var(--heat))}
+#bench[data-count] .lampModel i:after{inset:46% 31% 46%}
+#bench[data-count] .lampModel.emptySocket img:nth-of-type(2){clip-path:inset(47.5% 0 0 0)}
+#bench[data-count] .lampModel.emptySocket i{
+ display:block;opacity:1;width:39%;height:13%;top:48%;left:50%;border-radius:50%;
+ background:radial-gradient(ellipse closest-side,#b8995b 0 10%,#1e140a 24% 60%,#6d4617 68%,#150a02 74%,#c1965c 79%,#f1dd9f 89%,#8f7236);
+ box-shadow:0 2px 3px #502c0d
+}
+#bench[data-count] .lampModel.emptySocket i:before,#bench[data-count] .lampModel.emptySocket i:after{display:none}
+#bench #amp,#bench #volt{aspect-ratio:866/365;border-radius:5%/11%;min-height:0}
+#bench #amp:before,#bench #volt:before{background:center/100% 100% no-repeat}
+#bench #amp:before{background-image:url(a.webp)}
+#bench #volt:before{background-image:url(v.webp)}
+#bench #amp strong,#bench #volt strong{display:none}
+#bench .meter svg.lcd{position:absolute;inset:31% 25% auto;width:50%;height:35%;fill:#131d18;stroke:none}
+#bench.goggles .meter svg.lcd{visibility:hidden}
+#bench[data-count] #amp>span,#bench[data-count] #volt>span{top:107%}
+#bench:not(.goggles) :is(#pin-ap,#pin-an):before{width:clamp(10px,1.15cqw,22px);background:radial-gradient(circle,#1d1c1c 0 29%,#7e6c60 38%,#c8a88c 46%,transparent 52%);border:none;box-shadow:none}
+#bench:not(.goggles) .pin:is(#pin-ap,#pin-an).connected:before{background:radial-gradient(circle at 40% 30%,#ffffff70,transparent 50%),var(--contact);box-shadow:0 1px 2px #0008}
+#pin-ap{--contact:#bb251c}#pin-an{--contact:#19191c}
+#bench:not(.goggles) .pin[id^=pin-l]:before,#bench:not(.goggles) .pin[id^=pin-r]:before{width:clamp(11px,1.32cqw,25px)}
+#cells button.cellModule,#cells button.cellModule.oppositeHolder,.moduleMenu .cellModule,.moduleMenu .cellModule.oppositeHolder{background:url(kutu.webp) center/100% 100% no-repeat;aspect-ratio:478/178}
+#cells button.cellModule.oppositeHolder:before,.moduleMenu .cellModule.oppositeHolder:before{display:none}
+#cells .cellModule.poleLeft,.moduleMenu .cellModule.poleLeft{transform:rotate(180deg)}
+#cells .cellModule .contactMark,.moduleMenu .cellModule .contactMark{position:absolute;left:22%;top:46%;width:6.5%;height:5%;background:#fffbed;border-radius:1px}
+#tools #materials #power img{object-fit:contain}
+#tools #meterTool img{max-width:74%;height:47%;object-fit:contain}
+@media(min-width:806px) and (orientation:landscape){
+ #bench[data-count] #amp,#bench[data-count] #volt{width:min(18.8cqw,43.4cqh)}
+ #bench[data-count] #amp{left:15.4%;top:25.5%}
+ #bench[data-count] #volt{left:84.8%;top:72%}
+ #bench[data-count] #gate{left:84.8%;top:23.5%;width:min(16.6cqw,34.5cqh)}
+ #bench[data-count] #source:not(.regulated){left:15.4%;top:69%;width:min(20cqw,calc(32cqh * var(--packRatio)))}
+ #bench[data-count="1"] .lampModel{width:min(16cqw,32.9cqh)}
+ #bench[data-count="2"] .lampModel{width:min(13.4cqw,30cqh)}
+ #bench[data-count] :is(#amp,#volt)>span{font-size:clamp(14px,7.55cqw,24px)}
+}

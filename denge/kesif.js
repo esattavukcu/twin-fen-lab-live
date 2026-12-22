@@ -17,7 +17,9 @@ function showMaterials(){
   const title=(i?'B':'A')+' · '+originName(k)+' · Matara değiştir'
   b.setAttribute('aria-label',title);b.title=title
  }
- $('cup').setAttribute('aria-pressed',String(trial.cup))
+ $('cup').removeAttribute('aria-pressed')
+ $('cup').querySelector('span').textContent=trial.cup?'Cam kaba geç':'Kupaya geç'
+ $('cup').title=trial.cup?'Aynı suyu cam kapta gör':'Aynı suyu desenli kupada gör'
  $('scene').classList.toggle('readingCup',placed===1&&trial.cup)
  $('lens').classList.toggle('ready',!!evidence.result)
 }
@@ -154,7 +156,7 @@ function glasses(){
  dialog('Bilim gözlüğü','<div id="optics"><p class="question">'+caption+'</p>'+
  '<div class="heat">'+gauge(0)+'<section class="transfer"><span>Son ölçüm</span><b>'+deg(e.read.temperature)+'</b><div id="flow" aria-hidden="true"><svg viewBox="0 0 140 40"><path d="M6 20h122m-17-15 18 15-18 15"/><path class="motion" d="M6 20h113"/></svg></div><strong id="flowLabel">Net ısı aktarımı?</strong></section>'+gauge(1)+'</div>'+
  (!full?'<p class="muted">İlk ölçümlerin eksik. Modelde ölçmediğin sıcaklıkların sayısal değerleri gizli.</p>':'')+
- '<div class="row scienceButtons"><button id="myTake">'+icon('pencil')+'Fikrimi yaz</button><button id="reveal" class="primary">Modeli çalıştır</button></div>'+
+ '<div class="row scienceButtons"><button id="reveal" class="primary">Modeli çalıştır</button></div>'+
  '<div id="replay" hidden><input type="range" min="0" max="100" value="0" id="fraction" aria-label="Dengeye ilerleme"><div class="scale"><span>İlk temas</span><span>Isıl denge</span></div><div class="row"><button id="playback">Duraklat</button><button id="collect">'+icon('book')+'Defterim</button></div></div>'+
  '<p class="muted">Son karışmanın modeli. Çubuklar sıcaklığı gösterir. Hareket gerçek süreyi temsil etmez.</p></div>')
  const gauges=[...document.querySelectorAll('.gauge')]
@@ -197,7 +199,7 @@ function glasses(){
   clock=requestAnimationFrame(tick)
  }
  draw(0,false)
- $('myTake').onclick=()=>notebook(true)
+
  $('reveal').onclick=()=>{
   document.querySelector('.scienceButtons').hidden=true;$('replay').hidden=false
   if(same||matchMedia('(prefers-reduced-motion: reduce)').matches){progress=1;draw(1,true);stop()}
@@ -213,37 +215,11 @@ function observation(o){
  return o.kind==='probe'?(o.cup?'Kupa':names[o.i])+' · '+mass(o.m)+' · '+deg(o.temperature):
  names[o.i]+' → '+names[o.j]+' · '+mass(o.n)+' su ekledim.'
 }
-function notebook(focusNote=false){
- let all=[trial,...records],traces=all.map(r=>Kanit.trace(r))
- let html='<div id="logbook"><div id="entries"><table class="results"><thead><tr><th>Deneme</th><th>A (ilk)</th><th>B (ilk)</th><th>Son karışım</th><th>Tahmin</th></tr></thead><tbody>'
- all.forEach((r,i)=>{
-  const {first,result,last}=traces[i]
-  html+='<tr><td><button data-log="'+i+'">'+(i?'#'+(all.length-i):'Şimdi')+'</button></td>'
-  for(let [k,a] of [[0,'a'],[2,'b']])html+='<td>'+mass(r.s[a])+'<br>'+deg(first[k])+'</td>'
-  const reading=result?(result.cup?'Kupa':names[result.i])+' · '+mass(result.m)+' · '+deg(result.temperature)+'<small class="origin">'+makeup(result.m,result.blue)+'</small>':last?names[last.j]+' · Ölçülmedi':'Henüz yok'
-  html+='<td>'+reading+'</td><td>'+deg(r.guess)+'</td></tr>'
- })
- html+='</tbody></table></div><p class="muted">A ve B için başlangıç miktarı ve ilk karışımdan önce ölçtüğün sıcaklık gösterilir. Çizgi, ölçüm veya tahmin olmadığını belirtir. '+(persistent?'Kayıtlar bu tarayıcıda kalır.':'Kayıtlar bu oturumda kalır.')+'</p><div id="detail"></div></div>'
- dialog('Deney defterim',html)
- function show(i){
-  const r=all[i],{result,last,first}=traces[i]
-  document.querySelectorAll('[data-log]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.log===i)))
-  let tip=(!last?'İlk sıcaklıkları ölç ve iki suyu karıştır.':!result?'Karışımı termometreyle ölç.':first[0]==null||first[2]==null?'İlk ölçüm eksik. Yeniden denerken iki suyu da karıştırmadan önce ölç.':'Önce ve sonra ölçtüğün sıcaklıkları karşılaştır. Bir sonraki denemede neyi değiştirirsin?')
-  const slot=(k)=>originName(bottleOf(r.s,k))
-  $('detail').innerHTML='<article><h3>'+(i?'Deneme '+(all.length-i):'Masadaki deneme')+' · A '+slot(0)+' / B '+slot(1)+'</h3>'+
-   '<details '+(!r.record.length?'open':'')+'><summary>Deneyimi planlıyorum</summary><label>Neyi değiştireceğim? Neyi aynı tutacağım?<textarea id="planInput" rows="2" maxlength="420" placeholder="Hangi araçla, ne zaman ölçüm yapacağım?"></textarea></label></details>'+
-   (r.record.length?'<details><summary>Ölçümler ve döküşler ('+r.record.length+')</summary><ol>'+r.record.map(o=>'<li>'+observation(o)+'</li>').join('')+'</ol></details>':'')+
-   '<p class="tip">'+tip+'</p><label>Isı alışverişi oldu mu? Hangi ölçümler bunu gösteriyor?<textarea id="memo" maxlength="520" rows="2" placeholder="Önce … ölçtüm. Karıştırınca … oldu. Bence …"></textarea></label></article>'+
-   '<div class="row spacing">'+((i||last)?'<button id="redo">Aynı suları hazırla</button>':'')+(!i&&result?'<button id="seeHeat">'+icon('goggles')+'Bilim gözlüğü</button>':'')+'<button id="finish" class="primary">Deneye dön</button></div>'
-  for(let [id,key] of [['planInput','plan'],['memo','note']]){
-   $(id).value=r[key]||''
-   $(id).oninput=()=>{r[key]=$(id).value;if(i)save();else controls()}
-  }
-  $('finish').onclick=closeSheet
-  if($('seeHeat'))$('seeHeat').onclick=glasses
-  if($('redo'))$('redo').onclick=()=>{closeSheet();restart(r.s)}
- }
- show(0)
- document.querySelectorAll('[data-log]').forEach(b=>b.onclick=()=>show(+b.dataset.log))
- if(focusNote)$('memo').focus()
+function notebook(){
+ const rows=[trial,...records].filter(ready87)
+ dialog('Defterim',rows.length?'<table class="results"><thead><tr><th>A ilk</th><th>B ilk</th><th>Son</th><th>Isı alışverişi oldu mu?</th></tr></thead><tbody>'+rows.map((r,i)=>{
+ const {first,result}=Kanit.trace(r)
+ return '<tr><td>'+mass(r.s.a)+' · '+deg(first[0])+'</td><td>'+mass(r.s.b)+' · '+deg(first[2])+'</td><td>'+mass(result.m)+' · '+deg(result.temperature)+'</td><td>'+['Evet','Hayır'].map(t=>'<button data-heat="'+i+'" aria-pressed="'+(r.exchange===t)+'">'+t+'</button>').join(' ')+'</td></tr>'
+ }).join('')+'</tbody></table>':'Önce iki suyu ölç. Karıştırıp son sıcaklığı ölçünce tabloya eklenecek.')
+ document.querySelectorAll('[data-heat]').forEach(b=>b.onclick=()=>{rows[b.dataset.heat].exchange=b.textContent;b.parentElement.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));save();controls()})
 }

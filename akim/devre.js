@@ -4,7 +4,7 @@
 const Masa=(()=>{
  const pins=['neg','pos','l','r','s','t','an','ap','l2','r2','l3','r3']
  const resistances=[4,8,12]
- const empty=()=>({cells:[1,1],dc:false,u:3,kind:1,bulb:true,closed:true,
+ const empty=()=>({cells:[1,1],dc:false,u:3,kind:2,bulb:true,closed:true,
   wires:[],measure:[null,null],place:{}})
  const wire=(a,b,color='black',route='')=>({a,b,color,route})
  function start(ready=false){

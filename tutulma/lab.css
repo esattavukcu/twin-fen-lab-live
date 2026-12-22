@@ -154,3 +154,5 @@ canvas[data-scale=sizes]{height:clamp(225px,44vh,420px)}
 #sky header{flex-wrap:wrap;height:auto}
 #sky header #rim{white-space:nowrap}
 @media(max-width:1300px){#sky header:has(#observer:not([hidden])) #filter{font-size:.74em}}
+
+#tiltKey{position:absolute;right:2%;top:18%;font-size:clamp(13px,1.12vw,21px);background:#0b192ad9;border-radius:.7em;padding:.4em .8em;text-align:center;pointer-events:none}#tiltKey svg{display:block;width:11em;height:2.5em}#align[hidden],#tiltKey[hidden]{display:none!important}

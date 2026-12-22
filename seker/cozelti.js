@@ -1,7 +1,7 @@
 'use strict'
 const Cozelti=(()=>{
  const names=['Su sıcaklığı','Temas yüzeyi','Karıştırma'],sugar=['Küp','Toz','İnce öğütülmüş']
- const initial=()=>[{t:20,g:1,mix:[false]},{t:20,g:1,mix:[false]}]
+ const initial=()=>[{t:20,g:1,mix:[false]},{t:20,g:0,mix:[false]}]
  // Illustrative surface-recession model, not measured chemistry data.
  // A switch event alters only the slope from that instant onward.
  function state(c,t){

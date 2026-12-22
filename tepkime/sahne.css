@@ -36,3 +36,5 @@ dialog{width:min(92vw,49em);max-height:88dvh;padding:1.3em;background:#10243d;co
 #builder #audit{min-height:2.4em;margin:.4em 0}#builder #pool{min-height:78px}
 #builder::backdrop{background:#051725ef}
 @media(max-height:700px){#builder{padding:12px 20px;font-size:15px}#builder p,#builder h2,#beds{margin:.45em 0}}
+
+#predict button[aria-pressed=true]{outline:3px solid #ffca54}.reading[hidden],#gas[hidden]{display:none!important}

@@ -3,8 +3,8 @@ const names=['Tavşan','Dinozor','Kelebek','Kare','Daire'],photos=['tavsan','din
 const gold='#ffde86',mint='#79f6df',ink='#0a1828',P=Math.PI,D=document.querySelector('dialog')
 const unit=n=>String(+n.toFixed(1)).replace('.',',')+' cm',art={},masks={}
 let fixed=''
-$('lock').onclick=()=>{fixed=fixed===''?'object':fixed==='object'?'lamp':'';drag=null;render();flash(hintRay())}
-let s=Theatre.set(10,54,10),prop=0,rays=true,front=false,trace=null,drag=null,hit,toast
+for(const [id,who] of [['lock','lamp'],['lockB','object']])$(id).onclick=()=>{fixed=fixed===who?'':who;drag=null;render();flash(hintRay())}
+let s=Theatre.set(10,54,10),prop=0,rays=false,front=false,trace=null,drag=null,hit,toast
 const key='twin.golge.v1'
 let saved=[],note=''
 try{let data=JSON.parse(localStorage.getItem(key));if(data&&Array.isArray(data.saved)){saved=data.saved;note=data.note||''}}catch{}
@@ -143,19 +143,23 @@ function drawScreen(){
 function draw(){if(!front)rig();drawScreen()}
 $('grow').onclick=()=>{s=Theatre.set(s.lamp,s.object,s.h===10?5:s.h===5?12:10);render();if(trace)flash(Math.abs(trace.projection-s.projection)<.001?'Boylar aynı. Şekilleri de karşılaştır.':'Gölgeyi önceki izin üzerine getirebilir misin?')}
 function render(){
- $('grow').textContent='Boy · '+unit(s.h)
+ $('grow').textContent='Kuklanın boyu '+unit(s.h)
  $('tip').textContent=hintRay()
- $('lock').textContent=fixed==='lamp'?'Işık kilitli':fixed?'Cisim kilitli':'Raylar serbest'
- $('lock').setAttribute('aria-pressed',!!fixed)
+ $('lock').textContent=fixed==='lamp'?'Işığı bırak':'Işığı sabitle'
+ $('lockB').textContent=fixed==='object'?'Cismi bırak':'Cismi sabitle'
+ $('lock').setAttribute('aria-pressed',fixed==='lamp');$('lockB').setAttribute('aria-pressed',fixed==='object')
  for(const id of ['object','lamp'])$(id).disabled=fixed===id
  document.querySelector('main').classList.toggle('enlarged',front)
  $('bench').setAttribute('aria-pressed',!front);$('front').setAttribute('aria-pressed',front)
  $('raysBtn').setAttribute('aria-pressed',rays)
  $('compare').setAttribute('aria-pressed',!!trace);$('compare').querySelector('span').textContent=trace?'İzi sil':'İz bırak'
- $('lamp').max=Math.min(75,s.object-20);$('lamp').value=s.lamp;$('lamp').setAttribute('aria-valuetext','Cisme '+unit(s.gap))
- $('object').min=s.lamp+20;$('object').value=s.object;$('object').setAttribute('aria-valuetext','Perdeye '+unit(s.behind))
+ $('lamp').max=120;$('lamp').value=s.lamp;$('lamp').setAttribute('aria-valuetext','Cisme '+unit(s.gap))
+ $('object').min=0;$('object').max=120;$('object').value=s.object;$('object').setAttribute('aria-valuetext','Perdeye '+unit(s.behind))
  $('distance').textContent='Cisme '+unit(s.gap);$('behind').textContent='Perdeye '+unit(s.behind);$('size').textContent=unit(s.projection)
- $('screen').setAttribute('aria-label',names[prop]+' gölgesi '+unit(s.projection))
+ const change=trace?s.projection-trace.projection:0
+ const changeText=trace?(Math.abs(change)<.05?' · Aynı boy':' · '+(change>0?'+':'−')+unit(Math.abs(change))):''
+ $('size').textContent=unit(s.projection)+changeText
+ $('screen').setAttribute('aria-label',names[prop]+' gölgesi '+unit(s.projection)+changeText)
  all('#props button').forEach((b,i)=>b.setAttribute('aria-pressed',prop===i))
  draw()
 }
@@ -185,7 +189,7 @@ function hintRay(){
 }
 $('compare').onclick=()=>{trace=trace?null:{prop,projection:s.projection};render();if(trace)flash('İz bırakıldı. '+hintRay())}
 $('raysBtn').onclick=()=>{if(front){front=false;rays=true}else rays=!rays;render()}
-$('reset').onclick=()=>{fixed='';s=Theatre.set(10,54,10);prop=0;trace=null;rays=true;front=false;$('tip').hidden=false;flash('');render()}
+$('reset').onclick=()=>{fixed='';s=Theatre.set(10,54,10);prop=0;trace=null;rays=false;front=false;$('tip').hidden=false;flash('');render()}
 function openBox(title,html){$('heading').textContent=title;$('body').innerHTML=html;D.showModal();D.scrollTop=0}
 $('close').onclick=()=>D.close()
 D.onclick=e=>{const b=D.getBoundingClientRect();if(e.target===D&&(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom))D.close()}
@@ -198,12 +202,12 @@ $('save').onclick=()=>{saved.unshift({lamp:s.lamp,object:s.object,h:s.h,prop});s
 $('bookBtn').onclick=()=>{
  let rows=saved.map(row=>{
   const a=Theatre.set(row.lamp,row.object,row.h??10)
-  return '<button class="saved"><b>'+names[row.prop]+' '+unit(a.h)+' · Gölge '+unit(a.projection)+(row.sketch?' · Çizimim':'')+'</b><span>Kaynak – cisim '+unit(a.gap)+' · Cisim – perde '+unit(a.behind)+'</span></button>'
+  return '<button class="saved"><b>'+names[row.prop]+' '+unit(a.h)+' · Gölge '+unit(a.projection)+(row.sketch?' · Çizimim':'')+'</b><span>Kaynak – cisim '+unit(a.gap)+' · Cisim – perde '+unit(a.behind)+' · Işık – perde '+unit(120-a.lamp)+'</span></button>'
  }).join('')
- openBox('Defterim','<p>'+(rows?'Son 24 ölçüm saklanır. Bir kayda dokunarak aynı düzeni kur.':'Kuklanı iki farklı konumda ölçerek buraya kaydet.')+'</p><b>Hangi düzenekte gölge daha büyük? İki ışının izlediği yolla açıkla.</b><textarea rows="2" aria-label="Gözlemim" placeholder="Sabit tuttuğum değişken ve gözlemim…"></textarea>'+rows)
- if(saved.length>=2){const tip=document.createElement('p');tip.textContent='Son iki ölçüm · '+Theatre.compare(saved[1],saved[0]);D.querySelector('textarea').after(tip)}
- let field=D.querySelector('textarea');field.value=note;field.oninput=()=>{note=field.value;persist()}
- all('.saved').forEach((b,i)=>b.onclick=()=>{let row=saved[i];fixed='';s=Theatre.set(row.lamp,row.object,row.h??10);prop=row.prop;D.close();render();if(row.sketch)sketch(row.sketch)})
+ openBox('Defterim','<p>'+(rows?'Son 24 ölçüm saklanır. Bir kayda dokunarak aynı düzeni kur.':'Kuklanı iki farklı konumda ölçerek buraya kaydet.')+'</p><b>Hangi düzenekte gölge daha büyük? İki ışının izlediği yolla açıkla.</b>'+rows)
+ if(saved.length>=2){const tip=document.createElement('p');tip.textContent='Son iki ölçüm · '+Theatre.compare(saved[1],saved[0]);D.querySelector('b').after(tip)}
+
+ all('.saved').forEach((b,i)=>b.onclick=()=>{let row=saved[i];fixed='';s=Theatre.set(row.lamp,row.object,row.h??10);prop=row.prop;trace=null;D.close();render();if(row.sketch)sketch(row.sketch)})
 }
 $('count').textContent=saved.length
 for(const f of photos){const im=new Image();im.onload=()=>{art[f]=im;draw()};im.src=f+'.webp'}
@@ -256,7 +260,7 @@ function sketch(previous){
  cv.onlostpointercapture=()=>pointer=null
  sliders.forEach((b,i)=>b.oninput=()=>{pts[i]=+b.value*(i?1:-1);show=false;redraw()})
  $('clearSketch').onclick=()=>{pts=[null,null];show=false;redraw()}
- $('reveal').onclick=()=>{show=true;redraw()}
+ $('reveal').onclick=()=>{show=true;rays=true;render();redraw()}
  $('keepSketch').onclick=()=>{saved.unshift({lamp:s.lamp,object:s.object,h:s.h,prop,sketch:pts.slice()});saved=saved.slice(0,24);persist();D.close();flash('Çizim ve ölçüm defterine eklendi.')}
  watch=new ResizeObserver(redraw);watch.observe(cv);redraw()
 }

@@ -254,7 +254,7 @@ function adjust(c,g){
  if(c===cone&&g===guess)return
  if(running)stop()
  if(t||g===null)prior=last
- cone=c;guess=g;seek(0)
+ cone=c;guess=g??guess;seek(0)
 }
 knob.oninput=()=>adjust(knob.valueAsNumber,null)
 pin.oninput=()=>adjust(cone,pin.valueAsNumber)
@@ -306,9 +306,13 @@ marks()
 
 function message(){
  if(!solo)return !t?'Başlangıç noktalarını bul. İki koşucunun yolları nerede ayrılır?':'İzi ve oku karşılaştır. İki koşucunun nerede olduğunu göster.'
- if(t===20)return guess===null?'Sürati sabit tut. Koniyi başka yere taşırsan ne değişir?':'Tahminin '+guess+' m · B nerede bitirdi?'
+ if(t===20){
+  const p=Course.sprint(t,cone,b)
+  const note=guess===null?'':'Tahmin '+guess+' m · '
+  return note+'Yol '+number(p.d)+' m · Yer değiştirme '+showX(p.x)+(p.x===0?' · Koştuğu hâlde hangi ortalama sıfır?':' · Koniyi taşı. Yol değişecek mi?')
+ }
  if(t)return 'Koşunun izini incele. Koniyi taşıyarak yeniden dene.'
- return guess===null?'Koniyi sürükle. B’nin 20. saniyedeki yerini pistte işaretle.':'Tahminin '+guess+' m · B, koni ile başlangıç arasında koşacak.'
+ return guess===null?'Koşucu 20 saniye sonra nerede olur? Piste dokun.':'Tahminin '+guess+' m · B, koni ile başlangıç arasında koşacak.'
 }
 function state(){
  if(solo)tune()
@@ -364,7 +368,7 @@ function save(){
  if(!seen){
   data.observations.unshift(solo?{t,b,c:cone,guess}:{t,b});data.observations.length=Math.min(16,data.observations.length);persist()
  }
- $('message').textContent=seen?'Bu ölçüm zaten defterinde.':fmt(t,'s')+' · Ölçüm defterinde.'
+ $('message').textContent=seen?'Bu ölçüm zaten defterinde.':data.observations.length===1?'Hiç durmadan koşup ortalama hızı sıfır yapabilir misin?':fmt(t,'s')+' · Ölçüm defterinde.'
  flash=setTimeout(()=>{$('message').textContent=message()},3000)
 }
 $('save').onclick=save
@@ -396,9 +400,16 @@ $('bookBtn').onclick=()=>{
   })
   html+='</table></div><p>O ana dönmek için süresine dokun.</p>'
  }
- html+='<h3>Gözlemlerim</h3>'+[['like','Sürat ve hızın ortak özellikleri neler?'],['unlike','Yol ve yer değiştirmeyi kullanarak farklarını nasıl anlatırım?'],['example','Hangi ölçümüm bunu gösteriyor?']].map(([key,l])=>'<label>'+l+'<textarea id="'+key+'" maxlength="560"></textarea></label>').join('')+'<p>Son 16 kayıt ve notların bu sekmedeki oturumda saklanır.</p>'
+ const concepts=['Yönü vardır','Alınan yolla bulunur','Yer değiştirmeyle bulunur','Birimi m/s olabilir'],cols=['Sürat','Hız','İkisi de']
+ data.sorting??={}
+ html+='<h3>Ortalama sürat ve ortalama hız</h3><p>Her özellik için bir sütuna dokun.</p><div class="scroll"><table><thead><tr><th>Özellik</th>'+cols.map(n=>'<th>'+n+'</th>').join('')+'</tr></thead><tbody>'+concepts.map((txt,i)=>'<tr><th>'+txt+'</th>'+cols.map((n,j)=>'<td><button class="sortChoice" data-i="'+i+'" data-j="'+j+'" aria-label="'+txt+' · '+n+'">○</button></td>').join('')+'</tr>').join('')+'</tbody></table></div><p id="ideaTip" role="status"></p>'
  show('Ölçüm defterim',html)
- for(const id of ['like','unlike','example']){$(id).value=data[id];$(id).oninput=()=>{data[id]=$(id).value;persist()}}
+ const sortPaint=()=>document.querySelectorAll('.sortChoice').forEach(btn=>{
+  const i=+btn.dataset.i,j=+btn.dataset.j,on=data.sorting[i]===j,ok=[1,0,1,2][i]===j
+  btn.textContent=on?(ok?'✓':'↺'):'○';btn.setAttribute('aria-pressed',on)
+  btn.onclick=()=>{data.sorting[i]=j;persist();sortPaint();$('ideaTip').textContent=ok?concepts[i]+' · '+cols[j]:['Hangi büyüklüğün yön oku var?','Koşucu geri dönerken yol artar mı?','Başlangıca dönünce hangi değer sıfır olur?','İki birime de bak.'][i]}
+ })
+ sortPaint()
  document.querySelectorAll('[data-jump]').forEach(btn=>btn.onclick=()=>{
   const o=data.observations[Number(btn.dataset.jump)];$('panel').close();if(o.pitch){Arena.recall(o);return}Arena.leave();changeView(!!o.c);if(o.c){cone=o.c;guess=o.guess}b=o.b;seek(o.t)
  })

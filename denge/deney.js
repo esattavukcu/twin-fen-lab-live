@@ -19,12 +19,18 @@ function save(){
 function head(msg){
  $('message').textContent=(trial.s.goal&&!(msg||'').startsWith('30 °C')?'Hedef 30 °C · ':'')+(msg||(trial.cup?'İki suyu ölç. Kupada hangi desen çıkacak?':'Termometreyi suya sürükle ya da Ölç’e dokun.'))
 }
+function ready87(r){const e=Kanit.trace(r);return !!e.result&&e.first[0]!=null&&e.first[2]!=null}
 function controls(){
  evidence=Kanit.trace(trial);showMaterials()
  const middle=trial.jars[1]
  $('photo').hidden=!trial.cup||!!pour||(!cupPhoto&&!Kanit.mixed(middle))
  $('photo').textContent=!cupPhoto?'Deseni tut':cupPhoto.first?(cupPhoto.v==null?'İlk kupayı ölç':'Yeni karışım'):'İlk desen · '+patterns[cupPhoto.art]
- $('notes').querySelector('b').textContent=records.length+(trial.record.length||trial.note||trial.plan?1:0)
+ $('notes').querySelector('b').textContent=records.filter(ready87).length+Number(ready87(trial))
+ const both=evidence.first[0]!=null&&evidence.first[2]!=null
+ const mixing=both&&!evidence.last
+ $('pour87').hidden=!mixing
+ $('pour87').onclick=()=>{if(!pour){clearAction();choose(!trial.jars[1].m?0:trial.jars[1].blue?2:0)}}
+ for(const id of ['read','pour87','new'])$(id).classList.toggle('focus87',id===(ready87(trial)?'new':mixing?'pour87':'read'))
  try{sessionStorage.setItem(storageKey+'.table',JSON.stringify(trial))}catch{}
  $('undo').disabled=!stack.length||!!pour||!!(cupPhoto?.first&&cupPhoto.v==null)
  $('read').setAttribute('aria-pressed',String(aim))
@@ -43,7 +49,7 @@ function clearAction(){selectJar=null;aim=false;over=null;drag=null}
 function speak(msg){head(msg);controls()}
 function cancel(){clearAction();speak()}
 function archive(){
- if(!trial.record.length&&!trial.note&&!trial.plan)return
+ if(!ready87(trial))return
  const snap=snapshot(trial)
  if(JSON.stringify(records[0])!==JSON.stringify(snap)){records.unshift(snap);save()}
 }
@@ -85,6 +91,7 @@ function measure(i){
   desc=deg(value)+' · '+(Math.abs(gap)<1e-8?'Tam isabet! Aynı sıcaklığı başka miktarlarla elde edebilir misin?':(gap>0?'Hedeften sıcak.':'Hedeften soğuk.')+' Hangi mataradan eklemelisin?')
  }
  if(i===1&&cupPhoto?.first&&cupPhoto.v==null){cupPhoto.v=value;desc='İlk kupa · '+deg(value)+' · Hazır olunca Yeni karışım’a dokun.'}
+ if(!evidence.last&&trial.measured[0]!=null&&trial.measured[2]!=null&&!trial.jars[1].m)desc='Dökmek için A kabına dokun.'
  speak(desc)
 }
 function choose(i){
@@ -98,6 +105,7 @@ function choose(i){
  speak('Şimdi suyu dökeceğin kaba dokun.')
 }
 function beginPour(i,j,from){
+ if(evidence.first[0]==null||evidence.first[2]==null){clearAction();speak('Önce iki suyu ölç.');return}
  if(cupPhoto?.first&&cupPhoto.v==null)return promptMeasure()
  const n=plan(trial.jars,i,j,dose)
  clearAction()

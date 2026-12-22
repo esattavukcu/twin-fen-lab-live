@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id),el=(tag,txt,cls='')=>{const c=document.createElement(tag);c.className=cls;c.textContent=txt;return c}
 const pressed=(e,b)=>e.setAttribute('aria-pressed',String(b)),fmt=(x,n=1)=>Number(x.toFixed(n)).toLocaleString('tr-TR',{maximumFractionDigits:n})
 const base=()=>({m:0,g:100,w:300,t:0,h:0,sign:1}),key='twin-faz-1'
-let d=base(),path=[{...d}],archives=[],rows=[],comments=[],selection=[],running=false,halt=true,speed=2,last=null,raf=0,review=false,durable=true,old=[]
+let d=base(),path=[{...d}],archives=[],rows=[],comments=[],selection=[],running=false,halt=true,speed=20,last=null,raf=0,review=false,durable=true,old=[]
 try{
  const v=JSON.parse(localStorage.getItem(key)||'{}')
  if(Array.isArray(v.rows))rows=v.rows
@@ -37,7 +37,11 @@ let lastDisplay=-Infinity
 function advance(now){
  if(!running)return
  if(last!==null){
-  const step=Faz.advance(d,(now-last)/1000*speed,halt)
+  const part=Faz.read(d.m,d.h,d.sign),q=Faz.sample(d.m).q
+  const elapsed=Math.abs(d.h-q[part.i+(d.sign<0?1:0)])*d.g/d.w
+  const pace=speed===20&&[1,3].includes(part.i)&&elapsed<6?4:speed
+  $('speed').textContent=pace===speed?'Hız '+speed+'×':'Geçiş 4×'
+  const step=Faz.advance(d,Math.min(.1,(now-last)/1000)*pace,halt)
   if(step.t>d.t&&step.h!==d.h){d.applied=d.sign;d.power=d.w}
   for(const p of step.points)path.push({...d,...p})
   d.t=step.t;d.h=step.h
@@ -89,7 +93,7 @@ function plot(){
  const trace=full(),old=retained?.points,end=Math.max(trace[trace.length-1].t,old?.at(-1).t||0)||1,hi=120,lo=d.m||retained?.m?-140:-20
  $('seek').style.width=Math.max(48,15+(W-78)*trace.at(-1).t/end)+'px'
  const X=t=>56+(W-78)*t/end,Y=T=>17+(H-48)*(hi-T)/(hi-lo)
- g.font='14px Thermo, sans-serif';g.textBaseline='middle'
+ g.font='16px Thermo, sans-serif';g.textBaseline='middle'
  function line(x,y,u,v,c,w=1){g.beginPath();g.moveTo(x,y);g.lineTo(u,v);g.strokeStyle=c;g.lineWidth=w;g.stroke()}
  g.fillStyle='#c2d5e9';g.textAlign='right'
  const gap=lo===-140?(H<245?80:40):(H<245?40:20)
@@ -97,9 +101,9 @@ function plot(){
   line(56,Y(T),W-22,Y(T),'#36526c');g.fillText(fmt(T),48,Y(T))
  }
  g.textAlign='center'
- const steps=W<450?3:5
- for(let j=0;j<=steps;j++){
-  const z=end*j/steps
+ const span=end/(W<450?3:5),baseTick=10**Math.floor(Math.log10(span)),tick=baseTick*[1,2,2.5,5,10].find(x=>x*baseTick>=span*.94)
+ for(let j=0;j*tick<=end;j++){
+  const z=j*tick
   line(X(z),17,X(z),H-31,'#29445d')
   g.fillText(fmt(z,end<5?2:1),X(z),H-13,54)
  }
@@ -149,7 +153,10 @@ function paint(display=true){
  if(display){
  $('reading').textContent=connected?fmt(f.temp)+' °C':'—'
  $('mix').textContent='Kütle · '+parts(f)
- $('clock').textContent=(running?'▶ ':'Ⅱ ')+fmt(d.t)+' s'+(running&&(f.i===1||f.i===3)?' · °C sabit':'');$('phase').textContent=f.phase+(review?' · kayıttan':'')
+ $('virtual').hidden=!d.m
+ $('expander').style.setProperty('--gas',f.gas)
+ if(!running)$('speed').textContent='Hız '+speed+'×'
+ $('clock').textContent=(running?'▶ ':'Ⅱ ')+fmt(d.t)+' s';$('phase').textContent=f.phase+(review?' · kayıttan':'')
  }
  $('go').textContent=running?'Duraklat':!installed()?'Düzeneği kur':d.t?'Sürdür':'Başlat'
  $('seek').value=review?d.t/path[path.length-1].t*10000:10000

@@ -9,7 +9,7 @@ $('relay').onclick=()=>{
  else{priorAim={h:h.slice(),k,r,bulb,pen,show,traces:traces.slice()};target=[-4,-2,2,4][Math.floor(Math.random()*4)]*10;bulb=false;show=true;pen=false;h=[0,0,0];k=0;traces=[]}
  change()
 }
-let solution=false;let h=[0,70,0],k=0,r=10,bulb=false,show=true,pen=false,traces=[],drag=null
+let solution=false;let h=[0,70,0],k=0,r=10,bulb=false,show=false,pen=false,traces=[],drag=null
 function store(){try{localStorage.setItem('tunnel46',JSON.stringify(state))}catch{$('book').title='Kayıt bu oturumda saklanıyor'}}
 function line(x,y,a,b,col,w=2){c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(x,y);c.lineTo(a,b);c.stroke()}
 function label(s,x,y,col=white,n=19){c.fillStyle=col;c.font='600 '+n+'px T, sans-serif';c.textAlign='center';c.fillText(s,x,y)}
@@ -26,17 +26,17 @@ function vector(x,y,col,w){line(200,250,x,y,col,w);let dx=x-200,dy=y-250
 const fmt=v=>(v>0?'+':'')+v/10+' cm'
 function render(){
  let t=Tunnel.trace(h,r,k),win=Tunnel.window(h,r),pass=bulb?!!win:t.i===4
- $('pathway').hidden=!bulb||!win||t.i===4
+ $('pathway').hidden=!show||!bulb||!win||t.i===4
  if($('pathway').hidden)solution=false
  $('pathway').textContent=solution?'İzi kaldır':'Geçeni bul'
  const msg=(bulb?'Seçili ışın':'Demet')+(t.i===4?' ekrana ulaştı.':' '+('ABC'[t.i-1])+' kartında durdu.')+(bulb?(pass?' Ekranda ışık var.':' Ekran karanlık.'):'')
  const guide=solution?' Pembe ışın geçiyor.':pen?(traces.length?' Turkuaz çizimini karşılaştır.':' Yön çizmek için sahneye dokun.'):''
- const hit=target!==null&&t.i===4&&Math.abs(k-target)<1
+ const hit=show&&target!==null&&t.i===4&&Math.abs(k-target)<=3
  $('relay').textContent=target===null?'Işığı yakala':'Hedefi kaldır'
- $('status').textContent=target===null?msg+guide:hit?'Tam isabet! Bir kartı kaydır. Işık hâlâ geçiyor mu?':pen?msg+guide:'Turkuaz hedefe yönel. Kartları kaydırarak yolu aç. '+msg
+ $('status').textContent=!show&&!solution?(pen?'Işının biteceği yere dokun. Sonra karşılaştır.':'Işık ekrana ulaşır mı?'):target===null?msg+guide:hit?'Tam isabet! Bir kartı kaydır. Işık hâlâ geçiyor mu?':pen?msg+guide:'Turkuaz hedefe yönel. Kartları kaydırarak yolu aç. '+msg
  for(let [id,b] of Object.entries({torch:!bulb,point:bulb,hole:r===20,sketch:pen,show}))$(id).setAttribute('aria-pressed',String(b))
  $('hole').textContent='Delik · '+(r===10?'2':'4')+' cm'
- $('show').textContent=show?'Işınları gizle':'Işınları göster'
+ $('show').textContent=show?'Işığı gizle':pen?'Karşılaştır':'Işığı aç'
  $('undo').disabled=!traces.length;$('book').textContent='Defterim · '+state.log.length
  $('aim').value=k/10
  c.fillStyle='#0a151ff5';c.fillRect(0,0,1120,500)
@@ -63,8 +63,8 @@ function render(){
  if(win)for(let f of [.02,.5,.98])vector(1080,250-4*(win[0]+(win[1]-win[0])*f),'#fff4ba9c',1.8)
  c.restore()
  }
- if(pass){c.fillStyle='#fff49f';c.fillRect(1080,250-4*win[1],20,4*(win[1]-win[0]));glow(1086,250-2*(win[0]+win[1]),29,'#ffdc59')}
- glow(200,250,41,'#ffbc47')
+ if(pass&&(show||solution)){c.fillStyle='#fff49f';c.fillRect(1080,250-4*win[1],20,4*(win[1]-win[0]));glow(1086,250-2*(win[0]+win[1]),29,'#ffdc59')}
+ if(show||solution)glow(200,250,41,'#ffbc47')
  }else{
  c.save();c.translate(200,250);c.rotate(Math.atan2(-k,220))
  if(fener.naturalWidth)c.drawImage(fener,-179,-28,179,56)
@@ -74,21 +74,21 @@ function render(){
  c.shadowColor=gold;c.shadowBlur=16;vector(t.x,t.y,gold,3);c.shadowBlur=0
  }
  if(solution){const q=Tunnel.trace(h,r,(win[0]+win[1])/2);vector(q.x,q.y,'#ff94da',3.4)}
- if(show||solution||!bulb)glow(t.x,t.y,t.i===4?29:16,'#ffda53')
- glow(200,250,16,'#fff0a1')
+ if(show||solution)glow(t.x,t.y,t.i===4?29:16,'#ffda53')
+ if(show||solution)glow(200,250,16,'#fff0a1')
  for(let pt of traces){c.setLineDash([9,5]);vector(pt[0],pt[1],mint,3);c.setLineDash([])}
  label(pen?'Çizim açık':bulb?'Her yöne':'Dar demet',200,423,gold)
  label('Kartları ↕ sürükle',180,494,white,17)
  if(traces.length)label('Turkuaz · çizimim',610,494,mint,17)
- return msg+(solution?' Pembe ışın üç delikten de geçiyor.':'')+(traces.length?' Turkuaz çizim sayısı '+traces.length+'.':'')
+ return (!show&&!solution?'Tahmin':msg)+(solution?' Pembe ışın üç delikten de geçiyor.':'')+(traces.length?' Turkuaz çizim sayısı '+traces.length+'.':'')
 }
 function coord(e){let b=cv.getBoundingClientRect();return [(e.clientX-b.left)*1120/b.width,(e.clientY-b.top)*500/b.height]}
 $('pathway').onclick=()=>{solution=!solution;render()}
-function change(){solution=false;traces=traces.map(([x,y])=>Tunnel.ray(h,r,Math.atan2(y-250,x-200)));render()}
+function change(){solution=false;render()}
 const height=(i,v)=>{h[i]=Math.max(-160,Math.min(160,Math.round(v/10)*10));change()}
 cv.onpointerdown=e=>{
  let [x,y]=coord(e)
- if(pen){if(Math.hypot(x-200,y-250)>15){traces.push(Tunnel.ray(h,r,Math.atan2(y-250,x-200)));render()}return}
+ if(pen){if(Math.hypot(x-200,y-250)>15){traces.push([x,y]);render()}return}
  drag=h.findIndex((v,i)=>Math.abs(x-Tunnel.x[i+1])<70)
  if(drag>=0){cv.setPointerCapture(e.pointerId);height(drag,250-y)}
 }
@@ -101,13 +101,14 @@ $('hole').onclick=()=>{r=30-r;change()}
 $('show').onclick=()=>{show=!show;pen=false;render()}
 $('sketch').onclick=()=>{pen=!pen;show=!pen;render()}
 $('undo').onclick=()=>{traces.pop();render()}
-$('reset').onclick=()=>{target=null;h=[0,70,0];r=10;k=0;show=true;pen=bulb=false;traces=[];change()}
+$('reset').onclick=()=>{target=null;h=[0,70,0];r=10;k=0;show=false;pen=bulb=false;traces=[];change()}
 $('save').onclick=()=>{
+ if(!show&&!traces.length){$('status').textContent='Önce bir ışın çiz veya ışığı aç.';return}
  const snap=document.createElement('canvas');snap.width=672;snap.height=300;snap.getContext('2d').drawImage(cv,0,0,672,300)
  const desc=(bulb?'Noktasal':'Fener')+' · A/B/C '+h.map(fmt).join(' / ')+' · Delik '+r/5+' cm · '+(k===0?'Yatay':k>0?'Yukarı ':'Aşağı ')+(k?Math.abs(k/10):'')+' · '+render()
  state.log.unshift({desc,h:h.slice(),r,k,bulb,show,pen,traces:traces.slice(),target,img:snap.toDataURL('image/webp',.84)})
  if(state.log.length>12)state.log.pop()
- store();render();$('book').onclick()
+ store();render();$('status').textContent=show?'Gözlem kaydedildi. Bir kartı kaydırıp yeniden dene.':'Çizimin kaydedildi. Işığı açıp sına.'
 }
 $('book').onclick=()=>{
  $('records').replaceChildren()
@@ -119,7 +120,7 @@ $('book').onclick=()=>{
  $('pad').showModal()
 }
 $('close').onclick=()=>$('pad').close()
-$('explain').value=state.text;$('explain').oninput=e=>{state.text=e.target.value;store()}
+
 for(let row of read('twin-lab-3-isin',[])){let d=document.createElement('p');d.textContent='Eski gözlem · '+[row.params,row.observation,row.note].join(' ');$('past').append(d)}
 fener.onload=render;fener.src='../yansima/fener.webp'
 document.fonts.ready.then(render)

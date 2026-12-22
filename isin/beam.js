@@ -12,7 +12,7 @@ const Tunnel={
  },
  ray(h,r,a){
  const u=Math.cos(a),v=Math.sin(a)
- let length=Math.min(u>0?880/u:-195/u,v>0?232/v:-232/v)
+ let length=Math.min(Math.abs(u)<1e-12?Infinity:u>0?880/u:-195/u,Math.abs(v)<1e-12?Infinity:232/Math.abs(v))
  if(u>0)for(let i=1;i<=3;i++){
  const l=i*220/u
  if(l<=length&&Math.abs(l*v+h[i-1])>=r){length=l;break}

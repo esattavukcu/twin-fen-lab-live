@@ -60,3 +60,5 @@ dialog{background:#112338;border:1px solid #566881;color:inherit;padding:0;max-w
 @media(max-width:580px){.frames button{padding-inline:2px;font-size:clamp(11px,3vw,15px)}}
 
 #seekLine:not([hidden]){display:flex;flex-direction:column;font-size:.78em;color:var(--mint);gap:0;min-width:120px;flex:1;max-width:18em;padding:0}#rewind{height:32px;width:100%;touch-action:pan-y}@media(max-width:1050px){.review:has(#seekLine:not([hidden])){flex-wrap:wrap;gap:4px}#seekLine:not([hidden]){order:5;flex-basis:100%;max-width:none;flex-direction:row;align-items:center;gap:1em}#seekLine span{white-space:nowrap}}
+
+#hold{width:max-content;max-width:300px;text-align:center}#revealSum{width:100%;white-space:normal}

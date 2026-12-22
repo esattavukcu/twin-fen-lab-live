@@ -10,7 +10,7 @@ function store(){
  try{sessionStorage.setItem(key,JSON.stringify(journal))}catch{}
 }
 let dockApi=null
-let stage=5,depth=0,other=8,bench=false,mass=200,f=0,dropped=false,auto=null,raf=null,dropFrame,notice,holding=null,estimate=null,target=1,sub=.917,releaseAt=null,settled=false
+let stage=5,depth=0,other=8,bench=true,mass=200,f=0,dropped=false,auto=null,raf=null,dropFrame,notice,holding=null,estimate=null,target=1,sub=.917,releaseAt=null,settled=false
 let dynamic=true,weather=Climate.start(),changes=[],startAfterInput=false
 const signed=v=>(v>0?'+':v<0?'−':'')+Math.abs(v)+' °C'
 function duration(h){
@@ -143,6 +143,7 @@ slider.onpointerdown=e=>{
  if(e.isPrimary&&!e.button&&!slider.disabled){e.preventDefault();slider.setPointerCapture(e.pointerId);mark(e)}
 }
 slider.onpointermove=e=>{if(slider.hasPointerCapture(e.pointerId))mark(e)}
+let densityKey=''
 function updateWater(){
  const p=Water.sample(mass,f)
  $('fill').style.height=(p.volume/3.5)+'%'
@@ -152,7 +153,8 @@ function updateWater(){
  label('massDisplay',mass+' g');label('mass',mass+' g')
  label('matter',f===0?'Sıvı su · 0 °C':f===1?'Buz · 0 °C':'Su ve buz · 0 °C')
  label('volume',fmt(p.volume)+' cm³')
- label('density',f>0&&f<1?'—':fmt(p.density,3)+' g/cm³')
+ if(densityKey!==mass+'-'+f)densityKey=''
+ label('density',f>0&&f<1?'—':densityKey?fmt(p.density,3)+' g/cm³':'?')
 }
 function hint(){
  if(bench){
@@ -315,13 +317,10 @@ $('close').onclick=()=>$('panel').close()
 $('panel').onclick=e=>{if(e.target===$('panel')){const r=$('panel').getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)$('panel').close()}}
 $('info').onclick=()=>dockApi?.active()?modal('Buz İskelesi',$('pierAbout').innerHTML):modal('Su, buz ve göldeki yaşam',$('about').innerHTML)
 $('calculate').onclick=()=>{
- const p=Water.sample(mass,f),v=Number(p.volume.toFixed(1))
- modal('Yoğunluğu hesapla','<p>'+mass+' g kütleyi '+fmt(v)+' cm³ hacme böl. Bulduğun yoğunluğu iki veya üç ondalık basamakla yaz.</p><form><input required inputmode="decimal" maxlength="9" aria-label="Hesapladığım yoğunluk" placeholder="Sonucun"><b>g/cm³</b><button>Kontrol et</button></form><p id="result" aria-live="polite"></p><p>Yoğunluk = Kütle / Hacim</p>')
- $('content').querySelector('form').onsubmit=e=>{
-  e.preventDefault()
-  const n=Number(e.target.querySelector('input').value.replace(',','.'))
-  label('result',Math.abs(n-mass/v)<=.005?'Ölçümle uyumlu. '+mass+' g / '+fmt(v)+' cm³ ≈ '+fmt(mass/v,3)+' g/cm³.':'Kütleyi hacme böldüğünden ve virgülün yerinden emin ol.')
- }
+ const p=Water.sample(mass,f),v=p.volume
+ densityKey=mass+'-'+f
+ label('density',fmt(p.density,3)+' g/cm³')
+ modal('Yoğunluğu hesapla','<h3>'+mass+' g ÷ '+fmt(v)+' cm³ ≈ '+fmt(p.density,3)+' g/cm³</h3><p>Hacmi ekranda yuvarladık. Hesapta tam değeri kullandık.</p><p>'+(f===1?'Kütle '+mass+' g kaldı. Hacim yaklaşık '+fmt(v-mass)+' cm³ arttı. Bu değişim buzun sudaki konumunu nasıl etkiler?':'Bu su donarken kütlesi ve hacmi nasıl değişir?')+'</p>')
 }
 function table(head,rows){
  return rows.length?'<div class="scroll"><table><thead><tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>':''
@@ -348,10 +347,10 @@ $('log').onclick=()=>{
  })
  const climateTable=climateRows.length?'<h3>Hava deneyi</h3>'+table(['Model süresi','Hava','Sol ölçer','Sağ ölçer','Buz'],climateRows)+'<p>Deneye kaldığın yerden dönmek için süreye dokun. Hava değiştiyse her ayarın başladığı zamanı da görebilirsin.</p>':''
  modal('Gözlem defterim',(dockApi?.notebook()||'')+rewind+climateTable+'<h3>Su ve buz · 0 °C</h3>'+(table(['Hâl','Kütle','Hacim','Yoğunluk','Buz tahminim'],a)||'<p>Ölçüm masasında aynı örneği önce sıvı, sonra katı hâlde kaydet.</p>')+
- '<label>Suyun ve buzun hangi özellikleri farklı? Hangi ölçüm bunu gösteriyor?<textarea id="traits" maxlength="550"></textarea></label>'+
+ '<label>Suyun ve buzun hangi özellikleri farklı? Hangi ölçüm bunu gösteriyor?</label>'+
  (b.length?'<h3>Hazır evreler</h3>'+table(['Evre','Sol ölçer','Sağ ölçer'],b):climateRows.length?'':'<p>Göl kesitinde ölçerleri yerleştirip bir ölçüm kaydet.</p>')+
  (c.length?'<h3>Yüzen buz</h3>'+table(['Kütle','Bıraktığımda','Dengede su altında'],c):'')+
- '<label>Buzun yüzeyde kalması göldeki canlılar için neden önemli? İki ölçümünü kullan.<textarea id="life" maxlength="550"></textarea></label><p>Kayda dönmek için hâle veya evreye dokun. Her bölümde son 20 ölçüm ve notların bu sekmedeki oturumda saklanır.</p>')
+ '<label>Buzun yüzeyde kalması göldeki canlılar için neden önemli? İki ölçümünü kullan.</label><p>Kayda dönmek için hâle veya evreye dokun. Her bölümde son 20 ölçüm ve notların bu sekmedeki oturumda saklanır.</p>')
  if(last){
   const slider=$('pastHours')
   function showAt(at){
@@ -364,7 +363,7 @@ $('log').onclick=()=>{
   showAt(last.hours)
  }
  dockApi?.connectBook()
- for(const id of ['traits','life']){$(id).value=journal[id];$(id).oninput=()=>{journal[id]=$(id).value;store()}}
+
  $('content').querySelectorAll('[data-sample]').forEach(b=>b.onclick=()=>{
   const r=journal.samples[b.dataset.sample];$('panel').close();cancelPhase();mass=r.mass;f=r.f;estimate=r.estimate??null;setMode(true)
  })

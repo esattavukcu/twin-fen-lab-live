@@ -41,10 +41,21 @@ const SkyYear=(()=>{
  function axis(c,w,h,z,tilt,lat){
   const r=Math.min(w*.29,h*.292),x=w*.5,y=h*.485,b=tilt*R,f=Math.max(10,Math.min(w/35,h/25,20))
   line(c,x,y-r*1.45,x,y+r*1.45,'#a8c8e0',1.4,[4,6])
-  line(c,16,y,w-16,y,'#e5edf8a5',1.2,[6,5])
-  text(c,'Dolanma düzlemi',w-12,y+f,f*.78,'#cdd9eb','right')
+
+
   c.save();c.translate(x,y);c.rotate(b);planet(c,'earth',0,0,r);c.restore()
-  shade(c,x,y,r,Math.sin(z.a),Math.cos(z.a))
+  // The side view is in the axis–Sun plane. Keep north fixed on screen.
+  // Solar declination gives the signed angle above the equatorial plane.
+  const az=b-z.delta*R
+  c.save();c.translate(x,y);c.rotate(az);shade(c,0,0,r,1,0)
+  for(const k of [-.48,0,.48]){
+    const v=r*k,u=r*Math.sqrt(1-k*k)+8
+    line(c,u,v,u+.52*r,v,gold,2.1)
+    line(c,u,v,u+8,v+5,gold,2);line(c,u,v,u+8,v-5,gold,2)
+  }
+  c.restore()
+  text(c,'Güneş ışınları',x+r*1.53,y-.64*r,f*.89,gold)
+
   c.save();c.translate(x,y);c.rotate(b)
   line(c,0,-r*1.35,0,r*1.34,ice,2.1)
   for(const phi of new Set([-lat,lat,0,-23.44,23.44,z.delta])){
@@ -60,7 +71,7 @@ const SkyYear=(()=>{
   }
   text(c,String(tilt).replace('.',',')+'°',x+r*.94,y-1.13*r,f,gold)
   text(c,'Ekvator',x-r*1.04*Math.cos(b),y-r*1.04*Math.sin(b)-(tilt?0:f),f*.84,white,'right')
-  text(c,'Dik ışınlar   '+(Math.abs(z.delta)<.05?'Ekvator':String(+Math.abs(z.delta).toFixed(2)).replace('.',',')+'° '+(z.delta>0?'K':'G')),x,h-f*1.13,f*.93,gold)
+  text(c,'Dik ışınlar   '+(Math.abs(z.delta)<.05?'Ekvator':String(Math.round(Math.abs(z.delta))).replace('.',',')+'° '+(z.delta>0?'K':'G')),x,h-f*1.13,f*.93,gold)
  }
  function draw(cv,z,tilt,lat,side,scale){
   const {c,w,h}=surface(cv)

@@ -34,10 +34,10 @@ for(let i=1;i<3;i++){
 }
 const names=Object.keys(pinLabels),probeNames=['Kırmızı','Siyah']
 const ink={red:['#780e0e','#db2f19','#ff9070'],black:['#080c12','#242a31','#626971']}
-const pose={neg:['source',.02,.5],pos:['source',.98,.5],l:['lamp',.135,.539],r:['lamp',.865,.539],s:['gate',.127,.65],t:['gate',.87,.65],ap:['amp',.163,.837],an:['amp',.84,.837]}
+const pose={neg:['source',.02,.5],pos:['source',.98,.5],l:['lamp',.134,.61],r:['lamp',.868,.61],s:['gate',.215,.711],t:['gate',.762,.711],ap:['amp',.102,.492],an:['amp',.899,.492]}
 for(let i=1;i<3;i++){
- pose[ends[i][0]]=[sockets[i],.135,.539]
- pose[ends[i][1]]=[sockets[i],.865,.539]
+ pose[ends[i][0]]=[sockets[i],.134,.61]
+ pose[ends[i][1]]=[sockets[i],.868,.61]
 }
 const lastRight=()=>ends[d.extra?.length||0][1]
 const chosenKind=()=>reading.lamps[reading.selected]?.kind??d.kind
@@ -199,7 +199,7 @@ function bind(n,type,id){
    if(id==='lamp'&&mode!=='free'){say('Ampulleri serbest masada değiştirebilirsin.');return}
    for(const key of names)pins[key].classList.remove('over')
    if(!ghost){
-    ghost=img(id==='cell'?'../lamba/pil.webp':'../set/ampul.webp')
+    ghost=img(id==='cell'?'pil/pil.webp':'../set/ampul.webp')
     ghost.className='ghost '+id;board.append(ghost)
     board.classList.add(id==='cell'?'addingCell':'addingLamp')
     say(id==='cell'?'Pili yuvanın üzerine bırak.':reading.lamps.some(x=>!x.R)?'Ampulü boş duya bırak.':'Yeni ampulü masaya bırak.')
@@ -209,7 +209,7 @@ function bind(n,type,id){
   if(type==='amp'){
    const hit=wireNear(pt)
    $('moving').innerHTML=hit>=0?'<path stroke="#69ffdd" stroke-width="12" opacity=".85" d="'+wirePath(d.wires[hit])+'"/>':''
-   if(!ghost){ghost=img('ibreli.webp');ghost.className='ghost';board.append(ghost)}
+   if(!ghost){ghost=img('pil/a.webp');ghost.className='ghost';board.append(ghost)}
    setXY(ghost,pt);return
   }
   if(type==='probe')probes[id].style.opacity='.25'
@@ -291,7 +291,7 @@ function view(){
   const pools=[]
   for(const [i,o] of reading.lamps.entries()){
    if(!o.power)continue
-   const box=bounds[sockets[i]],at=point(box.x+box.w*.5,box.y+box.h*.277)
+   const box=bounds[sockets[i]],at=point(box.x+box.w*.5,box.y+box.h*.23)
    const pool=elem('i')
    setXY(pool,at);pool.style.width=(box.w*2.58)+'px'
    pool.style.opacity=String(Math.pow(glowFor(o.power),.62))
@@ -446,7 +446,7 @@ function drawLeads(hide=-1){
  for(let i=0;i<2;i++){
   const n=probes[i]
   const length=n.offsetWidth
-  const base=point(meter.x+meter.w*(goggles?(i?.965:.035):(i?.84:.163)),meter.y+meter.h*(goggles?.51:.837))
+  const base=point(meter.x+meter.w*(goggles?(i?.965:.035):(i?.899:.102)),meter.y+meter.h*(goggles?.51:.492))
   const k=d.measure[i]
   let angle=compact?(i?-64:-113):(i?-77:-110)
   if(k==='pos'||k==='neg'||k==='an'||k==='ap')angle=k==='neg'||k==='ap'?-130:-52
@@ -663,7 +663,7 @@ function next(){
  if(mode==='mystery')return 'Akım ve gerilimi okudun. Hangi ampul takılı?'
  if(rows.some(o=>!o.lab&&o.d.kind===d.kind&&Masa.calc(o.d).V===reading.V&&Masa.calc(o.d).A===reading.A)){
   if(d.dc)return 'Pil ayarlarından gerilimi değiştir. Akım ne olacak?'
-  return d.cells.length<5?'Alttaki + ile bir pil ekle. İbreleri izle.':'Alttaki − ile bir pil çıkar. Akımı karşılaştır.'
+  return d.cells.length<5?'Alttaki + ile bir pil ekle. Ekranları izle.':'Alttaki − ile bir pil çıkar. Akımı karşılaştır.'
  }
  if(d.dc)return 'Ölçümü al. Kaynak gerilimini değiştirince akım nasıl değişir?'
  if(d.cells.length===5)return 'Ölçümü al. Bir pil çıkarınca akım nasıl değişir?'
@@ -924,6 +924,7 @@ function draw(message){
   label(n,desc)
  }
  $('amp').classList.toggle('flipFace',d.wires.some(e=>[e.a,e.b].includes('ap')&&[e.a,e.b].some(p=>p==='t'||p==='r')))
+ for(const id of ['ap','an'])pins[id].classList.toggle('connected',d.wires.some(e=>e.a===id||e.b===id))
  for(const [id,v] of [['amp',reading.A],['volt',reading.V]])showDial(id,v)
  put('powerLabel',val(Math.abs(reading.E),'V')+' · '+(d.dc?'Kaynak':d.cells.length+' pil'))
  put('ampReading',val(reading.A,'A'));put('voltReading',val(reading.V,'V'))
@@ -932,7 +933,7 @@ function draw(message){
  label($('amp'),'Ampermetre · '+val(reading.A,'A')+' · '+(ampCaption==='Ampermetre'?'araya tak':ampCaption))
  label($('volt'),'Voltmetre · '+val(reading.V,'V')+' · prob seç')
  $('undo').disabled=!undo.length
- put('count',rows.length)
+ stationBook.sync()
  put('numCells',d.dc?val(d.u,'V'):d.cells.length+' pil')
  $('giveCell').disabled=d.dc?d.u>=12:d.cells.length>=5
  $('takeCell').disabled=d.dc?d.u<=0:d.cells.length<=1
@@ -990,10 +991,8 @@ function changeSource(){
    const b=button('',()=>{flip(i);update()},'moduleMenuItem')
    const row=elem('span',null,'cellModule')
    const spec=Masa.pack(d.cells).rows[i]
-   if(i%2)row.classList.add('oppositeHolder')
-   const pic=img('../lamba/pil.webp')
-   if(!spec.positiveRight)pic.style.transform='scaleX(-1)'
-   row.append(elem("i",null,"bridgeContact"),pic)
+   if(!spec.positiveRight)row.classList.add('poleLeft')
+   row.append(elem("i",null,"contactMark"))
    b.append(row,elem('span',(i+1)+'. pil '+(v>0?'+1,5 V':'−1,5 V')))
    label(b,(i+1)+'. pilin yönünü değiştir')
    rack.append(b)
@@ -1158,7 +1157,7 @@ function save(){
  if(mode==='mystery')return guess()
  if(reading.short||reading.V==null||reading.A==null)return say('Önce iki alette de değer oku.')
  if(reading.whole){
-  rows.push({d:dup(d),note,total:true})
+  rows.push({at:Date.now(),d:dup(d),note,total:true})
   const ok=store(key,rows)
   audio('done');draw(ok?'Toplam akım defterde. Tek ampulün grafiği aynı kaldı.':'Yalnızca bu oturumda saklandı.')
   return
@@ -1167,36 +1166,9 @@ function save(){
  if(reading.flowing&&!reading.serial)return say('Ampermetreyi ampul ile seri bağla.')
  if(reading.flowing&&!reading.valid)return say('Ampermetreyi ölçtüğün ampulle aynı kola seri bağla.')
  const seen=Masa.series(rows,chosenKind()).some(m=>m.u===Math.abs(reading.V))
- rows.push({d:dup(d),note})
+ rows.push({at:Date.now(),d:dup(d),note})
  const ok=store(key,rows)
  audio('done');draw(!ok?'Yalnızca bu oturumda saklandı.':!reading.valid?'Sıfır ölçümü defterde. 0 / 0 tanımsız.':seen?'Ölçüm defterde. Grafikte aynı nokta.':val(reading.V,'V')+' ve '+val(reading.A,'A')+' kaydedildi. Pil sayısını değiştirip tekrar ölç.')
-}
-function notebook(){
- dialog('Ölçüm defterim')
- const lbl=elem('label','Tahminim, gözlemim ve kuralım')
- const input=elem('textarea');input.maxLength=600;input.value=note;input.placeholder='Aynı ampulde gerilim iki katına çıkarsa…'
- input.oninput=()=>{note=input.value;store(key+'-note',note)}
- lbl.append(input);$('content').append(lbl)
- if(rows.length){
-  text('Düzeneği geri getirmek için düzeneğin düğmesine dokun. Oranda gerilimin ve akımın büyüklükleri kullanılır.')
-  const div=elem('div',null,'scroll'),list=elem('table')
-  list.innerHTML='<thead><tr><th>Düzenek</th><th>U</th><th>I</th><th>|U| / |I|</th><th>Not</th><th></th></tr></thead>'
-  for(const row of rows.slice().reverse()){
-   const r=Masa.calc(row.d),tr=elem('tr')
-   const cell=v=>{const c=elem('td');if(typeof v==='string')c.textContent=v;else c.append(v);tr.append(c)}
-   const desc=row.total&&r.whole?'Paralel · Toplam akım':r.lamps.length>1?r.lamps.map(o=>o.R||'–').join(' · ')+' Ω / '+(r.selected+1)+'. duy':bulbNames[row.d.kind]
-   cell(button((row.lab==='pil'?'Pil deneyi':desc)+' · '+(row.d.dc?'Kaynak':row.d.cells.length+' pil'),()=>{closePanel();window.notebookReturn(row)}))
-   cell(val(r.V,'V'));cell(val(r.A,'A'))
-   cell(row.total&&r.whole?val(Math.abs(r.V/r.A),'Ω')+' (eşdeğer)':r.A&&r.valid?val(Math.abs(r.V/r.A),'Ω'):'Tanımsız')
-   const n=elem('span',row.note||'');n.style.cssText='display:block;min-width:80px;white-space:normal;overflow-wrap:anywhere';cell(n)
-   cell(button('Sil',()=>{rows=rows.filter(a=>a!==row);store(key,rows);window.notebookDelete(row);draw();notebook()}))
-   list.append(tr)
-  }
-  div.append(list);$('content').append(div)
- }else text('Ölçümü al ile ampulün iki değerini birlikte kaydedebilirsin.')
- const old=load('twin-lab-3-akim',[])
- if(Array.isArray(old))for(const r of old)text(['Önceki defter',r?.params,r?.observation,r?.note].filter(Boolean).join(' · '))
- choices().append(button(document.body.dataset.lab==='sir'?'Karşılaştır':'Grafik',()=>window.notebookGraph()),button('Masaya dön',closePanel,'gold'))
 }
 function taskMenu(){
  dialog('Nasıl denemek istersin?')
@@ -1278,59 +1250,36 @@ function showPack(){
  tray.replaceChildren()
  const {rows}=Masa.pack(d.cells),n=rows.length
  // Viewbox spans an integral number of identical individual holders. No vacant cell is bypassed.
- const height=100*n+(n%2===0?29:0),mid=height/2
+ const height=178*n+(n%2===0?37:0),mid=height/2
  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg')
  svg.setAttribute('viewBox','0 0 590 '+height);svg.setAttribute('preserveAspectRatio','none')
  svg.setAttribute('aria-hidden','true')
  const link=path=>'<path d="'+path+'" stroke="#4c2c14" stroke-width="18"/><path d="'+path+'" stroke="#b97838" stroke-width="14"/><path d="'+path+'" stroke="#ffdc8d" stroke-width="5"/>'
- let metal=link('M12 '+mid+'V50H82')
+ let metal=link('M12 '+mid+'V89H82')
  for(let j=1;j<n;j++){
   const x=j%2?508:82
-  metal+=link('M'+x+' '+(100*j-50)+'V'+(100*j+50))
+  metal+=link('M'+x+' '+(178*j-89)+'V'+(178*j+89))
  }
- metal+=link(n%2?'M508 '+(n*100-50)+'H578V'+mid:'M82 '+(n*100-50)+'V'+(height-15)+'H578V'+mid)
+ metal+=link(n%2?'M508 '+(n*178-89)+'H578V'+mid:'M82 '+(n*178-89)+'V'+(height-15)+'H578V'+mid)
  svg.innerHTML=metal;tray.append(svg)
  shell.style.setProperty('--packRatio',590/height)
  shell.style.setProperty('--rows',n)
  for(const [i,m] of rows.entries()){
   const b=button('',changeSource,'cellModule')
-  b.style.top=(i*100+50)/height*100+'%'
-  b.style.height=92/height*100+'%'
-  const pic=img('../lamba/pil.webp')
-  if(!m.positiveRight)pic.style.transform='scaleX(-1)'
-  if(i%2)b.classList.add('oppositeHolder')
+  b.style.top=(i*178+89)/height*100+'%'
+  b.style.height=168/height*100+'%'
+  if(!m.positiveRight)b.classList.add('poleLeft')
   if(m.volts<0)b.classList.add('opposed')
-  b.append(elem("i",null,"bridgeContact"),pic)
+  b.append(elem("i",null,"contactMark"))
   label(b,(i+1)+'. pil · pil ayarları')
   tray.append(b)
  }
 }
 function showDial(id,value){
- const n=$(id),amp=id==='amp',unit=amp?'A':'V',max=amp?(Math.abs(value||0)>3?9:3):12
- if(n.dataset.limit!==String(max)){n.querySelector('.face')?.remove();n.dataset.limit=max}
- let face=n.querySelector('.face')
- if(!face){
-  face=document.createElementNS('http://www.w3.org/2000/svg','svg')
-  face.classList.add('face')
-  face.setAttribute('viewBox','0 0 582 480');face.setAttribute('aria-hidden','true')
-  const at=(a,r)=>[291+Math.sin(a*Math.PI/180)*r,273-Math.cos(a*Math.PI/180)*r]
-  const segment=(a,r)=>at(a,r).join(' ')
-  let scale='<path d="M'+segment(-57,198)+' A198 198 0 0 1 '+segment(57,198)+'" fill="none" stroke="#293542" stroke-width="4"/>'
-  for(let k=-12;k<=12;k++){
-   const a=57*k/12,major=k%6===0
-   scale+='<path d="M'+segment(a,198)+' L'+segment(a,major?169:187)+'" stroke="#19262d" stroke-width="'+(major?5:3)+'"/>'
-   if(major){
-    const [x,y]=at(a,145)
-    scale+='<text x="'+x+'" y="'+(y+12)+'" fill="#182735" font-size="34">'+fmt(max*k/12)+'</text>'
-   }
-  }
-  scale+='<text x="291" y="231" font-size="53" fill="#1e3340">'+unit+'</text><g class="needle"><path d="M287 274L289 79H293L296 274Z" fill="#b72c16"/><circle cx="291" cy="273" r="13" fill="#152630"/></g>'
-  face.innerHTML=scale
-  n.prepend(face)
- }
- const needle=face.querySelector('.needle')
- needle.style.visibility=value==null?'hidden':'visible'
- needle.style.transform='rotate('+57*(value||0)/max+'deg)'
+ const node=$(id)
+ node.querySelector('.lcd')?.remove()
+ const places=id==='amp'?3:Math.max(1,Math.min(3,String(Math.round(value*1000)/1000).split('.')[1]?.length||1))
+ node.insertAdjacentHTML('afterbegin',PilMasa.digits(value,places))
 }
 
 const saveIcon=$('save').querySelector('svg')

@@ -4,8 +4,10 @@ const fmt=(v,d=3)=>String(Number(v.toFixed(d))).replace('.',',')
 const direction=v=>v>0?'sağa':v<0?'sola':''
 const signed=(v,unit)=>fmt(Math.abs(v))+' '+unit+(v?' '+direction(v):'')
 const N=v=>signed(v,'N')
+const position88=x=>Math.abs(x)<1e-9?'0 m':Math.abs(x)<.0005?'≈ 0 m':fmt(Math.abs(x))+(x<0?' m solda':' m sağda')
 const code='twin.track.1'
 const fresh=()=>({a:3,b:-1,start:0,balanced:false,vehicle:'car',cargo:[]})
+let tries=0
 let s=fresh(),t=0,playing=false,raf=0,startTime=0,mode=false,guess=0,checked=false,held=null,grab=0,finished=false
 let signs={a:1,b:-1},data={runs:[],plan:'',note:'',serial:0},pick=[0,1]
 try{const saved=JSON.parse(sessionStorage.getItem(code));if(Array.isArray(saved?.runs))data=saved}catch{}
@@ -105,8 +107,8 @@ function sync(){
  vector('c',mode?guess:c,mode?'':'C')
  $('drawPanel').hidden=!mode;$('measure').hidden=mode
  assign('netLabel',mode&&!checked?'Çizimin':'Bileşke kuvvet')
- assign('net',N(mode&&!checked?guess:net))
- assign('status',mode&&!checked?'A ve B birlikte':net?'Dengelenmemiş':'Dengelenmiş')
+ assign('net',!mode&&t<4?'?':N(mode&&!checked?guess:net))
+ assign('status',!mode&&t<4?'Hangi yönde?':mode&&!checked?'A ve B birlikte':net?'Dengelenmemiş':'Dengelenmiş')
  assign('guessValue',Math.abs(guess)+' N')
  if(mode){
   document.querySelectorAll('[data-step]').forEach(b=>b.disabled=guess*Number(b.dataset.step)>=8)
@@ -149,14 +151,14 @@ function updateFrame(){
  for(const el of tires)el.style.transform='rotate('+angle+'rad)'
  $('time').value=active();$('time').setAttribute('aria-valuetext',fmt(t,3)+' saniye')
  assign('clock',t.toFixed(2).replace('.',',')+' s')
- assign('pos',(Math.abs(r.x)>1e-9&&Math.abs(r.x)<.0005?'≈ 0':fmt(r.x))+' m');assign('speed',Math.abs(r.v)>1e-9?signed(r.v,'m/s'):'0 m/s')
+ assign('pos',position88(r.x));assign('speed',Math.abs(r.v)>1e-9?signed(r.v,'m/s'):'0 m/s')
  if(stamps!==Math.floor(t)||stampKey!==JSON.stringify(s)){
   stamps=Math.floor(t);stampKey=JSON.stringify(s)
   $('trail').innerHTML=Track.rows(s).slice(0,stamps+1).map(p=>'<i style="left:'+percent(p.x)+'%"></i>').join('')
  }
  const hint=t>0&&s.start&&Math.abs(r.v)<1e-9&&Track.forces(s).net?'Bu anda hız sıfır. Bileşke kuvvet sıfır mı?':mode?'A ile B’nin yerine geçecek tek kuvveti çiz.':
- prior&&Track.forces(prior).net!==Track.forces(s).net?'Halka · '+Track.massOf(prior)+' kg · '+N(Track.forces(prior).net)+' · '+fmt(Track.reading(prior,4).x)+' m':
- prior&&t===4?'Halka '+Track.massOf(prior)+' kg · '+fmt(Track.reading(prior,4).x)+' m   /   Şimdi '+Track.massOf(s)+' kg · '+fmt(r.x)+' m':
+ prior&&t===4?'Önce '+Track.massOf(prior)+' kg · '+N(Track.forces(prior).net)+' · '+position88(Track.reading(prior,4).x)+' / Şimdi '+Track.massOf(s)+' kg · '+N(Track.forces(s).net)+' · '+position88(r.x):
+ prior&&Track.forces(prior).net!==Track.forces(s).net?'Önceki konum · '+position88(Track.reading(prior,4).x):
  prior?'Halka, '+Track.massOf(prior)+' kg ile ulaştığın konum.':
  t===4?Track.summary(s)+(finished?' Deftere eklendi.':''):
  playing?'Sarı noktalar birer saniye arayla bırakılıyor.':
@@ -202,7 +204,7 @@ function tick(now){
 function changeMode(v){
  if(v===mode)return
  resetTime();mode=v
- if(mode){s.balanced=false;guess=0;checked=false}
+ if(mode){tries=0;s.balanced=false;guess=0;checked=false}
  sync()
 }
 $('sketch').onclick=()=>changeMode(true)
@@ -211,6 +213,7 @@ $('balance').onclick=()=>{if(t>0&&s.balanced)trialLine={...s};s.balanced=!s.bala
 $('run').onclick=()=>{
  if(mode){
   if(checked&&guess===Track.forces(s).sum){changeMode(false);return}
+  if(guess!==Track.forces(s).sum&&tries++===0){assign('feedback','Oklar aynı yönde mi, zıt mı?');assign('learn','Bir kez daha çiz ve kontrol et.');return}
   checked=true;sync();return
  }
  if(playing){stop();sync();return}
@@ -311,7 +314,7 @@ function notebook(){
   html+='<div class="records">'+r.map(record).join('')+(r.length<2?'<p>Aynı başlangıç hareketiyle bir kuvveti değiştir ve yeniden dene.</p>':'')+'</div>'
   const met=data.design.measure
   html+='<h3>'+(met==='both'?'Konum ve hız':met==='position'?'Konum':'Hız')+'</h3><div class="scroll"><table><thead><tr><th>Süre</th>'+r.map(o=>'<th>Deney '+o.id+'</th>').join('')+'</tr></thead><tbody>'
-  for(const time of [0,1,2,3,4])html+='<tr><td>'+time+' s</td>'+r.map(o=>{const p=Track.reading(o,time);return '<td>'+(met!=='speed'?fmt(p.x)+' m':'')+(met==='both'?'<br>':'')+(met!=='position'?signed(p.v,'m/s'):'')+'</td>'}).join('')+'</tr>'
+  for(const time of [0,1,2,3,4])html+='<tr><td>'+time+' s</td>'+r.map(o=>{const p=Track.reading(o,time);return '<td>'+(met!=='speed'?fmt(Math.abs(p.x))+' m'+(p.x<0?' solda':p.x>0?' sağda':''):'')+(met==='both'?'<br>':'')+(met!=='position'?signed(p.v,'m/s'):'')+'</td>'}).join('')+'</tr>'
   html+='</tbody></table></div>'
   if(r.length===2){
    const [x,y]=r,dx=Track.reading(x,4).x,dy=Track.reading(y,4).x

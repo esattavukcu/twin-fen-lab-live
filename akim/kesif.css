@@ -22,7 +22,7 @@ body:not([data-lab=kur]) :is(#table,#tools),body[data-lab=kur] :is(#learn,#tray)
 #supplyValue,#bulb>span,.gauge>span,#lever>span{position:absolute;left:50%;translate:-50% 0;width:max-content;white-space:nowrap;font-size:clamp(14px,min(1.82cqw,3.5cqh),27px);background:#12243a;border-radius:.5em;padding:.29em .69em;color:#fff;top:101%;line-height:1.23;box-shadow:0 2px 4px #29140325}
 #supplyValue{color:#ffdb8c;top:calc(100% + 1.8cqh)}
 #lever{left:46%;top:72%;width:min(18cqw,32cqh);aspect-ratio:470/414;cursor:pointer}
-#lever i{position:absolute;inset:0;background:url(../lamba/anahtar.webp) center/contain no-repeat}
+#lever i{position:absolute;inset:0;background:url(anahtar.webp) center/contain no-repeat}
 #lever .base{clip-path:polygon(0 39%,46% 39%,46% 53%,59% 53%,59% 37%,100% 37%,100% 100%,0 100%)}
 #lever .arm{clip-path:polygon(29% 41%,51% 20%,75% 0,85% 0,85% 20%,69% 25%,40% 51%,29% 51%);transform-origin:34.3% 48%;transition:transform .18s}
 #lever[aria-pressed=true] .arm{transform:rotate(39deg)}

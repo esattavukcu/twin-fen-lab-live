@@ -1,4 +1,4 @@
-<!doctype html><html lang="tr"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>Halka Deneyi</title><link rel="stylesheet" href="metal.css?v=302e3bf358"/><style>@media(min-width:1100px) and (min-height:640px){#options{gap:8px}}</style><link rel="stylesheet" href="../tahta.css?v=69"></head>
+<!doctype html><html lang="tr"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>Halka Deneyi</title><link rel="stylesheet" href="metal.css?v=88"/><style>@media(min-width:1100px) and (min-height:640px){#options{gap:8px}}</style><link rel="stylesheet" href="../tahta.css?v=88"></head>
 <body data-key="genlesme">
 <header><h1>Halka Deneyi</h1><button id="lab">Küre ve halka</button><button id="train">Ray aralığı</button><button id="audio73" type="button" aria-pressed="true" title="Deney seslerini aç veya kapat">Ses açık</button><button id="notes">Defterim <b id="count"></b></button><button id="reset" aria-label="Başa dön">⟲</button><button id="guide" aria-label="Deney rehberi">ⓘ</button></header>
 <main>
@@ -27,11 +27,11 @@
 <section id="track" hidden><div id="rails"><div id="west"></div><div id="east"></div></div>
 <div id="measure"><b id="clearance"></b><div id="line"></div></div><p>Rayların birleşme noktası · Yakın görünüm</p></section>
 <aside><h2 id="ask">Küre geçer mi?</h2><div id="options"></div>
-<label for="idea">Neden böyle düşünüyorsun?</label><input type="text" id="idea" maxlength="160" placeholder="Önceki gözlemime göre…"/>
+<input type="hidden" id="idea"/><div id="holeGuess"><button>Delik büyür</button> <button>Delik küçülür</button></div>
 <div id="numbers"></div><div role="status" id="result"></div><button id="take">Deftere kaydet</button></aside>
 </main>
 <footer>
-<div id="metals"><label for="material">Halka</label><select id="material"><option>Pirinç</option><option>Çelik</option><option>Alüminyum</option><option>Bakır</option><option>Demir</option></select></div>
+<div id="metals"><label for="material">Halka</label><select id="material"><option>Pirinç</option><option>Çelik</option><option>Alüminyum</option><option>Bakır</option><option hidden>Demir</option></select></div>
 <div id="spacing" hidden><label for="size">İlk boşluk</label><select id="size"><option>6 mm</option><option>12 mm</option><option>18 mm</option></select></div>
 <div class="slider"><label for="temp" id="label">Halka</label><output id="reading"></output><div id="fine"><button id="cool" aria-label="Beş derece soğut">−</button><input id="temp" type="range" min="-20" max="160" step="5"/><button id="warm" aria-label="Beş derece ısıt">+</button></div></div>
 <div class="slider" id="second"><label for="sphere">Çelik küre</label><output id="sphereValue"></output><input id="sphere" type="range" min="-20" max="160" step="5"/></div>
@@ -44,5 +44,5 @@
 <h3>Raylara geç</h3><p>20 °C’de iki çelik rayın uçları arasında bir boşluk bırak. Hava değişince rayların ulaşacağı sıcaklığı ayarla. Önce tahmin et, sonra boşluğu ölç. Daha küçük bir aralık seçerek tahminini sına.</p>
 <p>Her ray 10 m uzunluğundadır. Uzak uçları sabit, birbirine bakan uçları serbesttir. Temastan sonraki mekanik zorlanma modellenmez. Bu örnek bir demiryolu tasarım hesabı değildir.</p></dialog>
 <dialog id="book"><form method="dialog"><button aria-label="Kapat">×</button></form><h2>Tahmin defterim</h2><p>Önceki fikrini bir gözlemle karşılaştır. Ardından yeni bir durum için tahmin yürüt. Kaydı seçersen deneyi yeniden kurabilirsin.</p>
-<label>Fikrimi hangi gözlem değiştirdi?<textarea id="reflection" maxlength="500" rows="3"></textarea></label><div id="records"></div></dialog>
-<script src="../temas73.js?v=73"></script><script src="fizik.js?v=ce4da253d2"></script><script src="metal.js?v=70f6028635"></script><dialog id="closeup"><form method="dialog"><button>Kapat</button></form><h2>Büyütülmüş kenar farkı</h2><p>50 mm çizgisini referans alarak iki sağ kenarı karşılaştır. Kesikli izler 20 °C’deki kenarlar.</p><div id="bands"></div><p id="signedDiff"></p><small>Bu bir şema. Çap farkını milimetre cinsinden oku.</small></dialog></body></html>
+<input type="hidden" id="reflection"><div id="records"></div></dialog>
+<script src="../temas73.js?v=88"></script><script src="fizik.js?v=88"></script><script src="metal.js?v=88"></script><dialog id="closeup"><form method="dialog"><button>Kapat</button></form><h2>Büyütülmüş kenar farkı</h2><p>50 mm çizgisini referans alarak iki sağ kenarı karşılaştır. Kesikli izler 20 °C’deki kenarlar.</p><div id="bands"></div><p id="signedDiff"></p><small>Bu bir şema. Çap farkını milimetre cinsinden oku.</small></dialog></body></html>

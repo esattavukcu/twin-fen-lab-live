@@ -46,11 +46,28 @@ dialog{color:#e2f3ff;width:min(640px,95vw);background:#0c2238;border:1px solid #
 #finePoint{position:absolute;top:-.5em;bottom:0;width:3px;background:#ffcf63;transform:translateX(-50%)}#finePoint:before{content:'';position:absolute;top:-3px;left:50%;transform:translateX(-50%);width:9px;height:9px;background:#ffcf63;border-radius:50%}
 #loupe .bounds{display:flex;justify-content:space-between;font-variant-numeric:tabular-nums}
 @media(max-width:480px){#loupe{font-size:10px;gap:.15em;padding:.4em}#loupe strong{font-size:16px}}
-</style><link rel="stylesheet" href="../tahta.css?v=69"><style>#rememberForce,#ghostTip{position:absolute;right:0;background:#0b203bf7;border:1px dashed #7af2df;color:#9cfff0;z-index:3;width:28%;border-radius:.72em;padding:.5em;text-align:center;font-size:clamp(12px,2.6cqw,20px)}#rememberForce{top:8%;min-height:46px}#ghostTip{top:42%;line-height:1.35}#oldMark{position:absolute;left:-52%;width:186%;border-top:3px dashed #76faed;z-index:2;pointer-events:none}</style></head><body data-key="kutle">
+</style><link rel="stylesheet" href="../tahta.css?v=88"><style>#rememberForce,#ghostTip{position:absolute;right:0;background:#0b203bf7;border:1px dashed #7af2df;color:#9cfff0;z-index:3;width:28%;border-radius:.72em;padding:.5em;text-align:center;font-size:clamp(12px,2.6cqw,20px)}#rememberForce{top:8%;min-height:46px}#ghostTip{top:42%;line-height:1.35}#oldMark{position:absolute;left:-52%;width:186%;border-top:3px dashed #76faed;z-index:2;pointer-events:none}</style><style>
+main{background:center bottom/cover no-repeat;gap:.37em;padding:.6em 0}main[data-place="0"]{background-image:url(ekvator.webp)}main[data-place="1"]{background-image:url(kutup.webp)}main[data-place="2"]{background-image:url(ay.webp)}main[data-place="?"]{background:#184059}
+main:before{content:"";inset:0;position:absolute;z-index:-2;background:linear-gradient(#06102575,transparent 48%,#0c244847)}
+#world{width:8vw;top:10%;left:10%;opacity:1}
+#question,#hint,.tools>span{background:#0b2138ed;border-radius:10px;padding:.36em .7em;text-align:center}#hint{font-size:.91em}
+#balance,#force{width:min(91vw,82vh,910px);flex:none}
+#force .scale{left:32%;height:49%}#force .rail{left:18%}
+#force #hanging{left:25%;top:60%;height:20%}
+#hanging:before{height:49%;bottom:97%;width:5%;border:3px solid #ebbf70;background:none;border-radius:20px}
+#hanging:after{display:none}
+#force #arrow{top:100%;left:49%;height:calc(28% + var(--ext)*50%);filter:drop-shadow(0 1px 2px #432)}
+#force #added2{bottom:10%;left:90%;white-space:nowrap}
+#force #loupe{left:62%;top:3%}#force #rememberForce{top:65%;right:4%}#force #ghostTip{right:auto;left:-8%;top:57%}
+#marker:after{content:"";position:absolute;left:48%;width:.5cqw;top:50%;height:calc(22.2cqw - var(--ext)*17.9cqw);background:#b7c9d0;box-shadow:0 1px 3px black;transition:height .38s}
+.tick{background:#0a2136db;padding:0 .35em;border-radius:.32em;font-size:clamp(12px,2.2cqw,19px)}
+#rows table{width:100%;border-collapse:collapse}#rows th,#rows td{padding:.7em;border-bottom:1px solid #7295b4;text-align:left}
+@media(max-height:770px){main{gap:.22em;padding:.4em 0}#read{padding:.36em .75em}#balance,#force{width:min(76vh,90vw)}}
+</style></head><body data-key="kutle">
 <header><h1><span>◒</span> Ay Tartısı</h1><nav><button id="bal">Eşit kollu terazi</button><button id="dyn">Dinamometre</button></nav><button id="book">Defterim</button><button id="reset" aria-label="Deneyi sıfırla">↺</button></header>
-<main>
+<main><b id="question">Taşı Ay’a götürürsek kütlesi mi değişir, ağırlığı mı?</b>
 <img id="world" src="../ay/earth.webp" alt="">
-<nav><button id="p0">Dünya · Ekvator</button><button id="p1">Kutup</button><button id="p2">Ay</button><button id="secret" title="Önce teraziyi dengele. Sonra gizli konumda dinamometreyi dene.">Gizle</button></nav>
+<nav><button id="p0">Dünya · Ekvator</button><button id="p1">Kutup</button><button id="p2">Ay</button><button id="secret" title="Önce teraziyi dengele. Sonra gizli konumda dinamometreyi dene.">Gizle</button><small id="hint">Önce teraziyi dengele</small></nav>
 <div id="read" role="status"></div>
 <div id="balance"><div class="neck"></div><div class="base"></div><div class="rod">
 <div class="pan"><i class="string"></i><i class="string b"></i><img class="sample" id="object" alt=""><span class="load" id="added"></span></div>
@@ -63,7 +80,5 @@ dialog{color:#e2f3ff;width:min(640px,95vw);background:#0c2238;border:1px solid #
 <section><button id="less" aria-label="Yük azalt">−</button><label id="extra">Ek yük</label><button id="more" aria-label="Yük ekle">+</button></section>
 <button class="gold" id="save">Ölçümü al</button></footer>
 <dialog id="notebook"><button id="close">Kapat</button><h2>Uçuş defteri</h2><div id="rows"></div>
-<p>Terazide iki kefeyi dengelediğinde cismin kütlesini (madde miktarını) kg ile bulursun. Dinamometre, yer çekiminin cisme uyguladığı kuvvetin büyüklüğünü N (newton) ile gösterir. Sarı ok ağırlığın yönünü gösterir.</p>
-<label>İkisinin nesi benzer? Aynı yerde yük ekleyince ne oldu?<textarea id="similar"></textarea></label><label>Neleri farklı? Aynı yükü başka yere götürünce ne oldu?<textarea id="different"></textarea></label>
-<p>Her iki ölçüm de sayıyla ve birimle ifade edilir. Aynı yerde kütle arttıkça ağırlık artar. Yer değişince kütle korunur, ağırlık değişebilir. Ölçümde hava etkisini ihmal ediyoruz. Değerler yaklaşık, görseller temsili.</p><div id="past"></div></dialog>
-<script src="model.js"></script><script src="ui.js?v=e5b974e146"></script></body></html>
+<div id="past"></div></dialog>
+<script src="model.js?v=88"></script><script src="ui.js?v=88"></script></body></html>

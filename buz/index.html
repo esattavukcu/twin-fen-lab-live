@@ -1,18 +1,18 @@
 <!doctype html><html lang="tr"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Buzdan Buhara</title><link rel="stylesheet" href="buz.css?v=929334a659"/><link rel="stylesheet" href="../tahta.css?v=69"></head>
+<title>Buzdan Buhara</title><link rel="stylesheet" href="buz.css?v=88"/><link rel="stylesheet" href="../tahta.css?v=88"></head>
 <body data-key="buz"><header><h1>Buzdan Buhara</h1>
 <button id="thermal">Isı masası</button><button id="pane">Pencerem</button><button id="notes">Defterim <b id="count"></b></button>
 <button id="reset" aria-label="Düzeneği başa al">⟲</button><button id="info" aria-label="Deney rehberi">ⓘ</button></header>
 <main>
 <section id="desk">
-<div id="sample"><div id="glass"><div id="liquid"></div><div id="ice"></div><div id="bubbles"></div><img src="../yogunluk/vessel.webp" alt="Numunenin katı ve sıvı kısmı"/></div><div id="plate"></div></div>
+<div id="sample"><div id="glass"><div id="bag" aria-label="Buhar için esnek hazne"></div><div id="liquid"></div><div id="ice"></div><div id="bubbles"></div><img src="../yogunluk/vessel.webp" alt="Numunenin katı ve sıvı kısmı"/></div><div id="plate"></div></div>
 <div id="gauge"><strong id="temp"></strong><b id="phase"></b></div>
 <div id="bucket"><button id="cube"><img src="kup.webp" alt="">Buz ekle<br><small>5 g · 0 °C</small></button><button id="preMix" hidden>Önceye dön</button><span id="clue"></span></div><div id="caption">Saf su · 25 g · 1 atm</div>
 </section>
 <section id="view" hidden><div id="panes"><div><img id="before" alt="Pencerenin ilk görünümü"/><span>Önce</span></div><div><img id="after" alt="Pencerenin sonraki görünümü"/><div id="iceDot" hidden></div><span id="veil">Tahminin ne?</span><div id="micro" hidden><b>Cam yüzeyi · Tanecik modeli</b><svg id="slice" viewBox="0 0 320 178" role="img"></svg><strong id="microHint"></strong><div id="phases"><button id="early">Önce</button><button id="mid">Ara an</button><button id="late">Sonra</button></div></div></div></div></section>
 <aside><div id="water"><h2>Örneğin içinde</h2>
 <div class="mass"><span id="solid"></span><span id="fluid"></span><span id="vapor"></span></div>
-<p id="amounts"></p><h2 id="time"></h2><div id="trail"></div></div>
+<p id="amounts"></p><h2 id="time"></h2><div id="trail"></div><div id="latest"></div></div>
 <div id="case" hidden><h2 id="title"></h2><p id="prompt"></p><button id="drop">Damlalı camla dene</button><div id="choices"></div></div>
 <div role="status" id="result"></div><button id="save">Ölçümü al</button>
 </aside></main>
@@ -22,7 +22,7 @@
 <button id="stop">Sonraki ölçüm</button><button id="run">Başlat</button></footer>
 <dialog id="book"><form method="dialog"><button aria-label="Kapat">×</button></form><h2>Hâl değişimi defterim</h2>
 <p>Isı masasında birden fazla ölçüm al. Sıcaklık değişmezken örnekte değişen ne oldu? Penceredeki olayları hangi kanıtla açıklarsın?</p>
-<label>Önceki düşüncem ve ölçümden sonraki yorumum<textarea id="note" rows="2" maxlength="500" placeholder="Önce … sanıyordum. Ölçümümde … gördüm."></textarea></label>
+<p>Hangi iki ölçümde sıcaklık aynı kaldı? O sırada ne değişti?</p>
 <h3>Geçiş haritam</h3><div id="arrows"></div><p>Bir satırdaki ilk düğme düzeneği geri getirir.</p>
 <div class="scroll"><table><thead><tr><th>Deney</th><th>Isı</th><th>Sıcaklık</th><th>Gözlem</th><th></th></tr></thead><tbody id="records"></tbody></table></div><div id="old"></div></dialog>
 <dialog id="guide"><form method="dialog"><button aria-label="Kapat">×</button></form><h2>Isı alan su hep ısınır mı?</h2>
@@ -35,4 +35,4 @@
 <h3>Kış penceresi</h3>
 <p>Camın sıcaklığı sabit tutulur. Nemli hava seçildiğinde başlangıçta kuru olan cam yüzeyinde su buharı fazladır. Kuru hava seçildiğinde camın üzerinde önceden su damlaları veya kırağı vardır. Hava yüzeyden su alabilir. Görünümler örnektir, süre ve miktar ölçülmez.</p>
 <p>Buharlaşma sıvının yüzeyinde kaynamadan da gerçekleşebilir. Kaynama sıvının içinde de buhar kabarcıklarının oluşmasıdır. Sabit basınçta saf su belirli bir sıcaklıkta kaynar. Buz doğrudan gaz hâline geçerse süblimleşme, gazdan doğrudan buz oluşursa kırağılaşma olur.</p></dialog>
-<script src="../hal/enerji.js"></script><script src="su.js?v=b02d428d02"></script><script src="buz.js?v=d74eeb13df"></script></body></html>
+<script src="../hal/enerji.js?v=88"></script><script src="su.js?v=88"></script><script src="buz.js?v=88"></script></body></html>

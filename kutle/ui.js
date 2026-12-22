@@ -10,7 +10,7 @@ $('rememberForce').onclick=()=>{
  reference=reference?null:{...Tarti.read(item,plus,place,mask),place}
  paint()
 }
-let hiddenPlace=false
+let hiddenPlace=false, pending={},messageTimer
 $('secret').onclick=()=>{hiddenPlace=!hiddenPlace;if(hiddenPlace){dyn=false;place=(place+1+Math.floor(2*Math.random()))%3}paint()}
 function paint(){
  $('secret').textContent=hiddenPlace?'Konumu aç':'Gizli konum'
@@ -18,7 +18,10 @@ function paint(){
  for(let k=0;k<3;k++)$('p'+k).hidden=hiddenPlace
  for(const id of ['s0','s1','s2','w0','w1','w2','w3','clear'])$(id).disabled=hiddenPlace
  const {right,m,N,equal,tilt}=Tarti.read(item,plus,place,mask)
- $('world').src=place===2?'../ay/moon.jpg':'../ay/earth.webp'
+ $('world').hidden=place!==2||hiddenPlace
+ document.querySelector('main').dataset.place=hiddenPlace?'?':String(place)
+ $('hint').hidden=equal||hiddenPlace
+ $('question').textContent=hiddenPlace?'Ölçtüğün ağırlığa göre neredesin?':['Taşı','Kaskı','Aracı'][item]+' Ay’a götürürsek kütlesi mi değişir, ağırlığı mı?'
 
  for(let i=0;i<3;i++){press('s'+i,item===i);press('p'+i,place===i)}
  press('bal',!dyn);press('dyn',dyn)
@@ -57,10 +60,15 @@ function paint(){
  let e=document.createElement('button');e.className='brass';e.textContent=v;e.setAttribute('aria-label',v+' kg kaldır')
  e.disabled=hiddenPlace;e.style.height=(26+v*6)+'%';e.onclick=$('w'+i).onclick;$('rhs').append(e)
  })
- $('read').textContent=dyn?(hung?'Ağırlık ≈ '+N.toFixed(2).replace('.',',')+' N':'0 N · Yükü as'):(equal?'Dengede · Kütle '+m+' kg':(right>m?'Sağ kefe ağır':'Sol kefe ağır')+' · Sağda '+right+' kg')
+ $('read').textContent=dyn?(hung?'Ağırlık ≈ '+N.toFixed(2).replace('.',',')+' N':'0 N · Yükü as'):(equal?'Dengede · Kütle '+m+' kg':(right>m?'Sağ kefe aşağıda':'Sol kefe aşağıda')+' · Sağda '+right+' kg')
  $('secret').disabled=!equal&&!hiddenPlace
  if(hiddenPlace){$('less').disabled=$('more').disabled=true;for(let k=0;k<4;k++)$('w'+k).disabled=true}
  $('save').disabled=hiddenPlace||(dyn?!hung:!equal)
+ const keyNow=names[item]+(plus?' + '+plus+' kg':'')+' · '+places[place]
+ const part=pending[keyNow]
+ clearTimeout(messageTimer)
+ $('save').textContent=part&&!hiddenPlace?(part.force?(dyn?'Teraziye geç':'Kütleyi kaydet'):(dyn?'Ağırlığı kaydet':'Dinamometreye geç')):'Ölçümü al'
+ if(part&&!hiddenPlace&&(dyn?part.force:part.mass))$('save').disabled=false
  $('book').textContent='Defterim · '+memo.rows.length
 }
 for(let i=0;i<=5;i++){
@@ -76,20 +84,35 @@ $('more').onclick=()=>{if(plus+Tarti.masses[item]<10)plus++;paint()};$('less').o
 $('save').onclick=()=>{
  if($('save').disabled)return
  const title=names[item]+(plus?' + '+plus+' kg':'')+' · '+places[place]
- let row=memo.rows.find(r=>r.title===title)
- if(!row){row={title};memo.rows.unshift(row)}
- row[dyn?'force':'mass']=$('read').textContent.split(' · ').pop()
- persist();paint();$('book').onclick()
+ if(pending[title]?.force&&dyn){$('bal').click();return}
+ if(pending[title]?.mass&&!dyn){$('dyn').click();return}
+ if(dyn?!hung:!Tarti.read(item,plus,place,mask).equal)return
+ const entry=pending[title]??={title}
+ entry[dyn?'force':'mass']=dyn?Tarti.read(item,plus,place,mask).N.toFixed(2).replace('.',','):Tarti.read(item,plus,place,mask).m
+ if(entry.force&&entry.mass){
+  memo.rows=memo.rows.filter(r=>r.title!==title)
+  memo.rows.unshift(entry);delete pending[title];persist();paint()
+  $('save').textContent='Kaydedildi'
+ }else return paint()
+ clearTimeout(messageTimer);messageTimer=setTimeout(paint,1800)
 }
 $('book').onclick=()=>{
- $('rows').replaceChildren()
- if(!memo.rows.length)$('rows').textContent='Bir ölçüm al. Aynı yükü diğer aletle ölçerek satırı tamamla.'
- else $('rows').textContent=''
- for(let r of memo.rows){let d=document.createElement('div');d.textContent=[r.title+(r.mass&&r.force?'':' · Eksik ölçüm'),r.mass||'Teraziyi dengele',r.force||'Dinamometreye as'].join('  ·  ');$('rows').append(d)}
+ const t=document.createElement('table')
+ t.innerHTML='<thead><tr><th>Yük</th><th>Yer</th><th>Kütle (kg)</th><th>Ağırlık (N)</th></tr></thead>'
+ for(const r of memo.rows){
+  const row=t.insertRow()
+  for(const c of [...r.title.split(' · '),r.mass,r.force])row.insertCell().textContent=String(c||'—').replace(/[^0-9,]/g,'') && [r.mass,r.force].includes(c)?String(c).replace(/[^0-9,]/g,''):c||'—'
+ }
+ $('rows').replaceChildren(t)
+ for(const part of Object.values(pending)){
+  const p=document.createElement('p')
+  p.textContent=part.title+' · '+(part.force?part.force+' N · Teraziyle ölçüm bekliyor':part.mass+' kg · Dinamometreyle ölçüm bekliyor')
+  $('rows').append(p)
+ }
+ if(!memo.rows.length)$('rows').append('Aynı yükü aynı yerde iki aletle ölç. Her ölçümden sonra Ölçümü al düğmesine dokun.')
  $('notebook').showModal()
 }
 $('close').onclick=()=>$('notebook').close()
-for(let id of ['similar','different']){$(id).value=memo[id];$(id).oninput=()=>{memo[id]=$(id).value;persist()}}
 for(let r of get('twin-lab-3-kutle',[])){let d=document.createElement('p');d.textContent='Önceki kayıt · '+[r.params,r.observation,r.note].filter(Boolean).join(' · ');$('past').append(d)}
-$('reset').onclick=()=>{reference=null;hiddenPlace=false;item=plus=place=mask=0;dyn=false;hung=true;paint()}
+$('reset').onclick=()=>{pending={};reference=null;hiddenPlace=false;item=plus=place=mask=0;dyn=false;hung=true;paint()}
 paint()

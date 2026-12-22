@@ -16,7 +16,7 @@ try{
  if(Array.isArray(r))notes=r
 }catch{durable=false}
 function store(){try{localStorage.setItem(key,JSON.stringify(rows.map(r=>({...r,tel:!r.old}))));localStorage.setItem(reportsKey,JSON.stringify(notes))}catch{durable=false}}
-let lesson=0,goal=null,matchBefore=false,previousL=6
+let testedLength=null,lesson=0,goal=null,matchBefore=false,previousL=6
 const fx=(...n)=>globalThis.temas?.(...n)
 function saveState(){past.push({d:{...d},index,custom,lesson,goal});if(past.length>100)past.shift()}
 function act(f){
@@ -27,7 +27,7 @@ function act(f){
 }
 const reels=Tel.metals.map((name,i)=>{
  const b=el('button',''),img=el('img','');img.src='tel'+i+'.webp';img.alt='';img.draggable=false
- b.append(img,el('span',name));b.onclick=()=>{if(d.m!==i)act(()=>d.m=i)}
+ b.append(img,el('span',name));b.onclick=()=>{if(d.m!==i)act(()=>{d.m=i;if(index>=0)d.on=false})}
  let hold
  b.onpointerdown=e=>{if(e.button!==0)return;b.setPointerCapture(e.pointerId);hold={x:e.clientX,y:e.clientY}}
  b.onpointermove=e=>{if(hold)img.style.transform='translate('+(e.clientX-hold.x)+'px,'+(e.clientY-hold.y)+'px)'}
@@ -73,15 +73,15 @@ for(const black of [true,false]){
 }
 $('beacon').onclick=()=>{
  if(!d.on)return
- if(goal&&d.l!==goal){goal=null;draw();return}
+ if(goal&&(!matchBefore||d.l!==goal)){testedLength=d.l;draw();return}
  act(()=>{
   const choices=[3,10,5,11,2,8].filter(n=>n!==d.l)
   goal=choices[Math.floor(Math.random()*choices.length)]
-  matchBefore=false
+  matchBefore=false;testedLength=null
  })
  fx([645,.17,.065],[862,.14,.05,.099])
 }
-for(const [i,id] of ['distance','thick','typeOnly'].entries())$(id).onclick=()=>{index=-1;lesson=i;goal=null;draw()}
+for(const [i,id] of ['distance','thick','typeOnly'].entries())$(id).onclick=()=>{index=-1;lesson=i;goal=null;if(i===2)d={...Tel.start(),m:d.m};draw()}
 function draw(){
  const r=Tel.sample(d),mystery=index>=0,ref=mystery?(custom||Tel.task(index)):rows[0]?.v,match=ref&&r.reading===Tel.sample(ref).reading&&d.on
  const stage=mystery?3:lesson,locked=stage===1||stage===2
@@ -125,25 +125,29 @@ function draw(){
  const bar=$('track').querySelector('i'),mark=$('track').querySelector('b')
  bar.style.width=r.p*100+'%';mark.hidden=!ref
  if(ref)mark.style.left=Tel.sample(ref).p*100+'%'
- $('last').textContent=ref?(mystery?'Hedef · ':'Son ölçüm · ')+value(ref):'İdeal bağlantı = 100'
- $('lever').querySelector('span').textContent=d.on?'Kapalı':'Açık'
- set($('lever'),d.on);$('lever').setAttribute('aria-label',d.on?'Anahtarı aç':'Anahtarı kapat')
+ $('last').textContent=ref?(mystery?'Hedef · ':'Son ölçüm · ')+value(ref):'İdeal telde 100'
+ $('lever').querySelector('span').textContent=d.on?'Kapalı · Akım var':'Açık · Akım yok'
+ set($('lever'),d.on);$('lever').setAttribute('aria-label',d.on?'Anahtar kapalı. Aç ve akımı kes':'Anahtar açık. Kapat ve akımı başlat')
  reels.forEach((b,i)=>set(b,d.m===i))
  buttons.forEach((b,i)=>{set(b,d.s===i);b.disabled=mystery})
  ticks.forEach((b,i)=>{set(b,(d.left||0)+d.l===i);b.disabled=mystery||locked||i===(d.left||0)})
  $('notice').textContent=!d.on?'Anahtar açık. Tel bağlı olsa da elektrik yolu kesik.':mystery?(match?'Eşleşti! '+Tel.metals[d.m]+' aynı gösterge değerini verdi.':'Hedefi hangi makara verir? Uzunluk ve kesit sabit.'):['Ampule dokunmadan ışığı kısabilir misin? Sarı mandalı kaydır.','Uzunluk sabit. Telin ucuna bak. Kalınlığı artırınca ışık ne oluyor?','Aynı boy ve kalınlıkta başka bir makara dene.','İki mandal arasındaki tel devrede. Tek bir özelliği değiştir.'][stage]
+ if(!mystery&&stage!==0&&ref&&Tel.factor(ref,d)>=0){
+   const diff=Math.round(100*(r.reading-Tel.sample(ref).reading))/100
+   $('notice').textContent=Tel.names[Tel.factor(ref,d)]+' değişti · Güç puanı '+value(ref)+' → '+value(d)+(diff===0?' · Gösterge hassasiyetinde fark yok.':' · Fark '+Math.abs(diff).toFixed(2).replace('.',','))
+ }
  $('beacon').hidden=stage!==0
  $('beacon').disabled=!d.on
  if(stage===0){
   const target={...d,on:true,l:goal||d.l},sample=Tel.sample(target)
   $('beacon').style.setProperty('--intensity',goal?Math.sqrt(sample.p):.15)
-  const solved=!!goal&&d.on&&goal===d.l
+  const solved=!!goal&&d.on&&goal===d.l&&testedLength===d.l
   set($('beacon'),!!goal)
-  $('challengeName').textContent=!goal?'Feneri eşleştir':solved?'Yeni hedef':'Hedef '+value(target)+' · Çık'
+  $('challengeName').textContent=!goal?'Feneri eşleştir':solved?'Yeni hedef':'Dene'
   if(goal){
-   mark.hidden=false;mark.style.left=(sample.p*100)+'%'
-   $('last').textContent='Fenerin hedefi · '+value(target)
-   if(d.on)$('notice').textContent=solved?'Sinyali yakaladın! '+d.l+' m tel kullandın. Fenerden başka hedef seç.':(d.l<goal?'Ampul daha güçlü.':'Ampul daha zayıf.')+' Mandalı hangi yöne kaydırmalısın?'
+   if(testedLength!==d.l)testedLength=null;mark.hidden=true;mark.style.left=(sample.p*100)+'%'
+   $('last').textContent='Fenerle karşılaştır'
+   if(d.on)$('notice').textContent=testedLength===null?'Mandalı taşı. Sonra fenerde Dene’ye dokun.':solved?'Sinyali yakaladın! '+d.l+' m tel kullandın. Fenerden başka hedef seç.':(d.l<goal?'Ampul daha güçlü.':'Ampul daha zayıf.')+' Mandalı hangi yöne kaydırmalısın?'
    if(solved&&!matchBefore)fx([658,.15,.08],[985,.26,.08,.11])
   }
   matchBefore=solved
@@ -160,7 +164,7 @@ $('reset').onclick=()=>act(()=>{custom=null;goal=null;lesson=0;d=Tel.start();ind
 $('setTask').onclick=()=>act(()=>{
  custom={...d};index=0;d={...d,m:(d.m+1+Math.floor(Math.random()*2))%3}
 })
-$('lost').onclick=()=>act(()=>{custom=null;index++;const u=Tel.task(index);d={...u,m:(u.m+1+(index%2))%3}})
+$('lost').onclick=()=>act(()=>{custom=null;index++;const u=Tel.task(index);d={...u,on:false,m:(u.m+1+(index%2))%3}})
 $('free').onclick=()=>{act(()=>{lesson=3;goal=null;index=-1})}
 $('undo').onclick=()=>{if(past.length){({d,index,custom,lesson,goal}=past.pop());draw()}}
 $('record').onclick=()=>{

@@ -3,11 +3,11 @@ const g=id=>document.getElementById(id),txt=(id,t)=>g(id).textContent=t,el=t=>do
 const num=n=>Number(n.toFixed(1)).toLocaleString('tr-TR'),pressed=(id,a)=>g(id).setAttribute('aria-pressed',a)
 function read(k){try{return JSON.parse(localStorage.getItem(k))||[]}catch{return []}}
 function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{txt('tip','Bu tarayıcı yalnızca geçici kayıt tutuyor.')}}
-const panels=Ses.surfaces,key='twin-ses-40',memo=read(key+'-note')
+const panels=Ses.surfaces,key='twin-ses-layers87',memo=read(key+'-note')
 let state=Ses.start(),half=0,seen=false,rows=read(key),selected=[],playing=0,muted=false,ctx=null,osc=null
 g('note').value=typeof memo==='string'?memo:''
 g('note').oninput=()=>save(key+'-note',g('note').value)
-const title=s=>s.ratio===100?panels[s.one].name:'%'+s.ratio+' '+panels[s.one].name+' · %'+(100-s.ratio)+' '+panels[s.two].name
+const title=s=>s.ratio===100?panels[s.one].name:'Önde '+panels[s.one].name+' · Arkada '+panels[s.two].name
 function silence(){if(osc){try{osc.stop()}catch{}osc=null}}
 function sound(E){
  if(muted||!E)return
@@ -48,7 +48,8 @@ function display(){
   g('listen'+i).disabled=muted||!!playing||(i>0&&!seen)
  }
  g('take').disabled=!seen||!!playing
- g('compare').hidden=mix;g('compare').disabled=!!playing
+ g('compare').hidden=false;g('compare').disabled=!!playing
+ txt('compare',mix?'Katmanları ters çevir':'Taş ve süngeri karşılaştır')
  for(const [id,key,label] of [['returning',0,'← Geri dönen'],['passing',2,'Komşuya →']]){
   g(id).hidden=!seen&&!sequence
   txt(id,label+(seen?' %'+num(parts[key]):''))
@@ -56,23 +57,23 @@ function display(){
  g('results').hidden=mix||!compared
  txt('results',[0,2,...(state.one===3&&seen?[3]:[])].map(i=>panels[i].name+'  ← %'+panels[i].r+'   → %'+panels[i].t).join('\n'))
  g('west').hidden=mix&&state.ratio<30;g('east').hidden=mix&&state.ratio>70
- txt('west',mix?'Sol · '+panels[state.one].name:'')
- txt('east',mix?'Sağ · '+panels[state.two].name:'')
+ txt('west',mix?'Önde · '+panels[state.one].name:'')
+ txt('east',mix?'Arkada · '+panels[state.two].name:'')
  for(const [id,k] of [['part1',0],['part2',1]])g(id).setAttribute('aria-label',mix?g(k?'east':'west').textContent:title(state))
  const [name,target,pass]=briefs[state.brief||0]
- const rule=['Yankıyı ve komşuya giden sesi azalt. ','Sesin çoğunu odaya geri gönder. ','Komşuya daha çok ses ulaştır. '][state.brief||0]+target
+ const rule=['Geri dönen sesi ve komşuya giden sesi azalt. ','Sesin çoğunu odaya geri gönder. ','Komşuya daha çok ses ulaştır. '][state.brief||0]+target
  g('venue').hidden=!mix;txt('venue',name+' ↻')
  txt('feedback',!mix?'Örnek enerji payları · Ses yüksekliğini göstermez.':!seen?rule:pass(parts)?'Her iki hedefe ulaştın. '+rule:'Tekrar dene. '+rule)
  txt('count',rows.length);txt('send',playing?'Durdur':'Ses gönder')
 }
 function prepare(tip){
- sequence=0;cancelAnimationFrame(playing);playing=0;silence();seen=false;g('waves').replaceChildren()
+ compared=false;sequence=0;cancelAnimationFrame(playing);playing=0;silence();seen=false;g('waves').replaceChildren()
  const mix=state.ratio!==100;pressed('test',!mix);pressed('design',mix);g('mix').hidden=!mix
  g('ratio').value=state.ratio;txt('mixTitle','Sol %'+state.ratio+' · Sağ %'+(100-state.ratio))
  g('sample1').src=panels[state.one].file+'.webp';g('sample2').src=panels[state.two].file+'.webp'
  g('part1').style.width=state.ratio+'%';g('part2').style.width=(100-state.ratio)+'%';g('part2').hidden=!mix
- txt('power',state.power+' birim');txt('surface',mix?'Sol %'+state.ratio+' '+panels[state.one].name+' · Sağ %'+(100-state.ratio)+' '+panels[state.two].name:title(state)+' · '+panels[state.one].definition)
- txt('tip',tip||(!mix&&compared&&state.one===3?'Ses gönder. Komşuya geçen payı süngerle karşılaştır.':mix?'Yan yana iki yüzey var. Değiştirmek istediğine dokun.':'Taş ve süngeri karşılaştır. Hangisinden daha çok ses geri döner?'))
+ txt('power','Kaynak · '+state.power+' birim');txt('surface',title(state))
+ txt('tip',tip||(!mix&&compared&&state.one===3?'Ses gönder. Komşuya geçen payı süngerle karşılaştır.':mix?'Ses önce ön katmana, sonra arka katmana ulaşır.':'Taş ve süngeri karşılaştır. Hangisinden daha çok ses geri döner?'))
  highlight();display()
 }
 function highlight(){
@@ -107,7 +108,16 @@ function pairStep(i){
  state.one=i;half=0;state.ratio=100;side=0
  prepare();sequence=i===0?1:2;send()
 }
-g('compare').onclick=()=>{compared=false;pairStep(0)}
+g('compare').onclick=()=>{
+ if(state.ratio!==100){
+  if(state.one===state.two)return txt('tip','İki katman aynı. Önce birinin malzemesini değiştir.')
+  const before=seen?Ses.read(state).parts:null
+  const swap=state.one;state.one=state.two;state.two=swap;half=0
+  prepare(before?'Önceki yansıma %'+num(before[0])+' · İletim %'+num(before[2])+'. Aynı kaynakla tekrar ses gönder.':'Ön ve arka yer değiştirdi. Ses gönder.')
+  return
+ }
+ compared=false;pairStep(0)
+}
 function send(){
  if(playing){prepare('Gönderim durdu. Yeni bir ses gönderebilirsin.');return}
  seen=false;let begin=null,echo=false
@@ -125,7 +135,7 @@ function send(){
   if(u<1)playing=requestAnimationFrame(step)
   else if(sequence===1){playing=0;pairStep(2)}
   else if(sequence===2){playing=0;seen=true;sequence=0;compared=true;display();txt('tip','Şimdi ince kumaşı seçip ses gönder. Komşuya süngerden fazla ses geçer mi?')}
-  else{playing=0;seen=true;txt('tip',compared&&state.one===3&&state.ratio===100?'Kumaşta komşuya %76, süngerde %18 geçti. Soğurulan payları da karşılaştır.':'Sarı geri döndü, turuncu soğuruldu, yeşil karşıya geçti.');display()}
+  else{playing=0;seen=true;txt('tip',compared&&state.one===3&&state.ratio===100?'Kumaşta komşuya %76, süngerde %40 geçti. Soğurulan payları da karşılaştır.':'Sarı geri döndü, turuncu soğuruldu, yeşil karşıya geçti.');display()}
  }
  playing=requestAnimationFrame(step);display()
 }
@@ -139,17 +149,22 @@ for(let i=0;i<3;i++)g('listen'+i).onclick=()=>{
 g('reset').onclick=()=>{state=Ses.start();compared=false;half=0;prepare()}
 g('info').onclick=()=>g('guide').showModal()
 g('test').onclick=()=>{state.ratio=100;half=0;prepare()}
-g('design').onclick=()=>{state.ratio=50;half=1;if(state.two===state.one)state.two=(state.one+1)%4;prepare('İki yüzey yan yana. Sol veya sağ parçaya dokun, malzemesini seç.')}
+g('design').onclick=()=>{state.ratio=50;half=0;prepare('Ses soldan gelir. Ön ve arka katmana dokunarak kaplama seç.')}
 g('ratio').oninput=()=>{state.ratio=+g('ratio').value;prepare()}
 g('power').onclick=()=>{state.power=state.power===200?50:state.power*2;prepare('Kaynak değişti. Enerji payları da değişecek mi?')}
 for(let i=0;i<2;i++)g('part'+(i+1)).onclick=()=>{
  if(state.ratio===100){state.one=(state.one+1)%4;prepare();return}
- half=i;highlight();txt('tip',(half?'Sağ':'Sol')+' taraf için bir yüzey seç.')
+ half=i;highlight();txt('tip',(half?'Arka':'Ön')+' taraf için bir yüzey seç.')
 }
 for(let i=0;i<4;i++)g('s'+i).onclick=()=>{state[half?'two':'one']=i;prepare()}
 g('take').onclick=()=>{
  if(!seen)return
- rows.push({...state});display();txt('tip','Kaydedildi. Yalnızca bir koşulu değiştirip tekrar ölç.');save(key,rows)
+ const pair=compared&&state.one===2&&state.ratio===100
+ if(pair)rows.push({...state,one:0})
+ rows.push({...state})
+ if(pair)selected=rows.slice(-2)
+ else if(state.ratio!==100&&rows.length>=2&&rows.at(-2).one===state.two&&rows.at(-2).two===state.one&&rows.at(-2).ratio!==100)selected=rows.slice(-2)
+ display();txt('tip',pair?'Taş ve sünger kaydedildi. Defterde iki satırı karşılaştır.':'Kaydedildi. Yalnızca bir koşulu değiştirip tekrar ölç.');save(key,rows)
 }
 function table(){
  const dest=g('rows');dest.replaceChildren()

@@ -290,3 +290,5 @@ footer{background:#12233b;padding:0}
 }
 
 #depthLog{width:min(92vw,620px);max-height:90vh;overflow:auto}#deep{font-size:.86em}#dNote{line-height:1.55}
+
+#lake:after{content:"Balık büyütülmüştür";position:absolute;right:2%;bottom:2%;padding:.25em .6em;background:#021429ab;color:white;border-radius:.5em;pointer-events:none}

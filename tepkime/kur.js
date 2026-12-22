@@ -70,7 +70,7 @@
  g('bench').onclick=()=>{chosen=[];box.close();redraw()}
  box.oncancel=()=>{chosen=[];redraw()}
  g('startSix').onclick=()=>{
-  tracking=true;fresh(2,1);chosen=[0,1,2];redraw();g('action').onclick()
+  tracking=true;fresh(2,1);chosen=[0,1,2];redraw('Bu altı atomla iki su molekülü kurabilir misin?')
  }
  g('startSix').onclick()
 })()

@@ -5,7 +5,7 @@ const boards=[$('A'),$('B')], panel=$('panel'), inside=$('inside')
 const action=(x,t,css='')=>`<button data-do="${x}" class="${css}">${t}</button>`
 const escape=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const modes={solo:'Deney masası',duo:'Yan yana',secret:'Gizemli kutu'}
-const initial=()=>({mode:'solo',pair:[Masa.make(),Masa.make()],pick:0,plan:null,phase:'hidden',puzzle:[Masa.make(2,1),Masa.make()],draft:Masa.make(2,1),attempt:'',touched:false})
+const initial=()=>({mode:'solo',pair:[Masa.make(),Masa.make()],pick:0,plan:null,phase:'hidden',puzzle:[Masa.make(3,2),Masa.make()],draft:Masa.make(2,1),attempt:'',touched:false})
 let s=initial(), undo=[],notes=[],meter=false,night=false,toastTimer
 const building=()=>s.mode==='secret'&&s.phase==='make'
 const hidden=()=>s.mode==='secret'&&s.phase==='hidden'
@@ -35,12 +35,12 @@ function hint(){
   if(d.open.length)return 'Kablo ayrıldı. Boştaki kıskaca dokunup geri tak.'
   return 'Boş duyda yol kesildi. Duya dokunup ampulü tak.'
  }
- if(building())return 'Işığı ayarla. Sonra kutuyu arkadaşına ver.'
+ if(building())return 'Işığı ayarla. Sonra kutuyu sınıfa göster.'
  if(hidden())return s.attempt||'B’deki bir ampulü A’daki kadar parlak yap.'
- if(s.mode==='secret')return 'Kutuyu açtın. Aynı parlaklığı başka nasıl elde edersin?'
+ if(s.mode==='secret')return 'Kutuda ne varmış? B ile karşılaştır.'
  if(s.mode==='solo'){
   if(!s.touched&&!meter&&d.n===1&&d.lamps.length===1)return 'Bir pil daha tak. Ampulün ışığı nasıl değişecek?'
-  if(meter)return 'Işık puanı tek bir ampulü gösterir. Bir pil ve bir ampul 1,00 puan.'
+  if(meter)return 'Parlaklık puanı tek bir ampulü gösterir. Bir pil ve bir ampul 1,00 puan.'
   if(d.lamps.length>1)return 'Bir ampulü sök. Devrede ne değişecek?'
   if(d.n>1)return 'Şimdi yanına bir ampul ekle. İlk ampulü izle.'
   return 'Pil ve ampul sayısını değiştir ya da bir kıskacı çıkar.'
@@ -49,11 +49,11 @@ function hint(){
  if(what==='off')return 'Önce sönük devreyi tamamla.'
  if(what==='both')return 'İki sayı da değişti. Birini eşit tutup tekrar dene.'
  if(what==='equal')return s.plan?'B’de yalnız '+(s.plan.what==='n'?'pil':'ampul')+' sayısını değiştir.':'Bir tarafta yalnız pil ya da ampul sayısını değiştir.'
- return Masa.describe(a,b)+' '+(what==='n'?'Ampul':'Pil')+' sayısı aynı.'
+ return 'Hangi ampul daha parlak? Neyi değiştirdik?'
 }
 function actions(){
  if(s.mode==='secret'){
-  if(building())return action('hide','Gizle ve arkadaşına ver','main')+action('cancel','Vazgeç')
+  if(building())return action('hide','Gizle ve sınıfa göster','main')+action('cancel','Vazgeç')
   if(hidden())return action('check','Karşılaştır','main')+action('show','Kutuyu aç')+action('make','Kutu hazırla')
   return action('random','Yeni kutu','main')+action('make','Kutu hazırla')
  }
@@ -97,7 +97,7 @@ function change(op,i=s.pick){
 }
 function probe(on=!meter){
  meter=on;Ses.play('meter');render()
- if(on)toast('Tek ampulün ışık puanı ölçülüyor. 1 pil ve 1 ampul = 1,00.')
+ if(on)toast('Tek ampulün parlaklık puanı ölçülüyor. 1 pil ve 1 ampul = 1,00.')
 }
 function operate(i,key){
  if(key==='meter')return probe()
@@ -201,7 +201,7 @@ function secret(op){
   for(let n=1;n<=3;n++)for(let k=1;k<=3;k++)if(n!==k&&Masa.compare(Masa.make(n,k),a))pool.push(Masa.make(n,k))
   s.puzzle=[op==='hide'?Masa.make(s.draft.n,s.draft.lamps.length):pool[Math.floor(Math.random()*pool.length)],Masa.make()]
   s.phase='hidden';s.pick=1;meter=false
-  if(op==='hide'){undo=[];s.draft=Masa.make();toast('Arkadaşın B devresini kullanabilir.')}
+  if(op==='hide'){undo=[];s.draft=Masa.make();toast('Sınıf B devresini kullanabilir.')}
  }
  if(op==='show'){s.phase='shown';s.pick=1}
  Ses.play('clip');render()
@@ -210,75 +210,66 @@ function secret(op){
 
 const factor=x=>x==='n'?'Pil sayısı':'Ampul sayısı'
 const effect=['daha sönük olur','aynı kalır','daha parlak olur']
+const key87='twin.lamba.pilot87'
+try{notes=JSON.parse(localStorage.getItem(key87)||'[]')}catch{}
+function store(){try{localStorage.setItem(key87,JSON.stringify(notes));return true}catch{return false}}
+function planName(op){return (op[0]==='+'?'B’ye bir ':'B’den bir ')+(op[1]==='n'?'pil':'ampul')+(op[0]==='+'?' ekle':' çıkar')}
+function planResult(st,pair){
+ const p=st.plan
+ if(!p||st.mode!=='duo')return ''
+ const [a,b]=pair,expected=Masa.clone(a)
+ Masa.change(expected,p.op)
+ const valid=Masa.complete(a)&&Masa.complete(b)&&Masa.desc(a)===p.baseline&&Masa.desc(expected)===Masa.desc(b)
+ const observation=valid?Masa.describe(a,b):'Kaydedilen düzenek, tahmin koşulundan farklı.'
+ return '<tr><td colspan="5">'+planName(p.op)+' · Tahminim '+effect[p.y+1]+' · '+observation+'</td></tr>'
+}
 function prediction(){
- if(!Masa.complete(s.pair[0]))return toast('Tahmin için önce '+(isDual()?'A devresini':'devreyi')+' çalıştır.')
- const a=s.pair[0], old=s.plan
- dialog('Bir ampulün ışığı nasıl değişir?',`<p>A devresinde ${Masa.desc(a)} var. B’yi bununla aynı kuracağız.</p>
- <label for="var">Neyi değiştireceğim?</label><select id="var"><option value="n">Pil sayısını</option><option value="b">Ampul sayısını</option></select>
- <label for="fixed">Neyi aynı tutacağım?</label><select id="fixed"><option value="">Birini seç</option><option value="b">Ampul sayısını</option><option value="n">Pil sayısını</option></select>
- <label for="effect">${''}<span id="if"></span> bir ampulün ışığı…</label><select id="effect"><option value="">Tahminim</option>${effect.map((x,i)=>'<option value="'+(i-1)+'">'+x+'</option>').join('')}</select>
- <label for="why">Neden böyle düşünüyorsun?</label><textarea id="why" rows="2" maxlength="230" placeholder="Bence…">${escape(old?.why||'')}</textarea>
- <p id="warning" role="status"></p><div class="row">${action('begin','Yan yana dene','main')}${action('close','Masaya dön')}</div>`)
- if(old){$('var').value=old.what;$('fixed').value=old.what==='n'?'b':'n';$('effect').value=old.y}
- const refresh=()=>{const n=$('var').value==='n', count=n?a.n:a.lamps.length;$('if').textContent=(n?'Pil':'Ampul')+' sayısını '+(count<3?'artırırsam':'azaltırsam')}
- $('var').onchange=refresh;refresh()
-}
-function begin(){
- const what=$('var').value
- if(!$('fixed').value||$('fixed').value===what){$('warning').textContent='Aynı anda bir sayıyı değiştirebilirsin. Diğerini sabit tut.';return}
- if(!$('effect').value){$('warning').textContent='Işık için tahminini seç.';return}
- commit()
- s.mode='duo';s.pick=1;s.pair[1]=Masa.clone(s.pair[0])
- s.plan={what,y:Number($('effect').value),why:$('why').value.trim(),text:$('if').textContent,baseline:Masa.desc(s.pair[0])}
- panel.close();render();Ses.play('clip')
-}
-function evidence(st){
- const [a,b]=st.mode==='secret'?st.puzzle:st.pair,p=st.plan
- let out=st.mode==='duo'&&p?`<p><b>Tahminim</b> · ${p.text} bir ampulün ışığı ${effect[p.y+1]}. ${escape(p.why)}</p>`:''
- if(st.mode==='solo')return '<p>'+Masa.state(a)+'.</p>'
- if(st.mode==='secret'&&st.phase==='hidden')return '<p>Gizli düzenekle aynı ışığı elde etmeyi deniyorum.</p>'
- out+='<p>'+Masa.explain(a,b)+'</p>'
- if(st.mode==='duo'&&p){
-  const base=p.what==='n'?a.n:a.lamps.length, next=p.what==='n'?b.n:b.lamps.length
-  const tested=Masa.difference(a,b)===p.what&&p.baseline===Masa.desc(a)&&(base<3?next>base:next<base)
-  out+='<p class="soft">'+(tested?(p.y===Masa.compare(a,b)?'Gözlemin tahminini destekliyor.':'Gözlemin tahmininden farklı. Bunun nedeni ne olabilir?'):'Tahminini sınamak için A’da '+p.baseline+' kullan. B’de yalnız '+factor(p.what).toLowerCase()+'nı '+(base<3?'artır.':'azalt.'))+'</p>'
- }
- return out
-}
-function mini(d,name,hide){
- return `<div class="mini"><b>${name}</b><img alt="" src="${hide?'kutu':Sahne.pack[d.n]}.webp"><span>${hide?'Gizemli kutu':Masa.desc(d)}${!Masa.complete(d)?' · '+Masa.state(d):''}</span><strong>${Sahne.fmt(d)}</strong></div>`
-}
-function snapshot(st){
- const secret=st.mode==='secret',both=st.mode!=='solo',[a,b]=secret?st.puzzle:st.pair
- return '<p class="soft">Sağdaki değer bir ampulün ışık puanıdır.</p>'+mini(a,both?'A':'',secret&&st.phase==='hidden')+(both?mini(b,'B',false):'')+evidence(st)
+ const a=s.pair[0]
+ if(!Masa.complete(a))return toast('Önce A devresini tamamla.')
+ const ops=[a.n<3?'+n':'-n',a.lamps.length<3?'+b':'-b']
+ dialog('B’de tek bir şeyi değiştir. Bir ampul nasıl görünür?',ops.map((op,k)=>
+  '<h3>'+planName(op)+'</h3><div class="row">'+['Daha parlak','Aynı','Daha sönük'].map((t,i)=>action('guess'+k+i,t)).join('')+'</div>').join(''))
+ inside.querySelectorAll('[data-do^=guess]').forEach(b=>b.onclick=()=>{
+  const [k,i]=b.dataset.do.slice(5),op=ops[k]
+  commit();s.mode='duo';s.pick=1;s.pair[1]=Masa.clone(a);s.plan={what:op[1],y:1-i,baseline:Masa.desc(a),op}
+  panel.close();render();toast('Tahminin · '+b.textContent+' · '+planName(op))
+ })
 }
 function record(){
- if(building())return toast('Önce kutunu gizle.')
- dialog('Gözlemimi kaydet',snapshot(s)+`<label for="obs">Ne fark ettin? Başka bir devre için ne önerirsin?</label><textarea id="obs" rows="2" maxlength="320" placeholder="Gözlemim ve yeni tahminim…"></textarea><div class="row">${action('save','Defterime ekle','main')}${action('close','Deneye dön')}</div>`)
+ if(building()||hidden())return toast('Önce kutuyu açıp karşılaştır.')
+ if(!pair().slice(0,isDual()?2:1).every(Masa.complete))return toast('Önce devreyi tamamla.')
+ notes.unshift({st:Masa.clone(s)});Ses.play('save');render()
+ toast(store()?'Defterine eklendi.':'Yalnız bu oturumda kaydedildi.')
 }
 function notebook(){
- dialog('Defterim',notes.length?'<p>Deneyden çıkana kadar kayıtların burada.</p>'+notes.map((v,i)=>`<section class="note"><div class="row"><span class="time">${notes.length-i}. ${modes[v.st.mode]}</span>${action('load'+i,'Masaya getir','main')}</div>${snapshot(v.st)}<p>${escape(v.text)}</p><div class="row">${action('del'+i,'Kaydı sil')}</div></section>`).join(''):'<p>Masada bir şey değiştir. Kaydet’e dokunup sonucu buraya ekle.</p>'+action('close','Masaya dön','main'))
+ const lines=notes.map(({st},i)=>{
+   const pair=st.mode==='secret'?st.puzzle:st.pair
+   return pair.slice(0,st.mode==='solo'?1:2).map((d,j)=>'<tr><td>'+ (notes.length-i)+(st.mode==='solo'?'':j?' B':' A')+'</td><td>'+d.n+'</td><td>'+d.lamps.length+'</td><td>'+Masa.signal(d).toFixed(2).replace('.',',')+'</td><td>'+(!j?action('load'+i,'Getir')+action('del'+i,'Sil'):'')+'</td></tr>').join('')+planResult(st,pair)
+ }).join('')
+ dialog('Defterim',lines?'<table><tr><th>Deney</th><th>Pil</th><th>Ampul</th><th>Parlaklık puanı</th><th></th></tr>'+lines+'</table>'+action('clear87','Defteri temizle'):'Bir devre kur ve Kaydet düğmesine dokun.')
+ panel.classList.add('book87')
+ inside.querySelectorAll('tr').forEach(row=>row.onclick=e=>{if(e.target.tagName==='TD')row.classList.toggle('chosen87')})
 }
+panel.addEventListener('close',()=>panel.classList.remove('book87'))
 $('record').onclick=record;$('notes').onclick=notebook
 $('guide').onclick=()=>dialog('Parlaklık Masası',`<h3>Bir ampulü daha parlak yapabilir misin?</h3><p>Pili alttan yuvaya sürükle ya da + düğmesine dokun. Sonra yalnız ampul sayısını değiştir. Her defasında tek bir ampule bak.</p>
  <h3>Parçalar senin elinde</h3><p>Anahtara dokun. Bir kıskacı çıkarıp geri tak. Parçaları tutup kaydır. Ampule dokunursan boş duy kalır ve devre açılır. Boş duya dokunarak ampulü takabilirsin. Ampulün yanındaki − ise son duyu kaldırır ve kabloyu birleştirir.</p>
  <h3>Yan yana dene</h3><p>A ve B’den birine dokun. Alttaki düğmeler seçtiğin devreyi değiştirir. A’yı B’ye kopyala, yalnız bir sayıyı değiştir. Tahminini ve gözlemini defterine ekle.</p>
- <h3>Gizemli kutu</h3><p>Kutuda piller ve varsa diğer ampuller saklı. Görünen ampul de sayıya dahil. A’daki ışığı B’de yakala. Kutu hazırla ile kendi devreni gizleyip sırayı arkadaşına ver.</p>
+ <h3>Gizemli kutu</h3><p>Kutuda piller ve varsa diğer ampuller saklı. Görünen ampul de sayıya dahil. A’daki ışığı B’de yakala. Kutu hazırla ile kendi devreni gizleyip sırayı sınıfa göster.</p>
  <h3>Işıkölçer ne gösterir?</h3><p>Bir pil ve bir ampulle puan 1,00. Puan, bu modelde bir ampulün aldığı gücü karşılaştırır. Gerçek bir lüks ölçümü yapmaz. Loş ortam yalnızca arka planı karartır.</p>
  <p class="soft">Piller özdeş ve aynı yönde seri bağlıdır. Özdeş, sabit dirençli ampuller tek yoldadır. Gerçekte tel ısındıkça direnç değişebilir, ampul bozulabilir ve piller tükenebilir. Bu etkiler modele dahil edilmedi.</p>${action('close','Masaya dön','main')}`)
 document.addEventListener('click',e=>{
  const k=e.target.closest('[data-do]')?.dataset.do
- if(!k)return
+ if(!k||k.startsWith('guess'))return
  if(k==='close')return panel.close()
  if(k==='plan')return prediction()
- if(k==='begin')return begin()
+ if(k==='clear87')return dialog('Defter temizlensin mi?',action('keep87','Vazgeç')+action('remove87','Defteri temizle','main'))
+ if(k==='keep87')return notebook()
+ if(k==='remove87'){notes=[];store();panel.close();render();return}
  if(k==='copy'){commit();s.pair[1]=Masa.clone(s.pair[0]);s.pick=1;render();Ses.play('clip');return}
- if(k==='save'){
-  notes.unshift({st:Masa.clone(s),text:$('obs').value.trim()})
-  panel.close();Ses.play('save');render();toast('Defterine eklendi.');return
- }
+
  if(k.startsWith('load')){commit();s=Masa.clone(notes[+k.slice(4)].st);panel.close();render();Ses.play('clip');return}
- if(k.startsWith('del')){notes.splice(+k.slice(3),1);notebook();render();return}
+ if(k.startsWith('del')){notes.splice(+k.slice(3),1);store();notebook();render();return}
  secret(k)
 })
 render()

@@ -144,8 +144,8 @@ const Sky = (() => {
      const A=a.y-a.r,B=a.y+a.r
      const edge=mini?.5:1.15
      const grad=c.createLinearGradient(a.x,0,b.x,0)
-     grad.addColorStop(0,outer?'#99bde533':'#02061ae8')
-     grad.addColorStop(1,outer?'#a4bce888':'#02051bec')
+     grad.addColorStop(0,outer?'#172341bb':'#02061ae8')
+     grad.addColorStop(1,outer?'#263753bb':'#02051bec')
      c.fillStyle=grad;c.beginPath()
      c.moveTo(a.x,A);c.lineTo(b.x,yTop);c.lineTo(b.x,yBottom);c.lineTo(a.x,B);c.closePath();c.fill()
      line(c,a.x,A,b.x,yTop,outer?'#bedcf4b8':'#a5afd6',edge)

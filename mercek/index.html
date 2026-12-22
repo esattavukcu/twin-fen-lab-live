@@ -1,4 +1,4 @@
-<!doctype html><html lang="tr"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>Odak Masası</title><link rel="stylesheet" href="masa.css?v=fac02c19ef"/><link rel="stylesheet" href="../tahta.css?v=69"></head>
+<!doctype html><html lang="tr"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>Odak Masası</title><link rel="stylesheet" href="masa.css?v=88"/><link rel="stylesheet" href="../tahta.css?v=88"></head>
 <body data-key="mercek"><header><h1>Odak Masası</h1><button id="closeup">Yakından bak</button><button id="rays">Işık masası</button><button id="notes">Defterim <b id="count"></b></button><button id="undo" aria-label="Geri al">↶</button><button id="reset" aria-label="Başa dön">⟲</button><button id="help" aria-label="İpuçları">ⓘ</button></header>
 <main><section id="stage">
 <svg id="field" viewBox="0 0 1080 540" role="img" aria-label="Örneklere dokunarak merceği, ışık masasında perdeyi taşı.">
@@ -17,9 +17,9 @@
 <rect x="13" y="178" width="64" height="184" fill="url(#steel)" stroke="#70899b" rx="9"/>
 <g id="paths"></g><path id="profile" fill="url(#glass)" stroke="#b2ecfc" stroke-width="3"/>
 <g id="screen"><rect x="-5" y="80" height="380" width="15" rx="4" fill="#e8e5dd"/><rect x="-35" y="450" width="75" height="26" rx="7" fill="#a5bdc7"/><text x="0" y="510" fill="#fff" text-anchor="middle" font-size="22">Perde</text></g>
-<g id="targetRing"></g><g id="imprint"></g><text x="28" y="38" fill="#a6fff2" font-size="21" id="measureBeam"></text><g id="hits"></g></g></svg>
+<g id="targetRing"></g><g id="imprint"></g><text x="28" y="38" fill="white" font-size="21">Işık kaynağı</text><text x="28" y="38" fill="#a6fff2" font-size="21" id="measureBeam"></text><g id="hits"></g></g></svg>
 <div id="hint" role="status"></div></section>
-<aside><div id="study"><h2 id="task">Damarları bul</h2><button id="mark">Burayı işaretle</button><button id="jump" disabled>İşarete dön</button><button id="target0">Yaprak</button><button id="target1">Kelebek</button><button id="target2">Tüy</button></div>
+<aside><div id="study"><h2 id="task">Aynı ayrıntıyı bul</h2><button id="mark">Burayı işaretle</button><button id="jump" disabled>İşarete dön</button><button id="target0">Yaprak</button><button id="target1">Kelebek</button><button id="target2">Tüy</button></div>
 <div id="beam"><button id="show">Perde</button><button id="extensions">Geriye uzat</button><button id="raysN">3 ışın</button><button id="catch">Odak avı</button><button id="spread">Demeti daralt</button></div>
 <div class="range"><label for="depth" id="depthTitle">Örnekten yükseklik</label><output id="depthValue"></output></div>
 <input type="range" id="depth" min="0" max="12" step="1"/>
@@ -29,11 +29,11 @@
 </aside></main>
 <footer><button id="none">Merceksiz</button><button id="convex"><svg viewBox="0 0 42 60" aria-hidden="true"><path d="M18 2Q-7 30 18 58H24Q49 30 24 2Z"/></svg>İnce kenarlı</button>
 <button id="concave"><svg viewBox="0 0 42 60" aria-hidden="true"><path d="M3 2Q28 30 3 58H39Q14 30 39 2Z"/></svg>Kalın kenarlı</button><button id="mystery">Gizemli mercek</button><button id="record">Gözlem al</button></footer>
-<dialog id="book"><form method="dialog"><button aria-label="Kapat">×</button></form><h2>Gözlem defterim</h2><p>Kayıtlarda neyi değiştirdin? Gözlemlerinden iki örnek seçerek bulgunu açıkla.</p><label>Benim açıklamam<textarea maxlength="450" id="explanation" rows="2"></textarea></label><div id="pairs"></div><div id="records"></div></dialog>
+<dialog id="book"><form method="dialog"><button aria-label="Kapat">×</button></form><h2>Gözlem defterim</h2><p>Kayıtlarda neyi değiştirdin? Gözlemlerinden iki örnek seçerek bulgunu açıkla.</p><label>Benim açıklamam<input id="explanation" type="hidden"></label><div id="pairs"></div><div id="records"></div></dialog>
 <dialog id="guide"><form method="dialog"><button aria-label="Kapat">×</button></form><h2>Merceği dedektif gibi kullan</h2>
 <p>Bir yaprak damarının üstüne dokun. Merceği yüzeye indir, sonra biraz kaldır. Aynı noktayı merceksiz ve iki farklı mercekle incele. Merceğin ortası mı yoksa kenarı mı daha kalın?</p>
 <p>Örnekler yakındadır. İnce kenarlı mercek ile örnek arasındaki uzaklık hep odak uzaklığından küçüktür. Bu yüzden burada gördüğünü her uzaklık için genelleme. Yüzeye bitişik mercek bu modelde görünür boyu değiştirmez.</p>
 <p>Işık masasına geçince soldan paralel ışınlar gelir. Beyaz perdeyi sürükle. Işınlar perdede tek bir noktada buluşabilir mi? Perdeyi kaldır, ışınları takip et. Kesikli turkuaz çizgiler yalnızca geriye uzantıdır. Işık geriye gitmez.</p>
 <p>Cam kırıkları ve içi su dolu saydam şişeler uygun koşullarda güneş ışığını küçük bir bölgeye toplayabilir. Doğada atık bırakma. Güneş’e mercekle bakma ve güneş ışığını toplama deneyi yapma.</p>
 <p>İdeal ince mercek, hava ve eksene yakın ışınlarla çalışıyoruz. Kesitler temsili. Yakın bakışta göz merceğin merkezinin üstünde kabul edilir. Ekrandaki ayrıntılar net tutulur.</p></dialog>
-<script src="optik.js"></script><script src="masa.js?v=7dae644b86"></script></body></html>
+<script src="optik.js?v=88"></script><script src="masa.js?v=88"></script></body></html>

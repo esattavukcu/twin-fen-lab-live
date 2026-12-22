@@ -116,7 +116,7 @@ header #soundFx[aria-pressed=false]{background:#fbd69012;border-color:#fbd69048;
  #meter button{min-height:48px}
  header button{min-height:48px;min-width:48px}
 }
-</style><link rel="stylesheet" href="../tahta.css?v=69"></head>
+</style><link rel="stylesheet" href="../tahta.css?v=88"></head>
 <body>
 <main>
 <header>
@@ -127,7 +127,7 @@ header #soundFx[aria-pressed=false]{background:#fbd69012;border-color:#fbd69048;
 <svg id="stage" xmlns="http://www.w3.org/2000/svg"><defs id="defs"></defs><g id="world"></g><g id="volume"></g><g id="glassLayer"></g><g id="rays" pointer-events="none"></g><g id="actors"></g><g id="marks"></g></svg>
 <div id="air"></div><button id="material"></button>
 <div id="edit" hidden></div><div id="meter" hidden></div>
-<div role="status" id="toast" hidden></div>
+<button id="quick" style="position:absolute;right:1em;top:.9em;z-index:2;background:#0c263fde;color:#9cffe6">Ölçümü kaydet</button><div role="status" id="toast" hidden></div>
 <div id="fishInfo" hidden></div></section>
 <div id="fishDock" hidden><label>Balığın derinliği<input type="range" step="0.1" min="0" max="100" id="fishRange"></label><button id="appear">Görünen konum</button><button id="showRays">Işık yolları</button></div>
 <div id="dock"><div id="items" aria-label="Malzemeler"></div><i class="divider"></i><div id="actions"><button id="science" aria-pressed="false"></button><button id="pin" aria-pressed="false"></button></div></div>
@@ -590,7 +590,7 @@ function drawBeams(){
  }
  for(let v of events)output+=circ(v.q.x,v.q.y,23,'url(#shine)')+circ(v.q.x,v.q.y,4,'#fff');
  $('rays').innerHTML=output;
- $('marks').innerHTML=science?showMeasure():'';
+ $('marks').innerHTML=science?showMeasure():starting===1&&events[0]?g(at(events[0].q.x,events[0].q.y),'<path d="M0 -133V133" stroke="#efffff" stroke-width="2" stroke-dasharray="6 6"/>'+txt(53,-115,'Normal','#efffff',18),'pointer-events="none"'):'';
 }
 function wedge(v,u,r,c){
  const p=pt(r*v.x,r*v.y),q=pt(r*u.x,r*u.y);
@@ -609,7 +609,7 @@ function showMeasure(){
  a+=stroke(pt(0,0),pt(tangent.x*100,tangent.y*100),'#8dfff3',3,'stroke-dasharray="6 5"');
  }
  const m=v.q.y+n.y*146<18||v.q.y+n.y*146>H-18?-1:1;
- a+=txt(clamp(n.x*143*m,50-v.q.x,W-50-v.q.x),clamp(n.y*143*m,20-v.q.y,H-20-v.q.y),'Normal','#ecffff',19);
+ a+=txt(clamp(n.x*143*m+(Math.abs(n.x)<.08?60:0),50-v.q.x,W-50-v.q.x),clamp(n.y*143*m,20-v.q.y,H-20-v.q.y),'Normal','#ecffff',19);
  return g(at(v.q.x,v.q.y),a,'pointer-events="none"')+events.map((e,i)=>g(at(e.q.x,e.q.y),circ(0,0,25,'transparent')+circ(0,0,i===inspect?10:7,i===inspect?'#fff4c6':'#163854','stroke="#ffdf7c" stroke-width="3"'),'data-action="event" data-index="'+i+'"')).join('')
 }
 function trackMeter(){const v=events[inspect];if(!v)return
@@ -674,7 +674,7 @@ function preset(i,first=false){
 const tank=$('arena');tank.style.backgroundImage='url('+photo.tank+')';
 const fishIcon='<svg class="icon" viewBox="0 0 28 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M7 12Q16 -1 26 12Q16 25 7 12L2 18V6Z"/><circle cx="20" cy="11" r="1" fill="currentColor"/></svg>';
 const fishTab=$('fishMode');
-let inPool=false,saved=null,fishX=.51,fishDepth=.77,showVirtual=true,showPaths=true,fishDrag=null;
+let inPool=false,saved=null,fishX=.51,fishDepth=.77,showVirtual=false,showPaths=false,fishDrag=null;
 function updatePool(){
  fishTab.innerHTML=(inPool?icon('preset'):fishIcon)+'<span>'+(inPool?'Atölyeye dön':'Akvaryum')+'</span>';
  fishTab.setAttribute('aria-label',inPool?'Atölyeye dön':'Akvaryum');
@@ -731,7 +731,7 @@ function fishDraw(){
  dots+=marker(fy,'#ffdf74')+tag(fy,'Gerçek konum','#ffecaa');
  if(showVirtual)dots+=marker(vy,ink)+tag(vy,'Görünen konum',ink,-Math.max(0,42-(fy-vy)));
  $('rays').innerHTML=rays;
- $('glassLayer').innerHTML=g('',face,'data-part="fish"');
+ $('glassLayer').innerHTML=g('',face,'data-part="fish"')+(showVirtual?g(at(0,vy-fy),face,'pointer-events="none" opacity=".35"'):'');
  $('actors').innerHTML=eye;
  $('marks').innerHTML=g('',dots,'pointer-events="none"')+'<rect data-part="fish" x="'+(x-span*.97)+'" y="'+(fy-span*.32)+'" width="'+(span*1.12)+'" height="'+(span*.64)+'" fill="transparent"/>';
  depthPair={real:cm(D),seen:cm(z.depth)};
@@ -762,7 +762,7 @@ function fishStart(e){
  const {space,height}=fishBounds(),d=clamp(fishDepth*height,space+12,height-space);
  fishDrag={id:e.pointerId,p:cursor(e),x:fishX,d:d/height,fy:S.level*H+d,part,before:S.level}
 }
-function fishReset(){fishX=.51;fishDepth=.77;S.level=.35;showVirtual=true;showPaths=true;volume();fishDraw()}
+function fishReset(){fishX=.51;fishDepth=.77;S.level=.35;showVirtual=false;showPaths=false;volume();fishDraw()}
 $('fishRange').oninput=()=>{const {height,space}=fishBounds();fishDepth=(space+12+(height-2*space-12)*$('fishRange').value/100)/height;fishDraw()};
 $('appear').onclick=()=>{showVirtual=!showVirtual;fishDraw()};
 $('showRays').onclick=()=>{showPaths=!showPaths;fishDraw()};
@@ -859,7 +859,7 @@ $('meter').onclick=e=>{
  if(e.target.id==='reflect'){partial=!partial;lastMeasure='';paint();if(partial)flash('Pembe çizgiler kısmi yansımaları gösterir.')}
 };
 $('undo').onclick=()=>{if(!undo.length)return;starting=null;S=JSON.parse(undo.pop());focusId=null;inspect=0;paint(true)};
-$('reset').onclick=()=>inPool?fishReset():preset(0);
+$('reset').onclick=()=>inPool?fishReset():preset(1);
 $('pin').onclick=()=>{
  if(prior){prior='';label('pin','pin','İzi tut')}
  else{
@@ -875,40 +875,35 @@ $('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exi
 let opener;
 const opticsLog=[]
 $('logRay').innerHTML=icon('save')
-function rayNotebook(){
+function rayNotebook(quick=false){
  const e=events[inspect]||events[0]
  const line=inPool?(showVirtual?'Balık · Gerçek '+depthPair.real+' · Görünen '+depthPair.seen:''):(!e?'':e.mirror?'Ayna · Gelme '+fmt(e.inc)+' · Yansıma '+fmt(e.inc):medium[e.f]+' → '+medium[e.to]+' · Gelme '+fmt(e.inc)+' · '+(e.tir?'Diğer ortama geçmedi':e.critical?'Sınır durumu':'Kırılma '+fmt(e.out)))
+ const eventRow={line,paths:[],note:'',fish:inPool,ray:!inPool&&e&&!e.mirror?{f:e.f,to:e.to,inc:e.inc,out:e.out,tir:!!e.tir}:null}
+ if(quick===true&&line&&opticsLog[0]?.line===line)return flash('Son ölçümün aynı. Açıyı veya ortamı değiştir.')
+ if(quick===true){if(!line)return flash(inPool?'Önce görünen konumu aç.':'Işını bir yüzeye yönelt.');opticsLog.unshift(eventRow);return flash('Ölçüm kaydedildi · '+opticsLog.length)}
  sheet('Ölçüm defteri','<p id="measurement"></p><button id="readNow">Ölçümü kaydet</button><p>Aynı gelme açısında ortamı değiştir. Diğer yönde de dene. Açıları yüzeye dik çizgiye göre ölç. Akvaryumda ise balığı iki derinlikte gözle.</p><div id="rayEntries"></div>')
  $('measurement').textContent=line||(inPool?'Önce görünen konumu aç.':'Işını bir yüzeye yönelt.')
- $('readNow').disabled=!line
- $('readNow').onclick=()=>{opticsLog.unshift({line,paths:[],note:'',fish:inPool});renderRows();$('readNow').disabled=true}
+ $('readNow').disabled=!line||opticsLog[0]?.line===line
+ $('readNow').onclick=()=>{opticsLog.unshift(eventRow);renderRows();$('readNow').disabled=true}
  function renderRows(){
  $('rayEntries').replaceChildren()
+ const table=document.createElement('table')
+ table.style.cssText='width:100%;text-align:left;font-size:1.12em'
  for(const r of opticsLog){
- let card=document.createElement('section'),title=document.createElement('p');title.textContent=r.line;card.append(title)
- if(!r.fish){
- const cv=document.createElement('canvas');cv.width=600;cv.height=240;cv.style.cssText='width:100%;touch-action:none;background:#0c192d;cursor:crosshair;border-radius:12px'
- const c=cv.getContext('2d')
- function sketch(){
- c.clearRect(0,0,600,240);c.fillStyle='#2c4966';c.fillRect(0,120,600,120)
- c.strokeStyle='white';c.setLineDash([5,7]);c.beginPath();c.moveTo(300,0);c.lineTo(300,240);c.stroke();c.setLineDash([])
- c.font='16px sans-serif';c.fillStyle='white';c.fillText('Normal',312,21);c.fillText('Yüzey',18,113)
- c.strokeStyle='#ffdc8f';c.lineWidth=3
- for(const [x,y] of r.paths){c.beginPath();c.moveTo(300,120);c.lineTo(x,y);c.stroke()}
+  const tr=table.insertRow()
+  for(const col of r.line.split(' · ')){const td=tr.insertCell();td.style.cssText='padding:.7em .25em;border-bottom:1px solid #58728b';td.textContent=col}
  }
- cv.onpointerdown=ev=>{let b=cv.getBoundingClientRect();r.paths.push([(ev.clientX-b.left)*600/b.width,(ev.clientY-b.top)*240/b.height]);sketch()}
- const clear=document.createElement('button');clear.textContent='Çizgiyi geri al';clear.onclick=()=>{r.paths.pop();sketch()}
- const hint=document.createElement('p');hint.textContent='Yüzeyi yatay düşün. Gelen ışının başladığı ve çıkan ışının ilerlediği yerlere dokun.'
- card.append(hint,cv,clear);sketch()
+ const [b,a]=opticsLog.map(r=>r.ray)
+ if(a&&b){
+  const p=document.createElement('p'),angleSame=Math.abs(a.inc-b.inc)<1e-6
+  p.textContent=!angleSame?'İki gelme açısı farklı. Önce aynı açıda iki ortamı dene.':a.f!==b.f?'İlk ortam değişti. Aynı ortamdan ışık gönder.':a.to===b.to?'İkinci ortamı değiştir.':a.tir||b.tir?'Hangi geçişte ışın ilk ortamda kaldı?':'Gelme '+fmt(a.inc)+' · '+medium[a.to]+' '+fmt(a.out)+' → '+medium[b.to]+' '+fmt(b.out)+'. Işın normale göre nasıl yöneldi?'
+  $('rayEntries').append(p)
  }
- let t=document.createElement('textarea');t.style.cssText='width:100%;font:inherit;background:#142943;color:white;border:1px solid #598ba6;border-radius:12px;padding:.6em;margin:.7em 0;user-select:text'
- t.placeholder=r.fish?'Derinlik değişince iki konum arasındaki fark ne oldu?':'Işın normale yaklaştı mı, uzaklaştı mı? Neye dayanarak söylüyorsun?'
- t.value=r.note;t.oninput=()=>r.note=t.value;card.append(t);$('rayEntries').append(card)
- }
+ $('rayEntries').append(table)
  }
  renderRows()
 }
-$('logRay').onclick=rayNotebook
+$('quick').onclick=()=>rayNotebook(true);$('logRay').onclick=()=>rayNotebook()
 function sheet(title,html){
  opener=document.activeElement;$('title').textContent=title;$('copy').innerHTML=html;
  $('overlay').hidden=false;$('sheet').scrollTop=0;$('close').focus()
@@ -996,7 +991,7 @@ $('teach').onclick=()=>sheet('Öğretmen rehberi',`
 <p>Tam köşelerde ve üç ortamın birleştiği noktada tek bir normal tanımlanamadığında ışının çizimi sonlandırılır. Açıyı biraz değiştir. Her ana ışın en çok 30 parçayla gösterilir. Tek renkli kaynak kullanıldığı için prizma renk tayfı oluşturmaz.</p></details>
 <details><summary>Klavye ve kaynaklar</summary><p>N ile parça seç. Yön tuşlarıyla taşı. + ve − ile döndür. G ile bilim gözlüğünü aç. Sil tuşuyla parçayı kaldır.</p>
 <p><a href="https://tymm.meb.gov.tr/fen-bilimleri-dersi/unite/431" target="_blank" rel="noopener">MEB · FB.7.4.1</a> · <a href="https://openstax.org/books/university-physics-volume-3/pages/1-1-the-propagation-of-light" target="_blank" rel="noopener">Kırılma indisleri</a> · <a href="https://openstax.org/books/university-physics-volume-3/pages/1-3-refraction" target="_blank" rel="noopener">Kırılma</a> · <a href="https://openstax.org/books/university-physics-volume-3/pages/1-4-total-internal-reflection" target="_blank" rel="noopener">Tam yansıma</a></p></details>`);
-size();preset(0,true);
+size();preset(1,true);flash('Işık suya girince hangi yöne kırılır?');
 if(window.ResizeObserver)new ResizeObserver(size).observe($('arena'));else window.addEventListener('resize',size);
 
 </script></body></html>

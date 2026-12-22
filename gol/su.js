@@ -18,12 +18,14 @@ const Water=(()=>{
   {name:'İlk buz',temps:[0,1,2.5,3.5,4],ice:5},
   {name:'Kış',temps:[0,.8,2,3.3,4],ice:10}
  ]
+ function profile(surface,d){return 4+(surface-4)*(1-d/8)**7}
+ for(const s of stages)s.temps=s.temps.map((_,i)=>profile(s.temps[0],i*2))
  function temperature(stage,depth){
   if(!stages[stage]||depth<0||depth>8||!Number.isFinite(depth))throw new RangeError('Derinlik')
   const levels=stages[stage].temps,i=Math.floor(depth/2)
-  return i===4?levels[4]:levels[i]+(depth/2-i)*(levels[i+1]-levels[i])
+  return profile(levels[0],depth)
  }
- return {sample,stages,temperature,submerged:solid/liquid,solid,liquid}
+ return {profile,sample,stages,temperature,submerged:solid/liquid,solid,liquid}
 })()
 if(typeof module!=='undefined')module.exports=Water
 

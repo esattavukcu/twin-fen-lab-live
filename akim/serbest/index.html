@@ -198,9 +198,9 @@ nav button:hover{border-color:#87ebde}
 <p><b>Kabloları bağla.</b> “Kablo ekle”ye dokun ve iki metal bağlantı noktası seç. Bir kıskacı başka bir vidaya sürükle. Boşluğa bırakırsan kabloyu sökersin.</p>
 <p><b>Gerilimi ölç.</b> Probları saplarından tutup sivri uçlarını iki metal noktaya değdir. Kırmızı ucun potansiyelinden siyah ucunkini çıkararak gerilimi ölçersin. Uçları değiştirince işaret değişir.</p>
 <p><b>Akımı ölç.</b> Tepsiden ampermetreyi seç. Ana kola veya bir ampulün koluna dokun. Seçtiğin bağlantı açılır ve ampermetre araya seri olarak girer. Bir kabloyu doğrudan seçmek için cihazı tepsiden o kablonun üzerine sürükleyebilirsin.</p>
-<p><b>Sonuçları kaydet.</b> “Ölçümü kaydet”e dokun. Bir değişkeni değiştirip tekrar kaydet. “Karşılaştır” ile iki ölçümü yan yana incele.</p>
+<p><b>Sonuçları kaydet.</b> “Ölçümü kaydet”e dokun. Bir değişkeni değiştirip tekrar kaydet. Defterim’de bir Devremi kur kaydına dokun ve iki ölçümü yan yana incele.</p>
 <p><b>Karşılaştır.</b> Pil veya ampul ekle. Seri ve paralel düğmeleri örnek devreyi yeniden bağlar. Bilim gözlüğü ile toplam akımı ve eşdeğer direnci incele.</p>
-<small>Bu modelde her pil 1,5 V değerindedir. Özdeş ampullerin direnci hesaplamayı kolaylaştırmak için 15 Ω kabul edilir. Gerçekte filaman ısındıkça direnci değişir. Ölçü aletleri idealdir. Ampermetre, seçtiğin bağlantıdan geçen akımın büyüklüğünü gösterir. Işık şiddeti temsilîdir. Kısa devre olursa simülasyon akımı keser.</small>
+<small>Bu modelde her pil 1,5 V değerindedir. Özdeş ampullerin direnci hesaplamayı kolaylaştırmak için 12 Ω kabul edilir. Gerçekte filaman ısındıkça direnci değişir. Ölçü aletleri idealdir. Ampermetre, seçtiğin bağlantıdan geçen akımın büyüklüğünü gösterir. Işık şiddeti temsilîdir. Kısa devre olursa simülasyon akımı keser.</small>
 <button id="dismiss">Masaya dön</button></dialog>
 <div class="sources"><img id="clipPhoto" alt="" src="kiskac.webp"><img id="ampPhoto" src="ampPhoto.webp" alt=""><img id="kit" src="kit.webp" alt=""><img id="photo" src="photo.webp" alt=""><img id="ref" src="yuvasi.webp" alt=""></div>
 <script>// points = [start, control1, control2, end, ...]. Draw before the plug and handle.
@@ -392,7 +392,7 @@ window.drawCable = function drawCable(ctx, points, red, diameter = 9.5) {
 
 // Ideal DC source, ideal conductors and identical fixed-resistance bulbs.
 window.solveCircuit = function solveCircuit({cells, closed, lamps, wires}) {
-  const volts = 1.5 * cells, ohms = 15;
+  const volts = 1.5 * cells, ohms = 12;
   const bulbs = lamps.map((_, i) => ['a' + i, 'b' + i]);
   const keys = ['p', 'n', 's', 't', ...bulbs.flat()];
   const net = new Map(keys.map(k => [k, k]));
@@ -761,6 +761,7 @@ function bindAmp(){
 // A measurement is a snapshot of the circuit and the two instruments at save time.
 window.initJournal = function initJournal(){
   if ($('journal')) return;
+  const shared=parent!==window&&parent.stationBook;
   const storeKey='twin.devremi-kur.measurements.v1';
   const save=$('saveMeasure'), compare=$('compareMeasure'), count=$('saveCount');
   const dialog=document.createElement('dialog');
@@ -783,17 +784,26 @@ window.initJournal = function initJournal(){
       Number.isFinite(r.volts)&&Number.isFinite(r.current)&&typeof r.target==='string';
   };
   try{
-    const data=JSON.parse(localStorage.getItem(storeKey)||'[]');
+    const data=shared?shared.get():JSON.parse(localStorage.getItem(storeKey)||'[]');
     if(Array.isArray(data))records=data.filter(valid);
   }catch{persistent=false}
   for(const r of records)serial=Math.max(serial,r.id+1);
   function sync(){
+    if(shared){
+      count.textContent=shared.size();
+      compare.title='Defterim · '+shared.size()+' kayıt';
+      compare.setAttribute('aria-label','Defterim');
+      compare.querySelector('.comptxt').textContent='Defterim';
+      count.setAttribute('aria-hidden','true');
+      return;
+    }
     count.textContent=records.length;
     compare.title=records.length?'Karşılaştır · '+records.length+' kayıt':'Ölçümleri karşılaştır';
     compare.setAttribute('aria-label','Karşılaştır');
     count.setAttribute('aria-hidden','true');
   }
   function persist(){
+    if(shared){persistent=shared.set(records);return}
     sync();
     try{
       localStorage.setItem(storeKey,JSON.stringify(records));persistent=true;
@@ -835,10 +845,10 @@ window.initJournal = function initJournal(){
     if(sim.short){hint('Ölçüm için önce kısa devreyi gider.',3300,true);return}
     const amp=getAmpReading();
     const voltage=S.meter?sim.voltage(S.probes[1].key,S.probes[0].key):null;
-    const entry={id:serial++,scene:snap(S),picture:snapshot(),voltage,target:target(S),amp:amp?{value:amp.value,label:amp.label}:null,
+    const entry={id:serial++,at:Date.now(),lampOhms:12,scene:snap(S),picture:snapshot(),voltage,target:target(S),amp:amp?{value:amp.value,label:amp.label}:null,
       volts:sim.volts,current:sim.current,ohms:Number.isFinite(sim.resistance)?sim.resistance:null};
     records.push(entry);persist();
-    const next=records.length===1?'Devreyi değiştir ve tekrar kaydet.':'Karşılaştır düğmesine dokun.';
+    const next=shared?'Defterim’den ölçümlerini karşılaştır.':records.length===1?'Devreyi değiştir ve tekrar kaydet.':'Karşılaştır düğmesine dokun.';
     hint(entry.id+'. ölçüm kaydedildi. '+(persistent?next:'Kayıtlar bu sekme kapanana kadar saklanacak.'),3700);
   }
   function differences(a,b){
@@ -869,7 +879,7 @@ window.initJournal = function initJournal(){
       '<div class="jCalc"><b>Hesaplanan değerler</b>'+
         '<div>Pil grubu <strong>'+reading(r.volts,'V',1)+'</strong></div>'+
         '<div>Toplam akım <strong>'+reading(r.current,'A')+'</strong></div>'+
-        '<div>Eşdeğer direnç <strong>'+(r.ohms==null?'∞':reading(r.ohms,'Ω',1))+'</strong></div></div>'+del+'</section>';
+        '<div>Eşdeğer direnç <button data-job="ratio" aria-pressed="false">Oranı göster</button><strong>?</strong></div></div>'+del+'</section>';
   }
   function render(){
     const [a,b]=selected.map(id=>records.find(x=>x.id===id));
@@ -892,10 +902,17 @@ window.initJournal = function initJournal(){
     const btn=e.target.closest('button[data-job]');if(!btn)return;
     const job=btn.dataset.job, id=Number(btn.closest('[data-id]')?.dataset.id);
     if(job==='close'){dialog.close();return}
+    if(job==='ratio'){
+      const show=btn.getAttribute('aria-pressed')!=='true', r=records.find(r=>r.id===id);
+      btn.setAttribute('aria-pressed',String(show));
+      btn.textContent=show?'Gizle':'Oranı göster';
+      btn.nextElementSibling.textContent=show?(r.current?reading(r.volts/r.current,'Ω',2):'Tanımsız'):'?';
+      return
+    }
     if(job==='load'){
       const entry=records.find(r=>r.id===id);
       dialog.close();action(()=>{S=snap(entry.scene)});
-      hint(id+'. ölçümdeki devre masada.',2300);return
+      hint(entry.lampOhms===12?id+'. ölçümdeki devre masada.':'Eski ölçümde ampuller 15 Ω idi. Şimdi aynı düzenekte her ampul 12 Ω.',4500);return
     }
     if(job==='delete'&&removing===id){
       records=records.filter(r=>r.id!==id);persist();latest();return
@@ -906,8 +923,18 @@ window.initJournal = function initJournal(){
   };
   dialog.addEventListener('keydown',e=>e.stopPropagation());
   save.onclick=saveNow;
-  compare.onclick=()=>{latest();dialog.showModal();dialog.scrollTop=0};
-  sync()
+  window.compareSaved=id=>{
+    latest();
+    if(id&&records.some(r=>r.id===id)){
+      selected=[id,...records.filter(r=>r.id!==id).slice(-1).map(r=>r.id)];
+      render();
+    }
+    dialog.showModal();dialog.scrollTop=0;
+  };
+  window.syncJournal=()=>{if(shared)records=shared.get();sync()};
+  compare.onclick=()=>shared?shared.open():window.compareSaved();
+  sync();
+  if(shared)shared.ready()
 };
 
 'use strict';
@@ -1131,7 +1158,7 @@ function draw(){
     const side=S.lamps.length>1&&S.column;
     const compact=side&&S.lamps.length===3;
     const labelOffset=compact&&o.i===0?-139:compact||S.ampLamp!=null?-306:324;
-    caption(c,side?o.x+labelOffset:o.x,side?o.y-(compact?40:31):yy,(S.lamps[o.i]?'15 Ω   ·   '+fmt(sim.currents[o.i],3)+' A':'Duy boş'));
+    caption(c,side?o.x+labelOffset:o.x,side?o.y-(compact?40:31):yy,(S.lamps[o.i]?'12 Ω   ·   '+fmt(sim.currents[o.i],3)+' A':'Duy boş'));
   }
  }
  if(ampPicking)ampTargets();

@@ -93,7 +93,7 @@ const Sahne=(()=>{
   el.classList.toggle('active',active)
   el.innerHTML=`<svg class="wires" viewBox="0 0 ${w} ${h}" aria-hidden="true">${lines.join('')}</svg>${body.join('')}${clips.join('')}`+
    (dual?`<button class="mark" aria-label="${el.id} devresini seç" aria-pressed="${active}" data-obj="select" ${hidden?'disabled':''}>${el.id}</button>`:'')+
-   `<div class="config"><span>${caption}</span>${meter?'<span class="focus">Işık puanı '+measured+'</span>':''}</div>`
+   `<div class="config"><span>${caption}</span>${meter?'<span class="focus">Parlaklık puanı '+measured+'</span>':''}</div>`
   el.parts=positions
  }
  return {draw,fmt,pack}

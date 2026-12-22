@@ -68,3 +68,11 @@ dialog{color:white;background:#112640;border-radius:18px;border:1px solid #9fbcd
 @media(max-width:1160px){.dash{font-size:14px;left:1%}#msg{max-width:39%;font-size:14px}#launcher{left:38%;width:20%}header button{padding-inline:.44em}}
 @media(max-width:950px){#launcher{top:3%;left:40%;width:21%}#msg{max-width:35%}.dash{max-width:38%}header{flex-wrap:wrap}}
 @media(max-width:740px){#launcher{left:auto;right:2%;top:36%;width:34%;height:54px}#msg{max-width:96%}#launchLabel{font-size:13px}.dash{max-width:96%}}
+
+main[data-m="3"] #ground{background:none;border:0}
+#guideRail,#hanger{display:none}.fluid #guideRail{display:block;position:absolute;left:0;right:0;top:34%;border-top:8px ridge #afbfcc;text-align:right;color:white;font-size:.91em;text-shadow:1px 1px 4px #000;pointer-events:none}
+.fluid #hanger{display:block;position:absolute;bottom:70%;height:20cqh;width:.5vw;background:linear-gradient(90deg,#344358,#cce6ef,#364257);z-index:-1}
+.fluid #craft.wide:before{height:32cqh;width:12%;border-radius:100%;left:11%;background:linear-gradient(90deg,#a33413,#ffcc74,#e76228)}
+#lane #resist{position:absolute;top:26%;transform:translateX(-50%);color:white;background:#0a223cee;padding:.32em .7em;white-space:nowrap;border-radius:.5em;pointer-events:none;z-index:4}
+#cards,#easy,#hard{display:flex;gap:.4em;flex-wrap:wrap;align-items:center}
+#easy button{background:#116653}#hard button{background:#80421d}
