@@ -132,6 +132,54 @@ const lessons=[
   ],
   "science": "Toplar ve bağlantılar ölçeksiz bir ders modelidir. Çubuklar bağ türünü göstermez. Atom merkezleri arasındaki uzaklıkları yalnızca ortak cetvelde karşılaştırın. Serbest masada oluşturulan her taslak gerçek bir molekülü temsil etmeyebilir.",
   "reference": "https://tymm.meb.gov.tr/fen-bilimleri-dersi/unite/432"
+},
+{
+  "id": "alyuvar",
+  "version": 109,
+  "title": "Bir Alyuvarın Peşinde",
+  "name": "Dolaşım sistemi",
+  "code": "FB.7.3.3",
+  "kind": "Etkileşimli model",
+  "verb": "Modeli aç",
+  "minutes": 12,
+  "lead": "Ece topa koşarken bir nefes alıyor. Oksijeni akciğerden kasına kadar izle. Yolları ayrıldığında oksijenin mi, alyuvarın mı peşinden gideceksin?",
+  "question": "Ece’nin soluduğu oksijen bacağına nasıl ulaşıyor?",
+  "steps": [
+    "Bir öğrenci bileğinde nabzını hissetsin. Ece’nin aldığı nefesle akciğere girin. Oksijenin ince duvarı geçtiği anı yakalayın.",
+    "Bir alyuvar seçin. Kalpten geçerken sesi açıp Ece’yi yürütün ve koşturun. Atışların aralığı nasıl değişti?",
+    "Kas kılcalında önce oksijeni izleyin. Ayrıma dönüp bu kez alyuvarı izleyin. Öğrenci, defterindeki kareleri sıralayarak hangisinin damar içinde kaldığını anlatsın.",
+    "Kanı keşfet bölümünde akyuvarı, kan pulcuklarını ve plazmayı inceleyin. İki dolaşım bölümünde kanın kalbe göre yönünü ve kılcal damarlardaki değişimi karşılaştırın.",
+    "Modelini kur bölümünde öğrenciden tırmanan Deniz’in koluna oksijen taşıyan iki dolaşım yolunu kurmasını isteyin. Kalbi çalıştırsın, oksijen oklarını kaydetsin ve kan ekibindeki seçimlerini açıklasın."
+  ],
+  "evidence": "Öğretmen özetinde ilk çizimi, düzeltmeleri, öğrencinin oksijen oklarını ve açıklamasını birlikte inceleyin. Yalnızca gezilen sahneler ve fotoğraf sayısı öğrenmeyi göstermez. Çıkmadan önce özeti yazdırabilir veya PDF olarak kaydedebilirsiniz.",
+  "mis": "Kan, oksijeni azaldığında da kırmızıdır. Atardamar kanı kalpten uzaklaştırır, toplardamar kalbe getirir. Alyuvar kas hücresine geçmez.",
+  "kit": "Kalp, akciğer ve kas kartları, bir alyuvar kartı, iki oksijen kartı ve renkli kalemler.",
+  "activity": [
+    "Kalp, akciğer ve kas kartlarını yerleştirin. Her grup kanın gidiş ve dönüş yollarını çizsin. Kılcal damarların bulunduğu bölgeleri işaretlesin.",
+    "Alyuvar kartını akciğerden kalbe, ardından kasa taşıyın. Kas kılcalına geldiğinizde oksijen kartlarından birini kas hücresine bırakın. Alyuvarın nasıl geri döndüğünü gösterin.",
+    "Bir arkadaşınız akciğere giden damarı ve akciğerden dönen damarı adlandırsın. Kararını kanın yönüyle açıklasın. Sınıfça çizimi modelle karşılaştırın."
+  ],
+  "result": "İki dolaşımın yönlerini ve oksijenin geçtiği iki bölgeyi gösteren bir çizim ile çizimin dayandığı gözlemler.",
+  "goal": "Öğrenci dolaşım sistemini oluşturan yapıların özelliklerini tanımlar, model üzerinde gözlem yapıp verilerini kaydeder ve yapıların görevlerini açıklar.",
+  "proof": [
+    [
+      "FB.7.3.3 a",
+      "Yapıları tanımlama",
+      "Kalp ve damarları, kanın bileşenlerini ve işlevlerini ayırt eder. Atardamarla toplardamarı kanın yönüne göre adlandırır."
+    ],
+    [
+      "FB.7.3.3 b",
+      "Gözlemleri kaydetme",
+      "Modelde oksijenin akciğer ve kas kılcallarında hangi yöne geçtiğini gözlemler, seçtiği kareler ve oklarla kaydeder."
+    ],
+    [
+      "FB.7.3.3 c",
+      "Görevleri açıklama",
+      "Kendi kurduğu dolaşım yollarında kalbin, damarların ve kanın görevlerini gözlemlerine dayanarak açıklar. Nabızla kalp atışını ilişkilendirir."
+    ]
+  ],
+  "science": "İki dolaşım aynı anda gerçekleşir. Tek bir alyuvarı izlerken bunları art arda görürüz. Yakın planlar ve süreler temsilidir. O₂ simgeleri oksijenin hareketini gösterir. Simgelerin sayısı bir ölçüm değildir.",
+  "reference": "https://tymm.meb.gov.tr/fen-bilimleri-dersi/unite/430"
 }
 ];
 const ideas={'FB.6.5.3':['Madde Dedektifi','Ölçümlerden yoğunluğu bul, yeni örneğe ilişkin tahminini sınayıp açıkla.'],'FB.6.5.6':['Tersane','Aynı miktar malzemeyle bir tekneyi yeniden biçimlendir. Taşıdığı yükü karşılaştır.']};
