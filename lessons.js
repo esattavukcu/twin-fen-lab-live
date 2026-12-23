@@ -89,6 +89,49 @@ const lessons=[
   ],
   "science": "Seçilen yaprak hücresi 60 µm, genel hayvan örneği 20 µm uzunluğundadır. Eşit boyda gösterimde hayvan hücresinin görüntüsü diğerine göre 3 kat büyütülür. “20 µm’lik alan” her iki örnekte aynı genişlikteki bölgeyi gösterir. Renkler, organel sayıları ve konumları temsilidir.",
   "reference": "https://tymm.meb.gov.tr/fen-bilimleri-dersi/unite/388"
+},
+{
+  "id": "molekul",
+  "version": 104,
+  "title": "Molekül Atölyesi",
+  "name": "Farklı moleküllerin modellerini kurma",
+  "code": "FB.7.5.3",
+  "kind": "Etkileşimli model",
+  "verb": "Modeli aç",
+  "minutes": 8,
+  "lead": "Bir damla suyun içinde ne var? Bir su molekülü seç, modelini döndür ve parçalarına ayır. Yeniden kurduktan sonra ipuçlarından yola çıkarak gizemli molekülü tasarla.",
+  "question": "İki molekülün de üç atomu varsa şekilleri aynı olmak zorunda mı?",
+  "steps": [
+    "“Damlaya yaklaş” ile başlayın. Bir öğrenci su moleküllerinden birini seçsin, modeli döndürsün ve parçalarına ayırsın. Yeniden kurarken iki hidrojeni nereye yerleştirdiğini göstersin.",
+    "Oksijen modelini kurun. Su ile oksijeni karşılaştırın. Bir molekülde tek cins atom bulunabilir mi? Öğrenci yanıtını modeller üzerinde göstersin.",
+    "Karbondioksitte önce öğrencinin kendi modelini kurmasını bekleyin. “Modelimi kontrol et” ile örneği açın. Öğrenci neyi koruyacağını ve neyi değiştireceğini açıklasın. Gerekirse modelini düzeltsin.",
+    "Finalde öğrenci kanıtlardan yola çıkarak tek molekülün modelini kursun. Kontrolden önce “Merkezdeki atomu nasıl seçtin? Dizilişe hangi bilgiyle karar verdin?” diye sorun.",
+    "Defterde ilk ve son modeli karşılaştırın. İlk öneri doğruysa değişiklik gerektiren bir taslağı metan örneğinde ele alın. Kısa tur yaklaşık 6–8 dakika sürer. Metan ve serbest çalışma için ek süre ayırın."
+  ],
+  "evidence": "Öğrenci aynı ve farklı cins atomlardan oluşan molekülleri modelleri üzerinde gösterir. Yeni bir kanıtın ilk fikrini nasıl değiştirdiğini açıklar. Finalde yardım almadan kurduğu ilk modeli ve kontrol sonrası yaptığı düzeltmeyi ayrı değerlendirin.",
+  "mis": "Modeli parçalarına ayırmak bir kimyasal tepkimeyi göstermez. Topların renkleri temsilidir. Aynı sayıda atom içeren moleküller farklı biçimlerde olabilir. Modeli döndürmek atomların birbirine göre dizilişini değiştirmez.",
+  "kit": "Her grup için iki renk oyun hamuru, kısa çubuklar, bir kâğıt ve kalem.",
+  "activity": [
+    "Bir öğrenci üç top kullansın. Ortadaki top bir renk, diğer ikisi başka bir renk olsun. Bağlantıları kursun ve ilk modelini çizsin.",
+    "Bir arkadaşına şu yeni bilgiyi verin. Topların merkezleri aynı doğru üzerinde bulunmalı. Arkadaşı ilk çizimi inceleyip gerektiğinde modeli değiştirsin.",
+    "Modeli karbondioksit örneğiyle karşılaştırın. Aynı toplarla bu kez açılı bir düzen kurun. İki düzen arasındaki farkı ve hangi kanıtın seçiminizi belirlediğini anlatın."
+  ],
+  "result": "İlk taslağın çizimi, kanıtla karşılaştırılan son model ve hangi özelliğin neden değiştiğini ya da korunduğunu anlatan kısa bir açıklama.",
+  "goal": "Öğrenci aynı veya farklı cins atomlardan oluşan moleküller için model önerir. Yeni kanıtları değerlendirerek modelini yeniler.",
+  "proof": [
+    [
+      "FB.7.5.3 a",
+      "Model önerme",
+      "Oksijen ve su örneklerinde atom cinslerini karşılaştırır. Karbondioksit ve finalde, örneği görmeden atomları ve dizilişi seçer."
+    ],
+    [
+      "FB.7.5.3 b",
+      "Yeni kanıtla modeli yenileme",
+      "İlk önerisini örnekle karşılaştırır. Uyuşmayan özelliği değiştirir ve hangi kanıta dayandığını söyler. İlk öneri doğruysa başka bir taslakta düzeltmeyi gözleyin."
+    ]
+  ],
+  "science": "Toplar ve bağlantılar ölçeksiz bir ders modelidir. Çubuklar bağ türünü göstermez. Atom merkezleri arasındaki uzaklıkları yalnızca ortak cetvelde karşılaştırın. Serbest masada oluşturulan her taslak gerçek bir molekülü temsil etmeyebilir.",
+  "reference": "https://tymm.meb.gov.tr/fen-bilimleri-dersi/unite/432"
 }
 ];
 const ideas={'FB.6.5.3':['Madde Dedektifi','Ölçümlerden yoğunluğu bul, yeni örneğe ilişkin tahminini sınayıp açıkla.'],'FB.6.5.6':['Tersane','Aynı miktar malzemeyle bir tekneyi yeniden biçimlendir. Taşıdığı yükü karşılaştır.']};
