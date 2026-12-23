@@ -1,4 +1,5 @@
 const $=id=>document.getElementById(id), icons={
+model:'M12 2 3 7v10l9 5 9-5V7L12 2ZM3 7l9 5 9-5m-9 5v10M7.5 4.5l9 5',
 grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
 game:'M7 5h10c2.6 0 3.5 2.5 4 5l1 6c.5 3-2.4 4.1-4.1 2.3L15 15H9l-2.9 3.3C4.4 20.1 1.5 19 2 16l1-6c.5-2.5 1.4-5 4-5ZM6 10h4M8 8v4m7-1h.1M18 9h.1',
 layers:'m2 7 10-5 10 5-10 5L2 7Zm0 5 10 5 10-5M2 17l10 5 10-5',
@@ -25,14 +26,19 @@ function btn(label,a,d,icon='',cls=''){return '<button class="'+cls+'" data-op="
 const start=l=>btn(l.verb||'Deneyi başlat','start',l.id,'play','primary')
 const games=lessons.filter(l=>l.kind==='Keşif oyunu')
 const gameIds=games.map(l=>l.id)
-const simulations=lessons.filter(l=>!gameIds.includes(l.id))
+const models=lessons.filter(l=>l.kind==='Etkileşimli model')
+const isModel=id=>models.some(l=>l.id===id)
+const simulations=lessons.filter(l=>!gameIds.includes(l.id)&&!isModel(l.id))
+const typeSection=id=>isModel(id)?'modeller':gameIds.includes(id)?'oyunlar':'simulasyonlar'
+const resumeLabel=id=>isModel(id)?'Modele dön':gameIds.includes(id)?'Oyuna dön':'Deneye dön'
 const sections={
  simulasyonlar:{label:'Simülasyonlar',icon:'flask',back:'Simülasyonlara dön',items:simulations,search:'Simülasyon ara'},
  oyunlar:{label:'Oyunlar',icon:'game',back:'Oyunlara dön',items:games,search:'Oyun ara'},
+ modeller:{label:'Etkileşimli Modeller',icon:'model',back:'Modellere dön',items:models,search:'Model ara'},
  harita:{label:'Kazanım haritası',icon:'layers',back:'Haritaya dön',items:lessons,search:'Konu veya kod ara'},
  kayit:{label:'Kaydedilenler',icon:'mark',back:'Kaydedilenlere dön',items:lessons,search:'Kayıtlarda ara'}
 }
-const video=l=>l.id==='lamba'||gameIds.includes(l.id)?'':btn('Giriş videosu','video',l.id,'video','soft')
+const video=l=>isModel(l.id)||l.id==='lamba'||gameIds.includes(l.id)?'':btn('Giriş videosu','video',l.id,'video','soft')
 const info=l=>'<div class="meta"><em>'+lookup(l.code).u.g+'. sınıf</em>'+(l.kind?'<span>'+l.kind+'</span>':'')+'<span>'+labels(l)+'</span><span>'+ico('clock',17)+l.minutes+' dk</span></div>'
 function hero(){
  let l=simulations[slide];$('hero').innerHTML='<img src="'+l.id+'.webp'+(l.id==='kollar'?'?v=88':l.id==='lamba'?'?v=81':l.id==='ses'?'?v=40':l.id==='surtunme'?'?v=31':l.id==='denge'?'?v=6149e51981':'')+'" alt=""><div class="copy">'+info(l)+'<h1>'+l.title+'</h1><p>'+l.lead+'</p><div class="links">'+start(l)+video(l)+'</div></div><div class="switch">'+Array.from({length:Math.min(7,simulations.length)},(_,i)=>simulations.length<=7?i:(slide+i-3+simulations.length)%simulations.length).map(j=>'<button aria-pressed="'+(j===slide)+'" aria-label="'+simulations[j].title+' kapağını göster" data-op="show" data-id="'+j+'" class="'+(j===slide?'on':'')+'"></button>').join('')+'</div>'
@@ -40,6 +46,14 @@ function hero(){
 function pinButton(l){
  const pinned=saved.includes(l.id)
  return '<button class="pin" data-op="pin" data-id="'+l.id+'" aria-pressed="'+pinned+'" aria-label="'+l.title+(pinned?' kaydını kaldır':' kaydet')+'">'+ico('mark')+'</button>'
+}
+function modelTile(l){
+ return '<article class="tile modelCard">'+
+  '<div class="modelArt"><img src="'+l.id+'.webp" alt=""></div>'+pinButton(l)+
+  '<div class="modelCopy"><div class="meta"><em>'+lookup(l.code).u.g+'. sınıf</em><span>'+labels(l)+'</span><span>'+ico('clock',16)+l.minutes+' dk</span></div>'+
+  '<h3>'+l.title+'</h3><p>'+l.lead+'</p><div class="links">'+
+  '<button class="primary" data-op="start" data-id="'+l.id+'" aria-label="'+l.title+' modelini aç">'+ico('model')+'Modeli aç</button>'+
+  '<button class="soft" data-op="guide" data-id="'+l.id+'" aria-label="'+l.title+' ders planı">'+ico('book')+'Ders planı</button></div></div></article>'
 }
 function gameTile(l){
  return `<article class="tile game">
@@ -58,6 +72,7 @@ function gameTile(l){
  </article>`
 }
 function tile(l){
+ if(isModel(l.id))return modelTile(l)
  return '<article class="tile"><button class="cover" data-op="guide" data-id="'+l.id+'" aria-label="'+l.title+' ders planı"><img src="'+l.id+'.webp'+(l.id==='kollar'?'?v=88':l.id==='lamba'?'?v=81':l.id==='ses'?'?v=40':l.id==='surtunme'?'?v=31':l.id==='denge'?'?v=6149e51981':'')+'" alt=""><span class="tag">'+lookup(l.code).u.g+'. sınıf'+(l.kind?' · '+l.kind:'')+'</span><span class="txt"><strong>'+l.title+'</strong><span class="meta"><span>'+l.name+'</span><span>'+ico('clock',16)+l.minutes+' dk</span></span></span></button>'+pinButton(l)+'<div class="bottom">'+btn('Ders planı','guide',l.id,'book')+'<button aria-label="'+l.title+(l.verb?' oyununu aç':' deneyini başlat')+'" title="'+(l.verb||'Deneyi başlat')+'" data-op="start" data-id="'+l.id+'">'+ico('play',18)+'</button></div></article>'
 }
 const source=u=>'<a target="_blank" rel="noopener" href="https://tymm.meb.gov.tr/fen-bilimleri-dersi/unite/'+u.id+'">MEB öğretim programında incele</a>'
@@ -72,29 +87,29 @@ function tools(){
  }
 }
 function render(){
- const map=page==='harita',fav=page==='kayit',play=page==='oyunlar'
+ const map=page==='harita',fav=page==='kayit',play=page==='oyunlar',model=page==='modeller'
  $('hero').hidden=page!=='simulasyonlar'||!!grade()||!!q()
- $('items').className=map?'':play?'grid games':'grid'
- $('heading').textContent=map||fav?sections[page].label:grade()?grade()+(play?'. sınıf oyunları':'. sınıf simülasyonları'):(play?'Tüm oyunlar':'Tüm simülasyonlar')
+ $('items').className=map?'':model?'grid models':play?'grid games':'grid'
+ $('heading').textContent=map||fav?sections[page].label:model?(grade()?grade()+'. sınıf etkileşimli modelleri':'Etkileşimli Modeller'):grade()?grade()+(play?'. sınıf oyunları':'. sınıf simülasyonları'):(play?'Tüm oyunlar':'Tüm simülasyonlar')
  const list=sections[page].items.filter(l=>(!fav||saved.includes(l.id))&&(matches(lookup(l.code))||(l.also&&matches(lookup(l.also)))))
- $('summary').textContent=fav?'Bu tarayıcıda kaydettiğin simülasyonlar ve oyunlar.':''
+ $('summary').textContent=fav?'Bu tarayıcıda kaydettiğin simülasyonlar, oyunlar ve etkileşimli modeller.':''
  let html=''
  if(map){
  const arr=outcomes.filter(o=>matches(o)&&(!$('unit').value||o.u.id===$('unit').value)&&(!only||forCode(o.code)))
  const ready=new Set(arr.map(o=>forCode(o.code)).filter(Boolean))
- const gameCount=games.filter(l=>ready.has(l)).length
- $('summary').textContent=arr.length+' kazanım · '+(ready.size-gameCount)+' simülasyon · '+gameCount+' oyun. Başlıklar MEB programının kısa özetleridir.'
+ const gameCount=games.filter(l=>ready.has(l)).length,modelCount=models.filter(l=>ready.has(l)).length
+ $('summary').textContent=arr.length+' kazanım · '+(ready.size-gameCount-modelCount)+' simülasyon · '+gameCount+' oyun · '+modelCount+' etkileşimli model. Başlıklar MEB programının kısa özetleridir.'
  units.forEach(u=>{
   const rows=arr.filter(o=>o.u===u);if(!rows.length)return
   const n=rows.filter(o=>forCode(o.code)).length
   html+='<details class="group" '+(q()||$('unit').value||only||n?'open':'')+'><summary>'+ico('chev')+u.g+'. sınıf · '+u.i+'. '+u.unit+'<span>'+n+' / '+rows.length+' hazır</span></summary>'+rows.map(o=>{
    const l=forCode(o.code),idea=ideas[o.code]
-   return '<button class="outcome" data-op="'+(l?'guide':'empty')+'" data-id="'+(l?.id||o.code)+'"><small>'+o.code+'</small><b>'+o.text+'</b><span class="'+(l?'ready':idea?'proposal':'')+'">'+(l?(gameIds.includes(l.id)?'Oyun · ':'')+l.title:idea?'Fikir · '+idea[0]:'İçerik yok')+'</span></button>'
+   return '<button class="outcome" data-op="'+(l?'guide':'empty')+'" data-id="'+(l?.id||o.code)+'"><small>'+o.code+'</small><b>'+o.text+'</b><span class="'+(l?'ready':idea?'proposal':'')+'">'+(l?(isModel(l.id)?'Model · ':gameIds.includes(l.id)?'Oyun · ':'')+l.title:idea?'Fikir · '+idea[0]:'İçerik yok')+'</span></button>'
   }).join('')+'</details>'
  })
  }else html=list.map(play?gameTile:tile).join('')
  let empty=fav&&!saved.length
- $('items').innerHTML=html||'<div class="empty"><h3>'+(empty?'Henüz bir şey kaydetmedin.':'Bu seçimle eşleşen sonuç yok.')+'</h3>'+(empty?'Karttaki yer imine dokunarak simülasyonları ve oyunları buraya ekleyebilirsin.':!map?'Diğer öğrenme çıktılarını kazanım haritasında bulabilirsin.':'Aramayı veya sınıf filtresini değiştir.')+btn(empty?'Simülasyonlara dön':'Filtreleri temizle',empty?'home':'clear','','','soft')+(!map&&!empty?btn('Kazanım haritasında ara','findmap','','layers'):'')+'</div>'
+ $('items').innerHTML=html||'<div class="empty"><h3>'+(empty?'Henüz bir şey kaydetmedin.':'Bu seçimle eşleşen sonuç yok.')+'</h3>'+(empty?'Karttaki yer imine dokunarak simülasyonları, oyunları ve modelleri buraya ekleyebilirsin.':!map?'Diğer öğrenme çıktılarını kazanım haritasında bulabilirsin.':'Aramayı veya sınıf filtresini değiştir.')+btn(empty?'Simülasyonlara dön':'Filtreleri temizle',empty?'home':'clear','','','soft')+(!map&&!empty?btn('Kazanım haritasında ara','findmap','','layers'):'')+'</div>'
 }
 function initPage(search='',g=0){
  only=false
@@ -149,7 +164,7 @@ function guide(l,tab='guide'){
  if(tab==='proof'&&l.science)html+='<h3>Öğrencinin göstereceği kanıtlar</h3>'+list(l.proof.map(([code,name,action])=>'<b>'+code+' · '+name+'</b><br>'+action))+'<h3>Bilimsel denetim</h3><p>'+l.science+'</p>'+(l.reference?'<a href="'+l.reference+'" target="_blank" rel="noopener">MEB · Öğretim programı</a>':l.id==='golge'?'<a href="https://tymm.meb.gov.tr/fen-bilimleri-dersi/unite/399" target="_blank" rel="noopener">MEB · Tam gölgenin oluşumu</a>':l.id==='mevsim'?'<a href="https://science.nasa.gov/earth/facts/" target="_blank" rel="noopener">NASA · Dünya’nın eğikliği ve dolanması</a>':l.id==='enerji'?'<a href="https://tymm.meb.gov.tr/fen-bilimleri-dersi/unite/429" target="_blank" rel="noopener">MEB · Kuvvet ve Enerjiyi Keşfedelim</a>':l.id==='gol'?'<a href="https://www.usgs.gov/water-science-school/science/water-density" target="_blank" rel="noopener">USGS · Suyun yoğunluğu</a>':l.id==='stadyum'?'<a href="https://www.physicsclassroom.com/class/1DKin/Lesson-1/Speed-and-Velocity" target="_blank" rel="noopener">The Physics Classroom · Sürat ve hız</a>':'<a href="https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/newtons-laws-of-motion/" target="_blank" rel="noopener">NASA · Newton’un hareket yasaları</a>')
  if(tab==='guide'&&gameIds.includes(l.id))html+='<h3>Sınıfta ses</h3><p>İlk hamlede müzik başlar. Nota müziği, hoparlör efektleri açıp kapatır. Oyun alanındayken M tuşuyla tüm sesleri kapatabilir, tekrar basarak önceki ayarına dönebilirsin.</p>'
  if(tab==='guide'&&challenges[l.id])html+='<h3>Bir arkadaşınla dene</h3><p>'+challenges[l.id]+'</p>'
- modal(l.title,info(l)+tabs+html+'<div class="links">'+(current?btn(gameIds.includes(l.id)?'Oyuna dön':'Deneye dön','return',l.id,'','primary'):start(l))+video(l)+'</div>')
+ modal(l.title,info(l)+tabs+html+'<div class="links">'+(current?btn(resumeLabel(l.id),'return',l.id,'','primary'):start(l))+video(l)+'</div>')
 }
 function clip(l){
  modal(l.title+' · Giriş','<video controls muted playsinline autoplay src="'+l.id+'.mp4'+(l.id==='kollar'?'?v=88':l.id==='lamba'?'?v=81':l.id==='ses'?'?v=40':l.id==='surtunme'?'?v=31':l.id==='denge'?'?v=2fefc28da3':'')+'" aria-label="'+l.name+' giriş videosu"></video><details><summary>Yazılı anlatım · 24 sn</summary><p>'+l.caption+'</p></details><h3>'+l.question+'</h3><div class="links">'+(current?btn('Deneye dön','return',l.id,'','primary'):start(l))+btn('Ders planı','guide',l.id,'book','soft')+'</div>')
@@ -163,7 +178,7 @@ function launch(id){
  $('leave').innerHTML=ico(section.icon)+section.label
  current=id;oldtop=scrollY;$('playing').textContent=(id==='akim'?'Ölçü İstasyonu · ':'')+labels(lesson(id))+' · '+lesson(id).name
  $('stage').hidden=false;document.body.classList.add('live');document.querySelector('main').inert=true;document.querySelector('header').inert=true
- const frame=document.createElement('iframe');frame.id='sim';frame.title=lesson(id).title;frame.allowFullscreen=true;screenView.attach(frame);frame.src=gameIds.includes(id)?id+'/index.html?v=98':id==='golge'?'golge/index.html?v=88':id==='mevsim'?'mevsim/index.html?v=88':id==='enerji'?'enerji/index.html?v=88':id==='tutulma'?'tutulma/index.html?v=88':id==='renk'?'renk/index.html?v=88':id==='optik'?'optik/index.html?v=88':id==='isi'?'isi/index.html?v=88':id==='yogunluk'?'yogunluk/index.html?v=88':id==='ay'?'ay/index.html?v=88':id==='ayirac'?'ayirac/index.html?v=88':id==='isin'?'isin/index.html?v=88':id==='kutle'?'kutle/index.html?v=88':id==='buz'?'buz/index.html?v=88':id==='genlesme'?'genlesme/index.html?v=88':id==='sogurma'?'sogurma/index.html?v=88':id==='tepkime'?'tepkime/index.html?v=88':id==='ses'?'ses/index.html?v=88':id==='mercek'?'mercek/index.html?v=88':id==='is'?'is/index.html?v=88':id==='akim'?'akim/index.html?v=88'+(/^#deney\/akim\/(pil|sir|adim|kur)$/.test(location.hash)?'#'+location.hash.split('/')[2]:''):id==='seker'?'seker/index.html?v=88':id==='yansima'?'yansima/index.html?v=88':id==='bezelye'?'bezelye/index.html?v=88':id==='hal'?'hal/index.html?v=88':id==='direnc'?'direnc/index.html?v=88':id==='surtunme'?'surtunme/index.html?v=88':id==='kollar'?'kollar/index.html?v=88':id==='lamba'?'lamba/index.html?v=88':id==='denge'?'denge/index.html?v=88':id==='gol'?'gol/index.html?v=88'+(location.hash.endsWith('/iskele')?'#iskele':''):id==='kuvvet'?'kuvvet/index.html?v=88':id==='stadyum'?'stadyum/index.html?v=88'+(location.hash.endsWith('/serbest')?'#serbest':''):id+'/index.html';$('sim').replaceWith(frame);screenView.fit();($('playerBar').inert?$('barHandle'):$('leave')).focus({preventScroll:true})
+ const frame=document.createElement('iframe');frame.id='sim';frame.title=lesson(id).title;frame.allowFullscreen=true;screenView.attach(frame);frame.src=isModel(id)?id+'/index.html?v=102':gameIds.includes(id)?id+'/index.html?v=98':id==='golge'?'golge/index.html?v=88':id==='mevsim'?'mevsim/index.html?v=88':id==='enerji'?'enerji/index.html?v=88':id==='tutulma'?'tutulma/index.html?v=88':id==='renk'?'renk/index.html?v=88':id==='optik'?'optik/index.html?v=88':id==='isi'?'isi/index.html?v=88':id==='yogunluk'?'yogunluk/index.html?v=88':id==='ay'?'ay/index.html?v=88':id==='ayirac'?'ayirac/index.html?v=88':id==='isin'?'isin/index.html?v=88':id==='kutle'?'kutle/index.html?v=88':id==='buz'?'buz/index.html?v=88':id==='genlesme'?'genlesme/index.html?v=88':id==='sogurma'?'sogurma/index.html?v=88':id==='tepkime'?'tepkime/index.html?v=88':id==='ses'?'ses/index.html?v=88':id==='mercek'?'mercek/index.html?v=88':id==='is'?'is/index.html?v=88':id==='akim'?'akim/index.html?v=88'+(/^#deney\/akim\/(pil|sir|adim|kur)$/.test(location.hash)?'#'+location.hash.split('/')[2]:''):id==='seker'?'seker/index.html?v=88':id==='yansima'?'yansima/index.html?v=88':id==='bezelye'?'bezelye/index.html?v=88':id==='hal'?'hal/index.html?v=88':id==='direnc'?'direnc/index.html?v=88':id==='surtunme'?'surtunme/index.html?v=88':id==='kollar'?'kollar/index.html?v=88':id==='lamba'?'lamba/index.html?v=88':id==='denge'?'denge/index.html?v=88':id==='gol'?'gol/index.html?v=88'+(location.hash.endsWith('/iskele')?'#iskele':''):id==='kuvvet'?'kuvvet/index.html?v=88':id==='stadyum'?'stadyum/index.html?v=88'+(location.hash.endsWith('/serbest')?'#serbest':''):id+'/index.html';$('sim').replaceWith(frame);screenView.fit();($('playerBar').inert?$('barHandle'):$('leave')).focus({preventScroll:true})
 }
 function finish(){
  if(!current)return
@@ -174,7 +189,7 @@ function route(){
  let hash=location.hash.slice(1),id=hash.split('/')[1]
  if(hash.startsWith('deney/')&&lesson(id)){
   const via=history.state?.via
-  const source=via==='kayit'||via==='harita'?via:gameIds.includes(id)?'oyunlar':'simulasyonlar'
+  const source=via==='kayit'||via==='harita'?via:typeSection(id)
   if(page!==source){page=source;initPage(history.state?.query||'',history.state?.grade||0)}
   launch(id);return
  }
@@ -188,7 +203,7 @@ $('sheet').onclose=()=>{if(!$('sheet').open)$('content').innerHTML=''}
 $('sheet').onclick=e=>{if(e.target===$('sheet')){let b=$('sheet').getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)$('sheet').close()}}
 $('find').oninput=render;$('grade').onchange=()=>{tools();render()}
 $('help').onclick=()=>guide(lesson(current))
-$('leave').onclick=()=>modal(gameIds.includes(current)?'Oyundan çıkılsın mı?':'Simülasyondan çıkılsın mı?','<p>'+(current==='marti'?'Bu maç ve karnesi kapanacak. Tarayıcıya kaydedilen lig rekorları ve yıldızlar korunacak.':current==='pirpir'?'Uçuş ve gözlem defteri kapanacak. Tarayıcıya kaydedilen rozetler korunacak.':current==='kurtarma'?'Bu sınıf turu ve turdaki gözlemler silinecek. Sekiz görevli oyunda bu tarayıcıya kaydedilen ilerleme korunacak.':['tutulma','kuvvet','stadyum','gol'].includes(current)?'Düzenek sıfırlanır. Defterin bu sekmedeki oturum boyunca saklanır.':current==='lamba'?'Düzenek sıfırlanır. Defterdeki kayıtlar kalır.':current==='kollar'?'Masalar sıfırlanır. Defter kayıtların bu tarayıcıda saklanır.':current==='akim'?'Düzenek sıfırlanır. Kaydedilen ölçümleri bu tarayıcıda Defterim’den açabilirsin.':'Çıkınca bu deneydeki düzenek ve oturum notları sıfırlanır.')+'</p><div class="links">'+btn(gameIds.includes(current)?'Oyuna dön':'Deneye dön','return','','','soft')+btn(sections[page].back,'exit','','','primary')+'</div>')
+$('leave').onclick=()=>modal(isModel(current)?'Modelden çıkılsın mı?':gameIds.includes(current)?'Oyundan çıkılsın mı?':'Simülasyondan çıkılsın mı?','<p>'+(isModel(current)?'Çıkınca bu oturumdaki çizimler, gözlem listeleri ve kurduğun model sıfırlanacak.':current==='marti'?'Bu maç ve karnesi kapanacak. Tarayıcıya kaydedilen lig rekorları ve yıldızlar korunacak.':current==='pirpir'?'Uçuş ve gözlem defteri kapanacak. Tarayıcıya kaydedilen rozetler korunacak.':current==='kurtarma'?'Bu sınıf turu ve turdaki gözlemler silinecek. Sekiz görevli oyunda bu tarayıcıya kaydedilen ilerleme korunacak.':['tutulma','kuvvet','stadyum','gol'].includes(current)?'Düzenek sıfırlanır. Defterin bu sekmedeki oturum boyunca saklanır.':current==='lamba'?'Düzenek sıfırlanır. Defterdeki kayıtlar kalır.':current==='kollar'?'Masalar sıfırlanır. Defter kayıtların bu tarayıcıda saklanır.':current==='akim'?'Düzenek sıfırlanır. Kaydedilen ölçümleri bu tarayıcıda Defterim’den açabilirsin.':'Çıkınca bu deneydeki düzenek ve oturum notları sıfırlanır.')+'</p><div class="links">'+btn(resumeLabel(current),'return','','','soft')+btn(sections[page].back,'exit','','','primary')+'</div>')
 // The outer document owns fullscreen, including its lesson dialogs.
 // Resizing the same iframe preserves pending measurements and pointer targets.
 const screenView=(()=>{
