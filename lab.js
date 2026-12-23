@@ -1,5 +1,6 @@
 const $=id=>document.getElementById(id), icons={
 grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+game:'M7 5h10c2.6 0 3.5 2.5 4 5l1 6c.5 3-2.4 4.1-4.1 2.3L15 15H9l-2.9 3.3C4.4 20.1 1.5 19 2 16l1-6c.5-2.5 1.4-5 4-5ZM6 10h4M8 8v4m7-1h.1M18 9h.1',
 layers:'m2 7 10-5 10 5-10 5L2 7Zm0 5 10 5 10-5M2 17l10 5 10-5',
 mark:'M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-7-5z',
 book:'M12 6q-5-4-10-2v15q5-2 10 2 5-4 10-2V4q-5-2-10 2v15',
@@ -17,62 +18,93 @@ const lookup=code=>outcomes.find(o=>o.code===code), lesson=id=>lessons.find(l=>l
 const labels=l=>[l.code,l.also].filter(Boolean).join(' · ')
 function get(k,init){try{return JSON.parse(localStorage.getItem('twin.'+k))??init}catch{return init}}
 function set(k,v){try{localStorage.setItem('twin.'+k,JSON.stringify(v));return true}catch{return false}}
-let saved=get('pins',[]),page,slide=Math.max(0,lessons.findIndex(l=>l.id==='kurtarma')),only=false,current='',timer,oldtop=0
+let saved=get('pins',[]),page,slide=0,only=false,current='',timer,oldtop=0
 function notify(msg){clearTimeout(timer);$('toast').textContent=msg;$('toast').hidden=false;timer=setTimeout(()=>$('toast').hidden=true,2300)}
 function norm(x){return x.toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i').replace(/[^a-z0-9]/g,'')}
 function btn(label,a,d,icon='',cls=''){return '<button class="'+cls+'" data-op="'+a+'" data-id="'+d+'" aria-label="'+label+'" title="'+label+'">'+(icon?ico(icon):'')+label+'</button>'}
 const start=l=>btn(l.verb||'Deneyi başlat','start',l.id,'play','primary')
-const gameIds=['marti','pirpir','kurtarma']
+const games=lessons.filter(l=>l.kind==='Keşif oyunu')
+const gameIds=games.map(l=>l.id)
+const simulations=lessons.filter(l=>!gameIds.includes(l.id))
+const sections={
+ simulasyonlar:{label:'Simülasyonlar',icon:'flask',back:'Simülasyonlara dön',items:simulations,search:'Simülasyon ara'},
+ oyunlar:{label:'Oyunlar',icon:'game',back:'Oyunlara dön',items:games,search:'Oyun ara'},
+ harita:{label:'Kazanım haritası',icon:'layers',back:'Haritaya dön',items:lessons,search:'Konu veya kod ara'},
+ kayit:{label:'Kaydedilenler',icon:'mark',back:'Kaydedilenlere dön',items:lessons,search:'Kayıtlarda ara'}
+}
 const video=l=>l.id==='lamba'||gameIds.includes(l.id)?'':btn('Giriş videosu','video',l.id,'video','soft')
 const info=l=>'<div class="meta"><em>'+lookup(l.code).u.g+'. sınıf</em>'+(l.kind?'<span>'+l.kind+'</span>':'')+'<span>'+labels(l)+'</span><span>'+ico('clock',17)+l.minutes+' dk</span></div>'
 function hero(){
- let l=lessons[slide];$('hero').innerHTML='<img src="'+l.id+'.webp'+(l.id==='kollar'?'?v=88':l.id==='lamba'?'?v=81':l.id==='ses'?'?v=40':l.id==='surtunme'?'?v=31':l.id==='denge'?'?v=6149e51981':'')+'" alt=""><div class="copy">'+info(l)+'<h1>'+l.title+'</h1><p>'+l.lead+'</p><div class="links">'+start(l)+video(l)+'</div></div><div class="switch">'+Array.from({length:7},(_,i)=>(slide+i-3+lessons.length)%lessons.length).map(j=>'<button aria-pressed="'+(j===slide)+'" aria-label="'+lessons[j].title+' kapağını göster" data-op="show" data-id="'+j+'" class="'+(j===slide?'on':'')+'"></button>').join('')+'</div>'
+ let l=simulations[slide];$('hero').innerHTML='<img src="'+l.id+'.webp'+(l.id==='kollar'?'?v=88':l.id==='lamba'?'?v=81':l.id==='ses'?'?v=40':l.id==='surtunme'?'?v=31':l.id==='denge'?'?v=6149e51981':'')+'" alt=""><div class="copy">'+info(l)+'<h1>'+l.title+'</h1><p>'+l.lead+'</p><div class="links">'+start(l)+video(l)+'</div></div><div class="switch">'+Array.from({length:Math.min(7,simulations.length)},(_,i)=>simulations.length<=7?i:(slide+i-3+simulations.length)%simulations.length).map(j=>'<button aria-pressed="'+(j===slide)+'" aria-label="'+simulations[j].title+' kapağını göster" data-op="show" data-id="'+j+'" class="'+(j===slide?'on':'')+'"></button>').join('')+'</div>'
+}
+function pinButton(l){
+ const pinned=saved.includes(l.id)
+ return '<button class="pin" data-op="pin" data-id="'+l.id+'" aria-pressed="'+pinned+'" aria-label="'+l.title+(pinned?' kaydını kaldır':' kaydet')+'">'+ico('mark')+'</button>'
+}
+function gameTile(l){
+ return `<article class="tile game">
+  <img src="${l.id}.webp" alt="">
+  <span class="tag">${lookup(l.code).u.g}. sınıf · ${labels(l)}</span>
+  ${pinButton(l)}
+  <div class="gameInfo">
+   <h3>${l.title}</h3>
+   <div class="meta"><span>${l.name}</span><span>${ico('clock',16)}${l.minutes} dk</span></div>
+   <p>${l.lead}</p>
+  </div>
+  <div class="gameActions">
+   <button class="primary" data-op="start" data-id="${l.id}" aria-label="${l.title} oyununu aç">${ico('play',17)}Oyunu aç</button>
+   <button data-op="guide" data-id="${l.id}" aria-label="${l.title} ders planı">${ico('book',19)}Ders planı</button>
+  </div>
+ </article>`
 }
 function tile(l){
- const pinned=saved.includes(l.id)
- return '<article class="tile"><button class="cover" data-op="guide" data-id="'+l.id+'" aria-label="'+l.title+' ders planı"><img src="'+l.id+'.webp'+(l.id==='kollar'?'?v=88':l.id==='lamba'?'?v=81':l.id==='ses'?'?v=40':l.id==='surtunme'?'?v=31':l.id==='denge'?'?v=6149e51981':'')+'" alt=""><span class="tag">'+lookup(l.code).u.g+'. sınıf'+(l.kind?' · '+l.kind:'')+'</span><span class="txt"><strong>'+l.title+'</strong><span class="meta"><span>'+l.name+'</span><span>'+ico('clock',16)+l.minutes+' dk</span></span></span></button><button class="pin" data-op="pin" data-id="'+l.id+'" aria-pressed="'+pinned+'" aria-label="'+l.title+(pinned?' kaydını kaldır':' kaydet')+'">'+ico('mark')+'</button><div class="bottom">'+btn('Ders planı','guide',l.id,'book')+'<button aria-label="'+l.title+(l.verb?' oyununu aç':' deneyini başlat')+'" title="'+(l.verb||'Deneyi başlat')+'" data-op="start" data-id="'+l.id+'">'+ico('play',18)+'</button></div></article>'
+ return '<article class="tile"><button class="cover" data-op="guide" data-id="'+l.id+'" aria-label="'+l.title+' ders planı"><img src="'+l.id+'.webp'+(l.id==='kollar'?'?v=88':l.id==='lamba'?'?v=81':l.id==='ses'?'?v=40':l.id==='surtunme'?'?v=31':l.id==='denge'?'?v=6149e51981':'')+'" alt=""><span class="tag">'+lookup(l.code).u.g+'. sınıf'+(l.kind?' · '+l.kind:'')+'</span><span class="txt"><strong>'+l.title+'</strong><span class="meta"><span>'+l.name+'</span><span>'+ico('clock',16)+l.minutes+' dk</span></span></span></button>'+pinButton(l)+'<div class="bottom">'+btn('Ders planı','guide',l.id,'book')+'<button aria-label="'+l.title+(l.verb?' oyununu aç':' deneyini başlat')+'" title="'+(l.verb||'Deneyi başlat')+'" data-op="start" data-id="'+l.id+'">'+ico('play',18)+'</button></div></article>'
 }
 const source=u=>'<a target="_blank" rel="noopener" href="https://tymm.meb.gov.tr/fen-bilimleri-dersi/unite/'+u.id+'">MEB öğretim programında incele</a>'
 const grade=()=>+$('grade').value,q=()=>norm($('find').value.trim())
 function matches(o){let l=forCode(o.code);return (!grade()||o.u.g===grade())&&norm([o.code,o.text,o.u.unit,l?.name,l?.title,l?.lead,l?.kind,ideas[o.code]?.[0]].join(' ')).includes(q())}
 function tools(){
  $('mapTools').hidden=page!=='harita'
- $('mapTools').innerHTML=page!=='harita'?'':'<label class="select"><select id="unit" aria-label="Ünite"><option value="">Tüm üniteler</option>'+units.filter(u=>!grade()||u.g===grade()).map(u=>'<option value="'+u.id+'">'+(grade()?'':u.g+'. sınıf · ')+u.i+'. '+u.unit+'</option>').join('')+'</select><i>'+ico('chev')+'</i></label><button aria-pressed="'+only+'" id="only" class="'+(only?'chosen':'')+'">'+ico('flask')+'Atölyesi olanlar</button>'
+ $('mapTools').innerHTML=page!=='harita'?'':'<label class="select"><select id="unit" aria-label="Ünite"><option value="">Tüm üniteler</option>'+units.filter(u=>!grade()||u.g===grade()).map(u=>'<option value="'+u.id+'">'+(grade()?'':u.g+'. sınıf · ')+u.i+'. '+u.unit+'</option>').join('')+'</select><i>'+ico('chev')+'</i></label><button aria-pressed="'+only+'" id="only" class="'+(only?'chosen':'')+'">'+ico('grid')+'Hazır içerikler</button>'
  if($('unit')){
   $('unit').onchange=render
   $('only').onclick=()=>{only=!only;$('only').classList.toggle('chosen',only);$('only').setAttribute('aria-pressed',only);render()}
  }
 }
 function render(){
- let map=page==='harita',fav=page==='kayit',all=page==='atolyeler'
- $('hero').hidden=!all||!!grade()||!!q()
- $('items').className=map?'':'grid'
- $('heading').textContent=map?'Kazanım haritası':fav?'Kaydedilenler':grade()?grade()+'. sınıf atölyeleri':'Tüm atölyeler'
- let list=lessons.filter(l=>(!fav||saved.includes(l.id))&&(matches(lookup(l.code))||(l.also&&matches(lookup(l.also)))))
- $('summary').textContent=fav?'Bu tarayıcıda kaydettiğin atölyeler.':''
+ const map=page==='harita',fav=page==='kayit',play=page==='oyunlar'
+ $('hero').hidden=page!=='simulasyonlar'||!!grade()||!!q()
+ $('items').className=map?'':play?'grid games':'grid'
+ $('heading').textContent=map||fav?sections[page].label:grade()?grade()+(play?'. sınıf oyunları':'. sınıf simülasyonları'):(play?'Tüm oyunlar':'Tüm simülasyonlar')
+ const list=sections[page].items.filter(l=>(!fav||saved.includes(l.id))&&(matches(lookup(l.code))||(l.also&&matches(lookup(l.also)))))
+ $('summary').textContent=fav?'Bu tarayıcıda kaydettiğin simülasyonlar ve oyunlar.':''
  let html=''
- if(!map&&!fav)list.sort((a,b)=>Number(gameIds.includes(b.id))-Number(gameIds.includes(a.id)))
  if(map){
  const arr=outcomes.filter(o=>matches(o)&&(!$('unit').value||o.u.id===$('unit').value)&&(!only||forCode(o.code)))
- $('summary').textContent=arr.length+' kazanım · '+new Set(arr.map(o=>forCode(o.code)).filter(Boolean)).size+' atölye hazır. Başlıklar MEB programının kısa özetleridir.'
+ const ready=new Set(arr.map(o=>forCode(o.code)).filter(Boolean))
+ const gameCount=games.filter(l=>ready.has(l)).length
+ $('summary').textContent=arr.length+' kazanım · '+(ready.size-gameCount)+' simülasyon · '+gameCount+' oyun. Başlıklar MEB programının kısa özetleridir.'
  units.forEach(u=>{
   const rows=arr.filter(o=>o.u===u);if(!rows.length)return
   const n=rows.filter(o=>forCode(o.code)).length
   html+='<details class="group" '+(q()||$('unit').value||only||n?'open':'')+'><summary>'+ico('chev')+u.g+'. sınıf · '+u.i+'. '+u.unit+'<span>'+n+' / '+rows.length+' hazır</span></summary>'+rows.map(o=>{
    const l=forCode(o.code),idea=ideas[o.code]
-   return '<button class="outcome" data-op="'+(l?'guide':'empty')+'" data-id="'+(l?.id||o.code)+'"><small>'+o.code+'</small><b>'+o.text+'</b><span class="'+(l?'ready':idea?'proposal':'')+'">'+(l?l.title:idea?'Fikir · '+idea[0]:'Atölye yok')+'</span></button>'
+   return '<button class="outcome" data-op="'+(l?'guide':'empty')+'" data-id="'+(l?.id||o.code)+'"><small>'+o.code+'</small><b>'+o.text+'</b><span class="'+(l?'ready':idea?'proposal':'')+'">'+(l?(gameIds.includes(l.id)?'Oyun · ':'')+l.title:idea?'Fikir · '+idea[0]:'İçerik yok')+'</span></button>'
   }).join('')+'</details>'
  })
- }else html=list.map(tile).join('')
+ }else html=list.map(play?gameTile:tile).join('')
  let empty=fav&&!saved.length
- $('items').innerHTML=html||'<div class="empty"><h3>'+(empty?'Henüz bir atölye kaydetmedin.':'Bu seçimle eşleşen sonuç yok.')+'</h3>'+(empty?'Karttaki yer imiyle sık kullandığın deneyleri buraya ekle.':!map?'Diğer öğrenme çıktılarını kazanım haritasında bulabilirsin.':'Aramayı veya sınıf filtresini değiştir.')+btn(empty?'Atölyelere dön':'Filtreleri temizle',empty?'home':'clear','','','soft')+(!map&&!empty?btn('Kazanım haritasında ara','findmap','','layers'):'')+'</div>'
+ $('items').innerHTML=html||'<div class="empty"><h3>'+(empty?'Henüz bir şey kaydetmedin.':'Bu seçimle eşleşen sonuç yok.')+'</h3>'+(empty?'Karttaki yer imine dokunarak simülasyonları ve oyunları buraya ekleyebilirsin.':!map?'Diğer öğrenme çıktılarını kazanım haritasında bulabilirsin.':'Aramayı veya sınıf filtresini değiştir.')+btn(empty?'Simülasyonlara dön':'Filtreleri temizle',empty?'home':'clear','','','soft')+(!map&&!empty?btn('Kazanım haritasında ara','findmap','','layers'):'')+'</div>'
 }
 function initPage(search='',g=0){
  only=false
  document.querySelectorAll('nav a').forEach(a=>{a.classList.toggle('active',a.hash==='#'+page);if(a.classList.contains('active'))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})
- $('grade').innerHTML='<option value="0">Tüm sınıflar</option>'+[5,6,7,8].filter(n=>page==='harita'||lessons.some(l=>lookup(l.code).u.g===n)).map(n=>'<option value="'+n+'">'+n+'. sınıf</option>').join('')
- $('grade').value=g;$('find').value=search;$('find').placeholder=page==='harita'?'Konu veya kod ara':'Atölye veya kazanım ara'
- hero();tools();render()
+ $('grade').innerHTML='<option value="0">Tüm sınıflar</option>'+[5,6,7,8].filter(n=>page==='harita'||sections[page].items.some(l=>lookup(l.code).u.g===n)).map(n=>'<option value="'+n+'">'+n+'. sınıf</option>').join('')
+ $('grade').value=g;$('find').value=search
+ $('find').placeholder=sections[page].search;$('find').setAttribute('aria-label',sections[page].search)
+ if(page==='simulasyonlar')hero()
+ else $('hero').innerHTML=''
+ tools();render()
 }
 function modal(title,html){$('modalTitle').textContent=title;$('content').innerHTML=html;if(!$('sheet').open)$('sheet').showModal();$('sheet').scrollTop=0}
 const challenges={
@@ -127,6 +159,8 @@ function launch(id){
   if(id==='akim')$('sim').contentWindow?.openStation?.(location.hash.split('/')[2])
   return
  }
+ const section=sections[page]
+ $('leave').innerHTML=ico(section.icon)+section.label
  current=id;oldtop=scrollY;$('playing').textContent=(id==='akim'?'Ölçü İstasyonu · ':'')+labels(lesson(id))+' · '+lesson(id).name
  $('stage').hidden=false;document.body.classList.add('live');document.querySelector('main').inert=true;document.querySelector('header').inert=true
  const frame=document.createElement('iframe');frame.id='sim';frame.title=lesson(id).title;frame.allowFullscreen=true;screenView.attach(frame);frame.src=gameIds.includes(id)?id+'/index.html?v=98':id==='golge'?'golge/index.html?v=88':id==='mevsim'?'mevsim/index.html?v=88':id==='enerji'?'enerji/index.html?v=88':id==='tutulma'?'tutulma/index.html?v=88':id==='renk'?'renk/index.html?v=88':id==='optik'?'optik/index.html?v=88':id==='isi'?'isi/index.html?v=88':id==='yogunluk'?'yogunluk/index.html?v=88':id==='ay'?'ay/index.html?v=88':id==='ayirac'?'ayirac/index.html?v=88':id==='isin'?'isin/index.html?v=88':id==='kutle'?'kutle/index.html?v=88':id==='buz'?'buz/index.html?v=88':id==='genlesme'?'genlesme/index.html?v=88':id==='sogurma'?'sogurma/index.html?v=88':id==='tepkime'?'tepkime/index.html?v=88':id==='ses'?'ses/index.html?v=88':id==='mercek'?'mercek/index.html?v=88':id==='is'?'is/index.html?v=88':id==='akim'?'akim/index.html?v=88'+(/^#deney\/akim\/(pil|sir|adim|kur)$/.test(location.hash)?'#'+location.hash.split('/')[2]:''):id==='seker'?'seker/index.html?v=88':id==='yansima'?'yansima/index.html?v=88':id==='bezelye'?'bezelye/index.html?v=88':id==='hal'?'hal/index.html?v=88':id==='direnc'?'direnc/index.html?v=88':id==='surtunme'?'surtunme/index.html?v=88':id==='kollar'?'kollar/index.html?v=88':id==='lamba'?'lamba/index.html?v=88':id==='denge'?'denge/index.html?v=88':id==='gol'?'gol/index.html?v=88'+(location.hash.endsWith('/iskele')?'#iskele':''):id==='kuvvet'?'kuvvet/index.html?v=88':id==='stadyum'?'stadyum/index.html?v=88'+(location.hash.endsWith('/serbest')?'#serbest':''):id+'/index.html';$('sim').replaceWith(frame);screenView.fit();($('playerBar').inert?$('barHandle'):$('leave')).focus({preventScroll:true})
@@ -138,9 +172,14 @@ function finish(){
 function route(){
  $('sheet').close()
  let hash=location.hash.slice(1),id=hash.split('/')[1]
- if(hash.startsWith('deney/')&&lesson(id)){if(!page){page='atolyeler';initPage()}launch(id);return}
+ if(hash.startsWith('deney/')&&lesson(id)){
+  const via=history.state?.via
+  const source=via==='kayit'||via==='harita'?via:gameIds.includes(id)?'oyunlar':'simulasyonlar'
+  if(page!==source){page=source;initPage(history.state?.query||'',history.state?.grade||0)}
+  launch(id);return
+ }
  const live=!!current;finish()
- let name=['kayit','harita'].includes(hash)?hash:'atolyeler'
+ const name=Object.keys(sections).includes(hash)?hash:'simulasyonlar'
  if(live&&page===name)return
  page=name;initPage(history.state?.query||'',history.state?.grade||0);scrollTo(0,0)
 }
@@ -149,7 +188,7 @@ $('sheet').onclose=()=>{if(!$('sheet').open)$('content').innerHTML=''}
 $('sheet').onclick=e=>{if(e.target===$('sheet')){let b=$('sheet').getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)$('sheet').close()}}
 $('find').oninput=render;$('grade').onchange=()=>{tools();render()}
 $('help').onclick=()=>guide(lesson(current))
-$('leave').onclick=()=>modal('Atölyeden çıkılsın mı?','<p>'+(current==='marti'?'Bu maç ve karnesi kapanacak. Tarayıcıya kaydedilen lig rekorları ve yıldızlar korunacak.':current==='pirpir'?'Uçuş ve gözlem defteri kapanacak. Tarayıcıya kaydedilen rozetler korunacak.':current==='kurtarma'?'Bu sınıf turu ve turdaki gözlemler silinecek. Sekiz görevli oyunda bu tarayıcıya kaydedilen ilerleme korunacak.':['tutulma','kuvvet','stadyum','gol'].includes(current)?'Düzenek sıfırlanır. Defterin bu sekmedeki oturum boyunca saklanır.':current==='lamba'?'Düzenek sıfırlanır. Defterdeki kayıtlar kalır.':current==='kollar'?'Masalar sıfırlanır. Defter kayıtların bu tarayıcıda saklanır.':current==='akim'?'Düzenek sıfırlanır. Kaydedilen ölçümleri bu tarayıcıda Defterim’den açabilirsin.':'Çıkınca bu deneydeki düzenek ve oturum notları sıfırlanır.')+'</p><div class="links">'+btn(gameIds.includes(current)?'Oyuna dön':'Deneye dön','return','','','soft')+btn('Atölyelere dön','exit','','','primary')+'</div>')
+$('leave').onclick=()=>modal(gameIds.includes(current)?'Oyundan çıkılsın mı?':'Simülasyondan çıkılsın mı?','<p>'+(current==='marti'?'Bu maç ve karnesi kapanacak. Tarayıcıya kaydedilen lig rekorları ve yıldızlar korunacak.':current==='pirpir'?'Uçuş ve gözlem defteri kapanacak. Tarayıcıya kaydedilen rozetler korunacak.':current==='kurtarma'?'Bu sınıf turu ve turdaki gözlemler silinecek. Sekiz görevli oyunda bu tarayıcıya kaydedilen ilerleme korunacak.':['tutulma','kuvvet','stadyum','gol'].includes(current)?'Düzenek sıfırlanır. Defterin bu sekmedeki oturum boyunca saklanır.':current==='lamba'?'Düzenek sıfırlanır. Defterdeki kayıtlar kalır.':current==='kollar'?'Masalar sıfırlanır. Defter kayıtların bu tarayıcıda saklanır.':current==='akim'?'Düzenek sıfırlanır. Kaydedilen ölçümleri bu tarayıcıda Defterim’den açabilirsin.':'Çıkınca bu deneydeki düzenek ve oturum notları sıfırlanır.')+'</p><div class="links">'+btn(gameIds.includes(current)?'Oyuna dön':'Deneye dön','return','','','soft')+btn(sections[page].back,'exit','','','primary')+'</div>')
 // The outer document owns fullscreen, including its lesson dialogs.
 // Resizing the same iframe preserves pending measurements and pointer targets.
 const screenView=(()=>{
@@ -271,7 +310,7 @@ document.addEventListener('click',e=>{
  let a=e.target.closest('[data-op],[data-book]');if(!a)return
  let {op,id}=a.dataset,l=lesson(id)
  if(a.hasAttribute('data-book')){location.href='uretim.html';return}
- if(op==='start'){ $('sheet').close();history.pushState({via:page},'','#deney/'+id);route()}
+ if(op==='start'){ $('sheet').close();history.pushState({via:page,query:$('find').value,grade:grade()},'','#deney/'+id);route()}
  if(op==='show'){slide=+id;hero();$('hero').querySelector('.on').focus({preventScroll:true})}
  if(op==='pin'){
   let exists=saved.includes(id);saved=exists?saved.filter(x=>x!==id):saved.concat(id)
@@ -280,13 +319,13 @@ document.addEventListener('click',e=>{
  if(op==='video')clip(l)
  if(['guide','proof','activity'].includes(op))guide(l,op)
  if(op==='empty'){
-  const o=lookup(id),idea=ideas[id];modal(o.code,'<p>'+o.u.g+'. sınıf · '+o.u.unit+'</p><h3>'+o.text+'</h3><p>Bu kazanım için henüz bir atölye yok.</p>'+(idea?'<div class="callout"><b>Atölye fikri · '+idea[0]+'</b><p>'+idea[1]+'</p></div>':'')+source(o.u))
+  const o=lookup(id),idea=ideas[id];modal(o.code,'<p>'+o.u.g+'. sınıf · '+o.u.unit+'</p><h3>'+o.text+'</h3><p>Bu kazanım için henüz bir içerik yok.</p>'+(idea?'<div class="callout"><b>Atölye fikri · '+idea[0]+'</b><p>'+idea[1]+'</p></div>':'')+source(o.u))
  }
  if(op==='brief')location.href='uretim.html?kod='+id+'#form'
  if(op==='exit'){history.replaceState({query:$('find').value,grade:grade()},'','#'+page);route()}
  if(op==='return')$('sheet').close()
  if(op==='clear')initPage()
- if(op==='home')location.hash='atolyeler'
+ if(op==='home')location.hash='simulasyonlar'
  if(op==='findmap'){history.pushState({query:$('find').value,grade:grade()},'','#harita');route()}
 })
 addEventListener('hashchange',route);route()
