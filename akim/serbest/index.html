@@ -164,7 +164,7 @@ nav button:hover{border-color:#87ebde}
 @media(orientation:landscape) and (min-aspect-ratio:7/4){
  #board{width:min(100%, 200vh);max-width:100%;left:50%;transform:translateX(-50%)}
 }
-</style></head><body>
+</style><link rel="stylesheet" href="../../g44.css"></head><body>
 <div id="app">
 <header><nav aria-label="Deney seç"><button data-mode="serbest" aria-pressed="true">Devremi kur</button><button data-mode="pil" aria-pressed="false">Pil deneyi</button><button data-mode="sir" aria-pressed="false">Ampul değiştir</button><button data-mode="kur" aria-pressed="false">Adım adım</button></nav><div class="stat" role="status"><i></i><span id="state">Devre hazırlanıyor</span></div>
 <div class="tools"><button id="saveMeasure" aria-label="Ölçümü kaydet"><svg viewBox="0 0 24 24"><path d="M5 3h14v18l-7-4.5L5 21zM9 9h6M12 6v6"/></svg><span>Ölçümü kaydet</span></button><button id="compareMeasure" aria-label="Karşılaştır"><svg viewBox="0 0 24 24"><path d="M3 20v-8h5v8zM10 20V4h5v16zM17 20V8h5v12z"/></svg><span class="comptxt">Karşılaştır</span><span id="saveCount">0</span></button>
@@ -1372,4 +1372,4 @@ if(window.ResizeObserver)new ResizeObserver(()=>{if(board.clientWidth&&ready)res
 Promise.all([photo,kit,ref,$('background'),$('ampPhoto'),$('clipPhoto')].map(img=>img.decode())).then(()=>{
  photoObjects();tray();home();ready=true;resize();bindAmp();if(window.initJournal)initJournal();hint('İkinci ampulü bağlamak için Seri veya Paralel’i seç.',6500)
 }).catch(err=>{$('state').textContent='Açılamadı';hint('Görseller yüklenemedi. Dosyayı tarayıcıda yeniden aç.');console.error(err)});
-</script></body></html>
+</script><script src="../../g44.js" data-sim="akim/serbest"></script></body></html>

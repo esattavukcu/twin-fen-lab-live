@@ -116,8 +116,115 @@ header #soundFx[aria-pressed=false]{background:#fbd69012;border-color:#fbd69048;
  #meter button{min-height:48px}
  header button{min-height:48px;min-width:48px}
 }
-</style><link rel="stylesheet" href="../tahta.css?v=88"></head>
-<body>
+</style><style>/* Etkileşimli tahtada kontrolün tamamı dokunulabilir kalsın. */
+@media (min-width: 1100px) and (min-height: 640px) {
+  :where(button,[role="button"],select,input[type="range"]) {
+    min-inline-size: 48px !important;
+    min-block-size: 48px !important;
+  }
+}
+</style><style>body:not(.fresh) :is(#homeLab,#otherLab,#tip,#zones,#reading,#focusArea,#outside,#settings,#question,#logRay span),.fresh :is(#oldBar,header .brand,header .divider,#teach span,#baseline){display:none!important}
+#oldBar{height:48px;flex:none;padding:0 1vw;display:flex;background:#0a1426;align-items:center;gap:12px;justify-content:space-between;font-size:15px}
+#oldBar button{min-height:44px;gap:8px;background:none;border:none}#oldBar strong{flex:1;text-align:center;color:#c1d2e7}#oldBar #miniLab{background:#214b52;color:#adffed}
+.fresh{--glass:#09192dd6;--edge:1px solid #effaff45;--gold:#ffdc90;--mint:#97f9e3}
+.fresh header{display:flex;position:absolute;inset:clamp(10px,1.7vh,22px) 1.65vw auto;height:fit-content;align-items:center;gap:8px;border:0;background:none;padding:0;pointer-events:none;z-index:4;justify-content:flex-start}
+.fresh header button,.fresh #tip{pointer-events:auto}
+.fresh header :is(.cluster,nav){margin-left:auto;gap:6px}
+.fresh main header button,.fresh main header #soundFx,.fresh main header nav button.square,.fresh #target,.fresh #settings,.fresh #material,.fresh #quick{background:var(--glass);border:var(--edge);border-radius:15px;min-height:48px;min-width:48px;width:auto;display:inline-flex;align-items:center;justify-content:center;gap:.42em;font-weight:600;padding:.45rem .8rem;color:white;font-size:.96rem;box-shadow:0 3px 14px #08152725;backdrop-filter:blur(10px)}
+.fresh main header :is(#soundFx,#homeLab,#teach,#undo,#full,#reset){width:48px;height:48px;padding:0}
+.fresh main header #soundFx[aria-pressed=false]{color:var(--gold)}
+.fresh main header button:hover,.fresh #target:hover,.fresh #settings:hover{background:#284968}
+.fresh header button[aria-pressed=true],.fresh main button[aria-expanded=true]{border-color:var(--mint);color:var(--mint);background:#133e47}
+.fresh header #tip{display:flex;align-items:center;justify-content:center;gap:.42rem;color:var(--gold);text-shadow:0 1px 5px #020919;font-size:1.07rem;flex:1;line-height:1.3;font-weight:750;pointer-events:none;text-align:center}
+.fresh #zones{display:flex;gap:6px}
+.fresh #reading{position:absolute;right:8.3%;top:16%;background:#06172db8;pointer-events:none;border-radius:18px;padding:.84rem 1.1rem;display:grid;gap:.35rem;min-width:12rem;font-size:1.06rem}
+.fresh #reading span{display:flex;justify-content:space-between;align-items:center;gap:1.15rem;color:#e3eeff}
+.fresh #reading b{font-variant-numeric:tabular-nums;font-size:1.42rem;color:var(--gold)}
+.fresh #reading span+span b{color:var(--mint)}
+.fresh #arena #quick{top:auto!important;bottom:1%!important;right:1.6%!important;color:var(--mint)!important;background:var(--glass)!important}
+.fresh #quick:not(.revealed){display:none!important}
+.fresh #arena #toast{top:14%;max-width:42%;text-align:center;pointer-events:none}
+.fresh #air{left:7.3%;top:17%;pointer-events:none}
+.fresh #dock{padding:.68rem 1.1rem;background:#0b182b;border-top:1px solid #fff2;gap:.65rem}
+.fresh #items{gap:.48rem;max-width:none}
+.fresh #items button,.fresh #actions button{flex-direction:row;align-items:center;justify-content:center;border-radius:15px;min-height:52px;gap:.48rem;padding:.3rem .4rem;font-size:.97rem;background:transparent;border:1px solid #ffffff18;white-space:nowrap}
+.fresh #items button:before{content:none}
+.fresh #items .thumb{height:3rem;width:3.2rem;flex-shrink:0}
+.fresh #items button:hover,.fresh #actions button:hover{background:#203854}
+.fresh #actions button{padding:0 .92rem;border:var(--edge);background:#142b41}
+.fresh #actions button .icon{width:1.46rem;height:1.46rem}
+.fresh #actions button[aria-pressed=true]{border-color:var(--mint);color:var(--mint);background:#104043}
+.fresh #stage [data-part=angle] circle:nth-child(2){fill:#644820;stroke:var(--gold);stroke-width:3px}
+.fresh #stage [data-part=angle] path{stroke:var(--gold)}
+.fresh #meter,.fresh #fishInfo{top:13%;border-radius:16px}
+.fresh #edit{max-width:70%;bottom:11%}
+.fresh #material{bottom:12%;color:#b5fbff}
+.fresh.isi #valley:before{background:linear-gradient(#001327b8,transparent 32%,transparent 78%,#0819343d)}
+.fresh.isi #tip{font-size:1.12rem;text-shadow:0 1px 4px #091e33,0 1px 12px #001022}
+.fresh.isi #outside{padding-inline:1rem}
+.fresh:not(.weatherOn) .weather,.fresh:not(.pickOn) .piece,.fresh #thickness,.fresh #chart:not(.ready),.fresh #snap:not(.ready){display:none}
+.fresh .weather,.fresh .piece,.fresh.adjustOn #thickness.canAdjust{display:flex;position:absolute;background:#091b33fa;border-radius:20px;padding:.85rem;box-shadow:0 12px 40px #01122755;border:1px solid #fff3;z-index:5}
+.fresh .weather{left:1.65vw;top:calc(48px + 3.5vh);transform:none}
+.fresh .piece{bottom:100%;left:1.65vw;gap:.55rem}
+.fresh.adjustOn #thickness.canAdjust{bottom:100%;right:1.6vw;width:21rem}
+.fresh .pair{inset:13% 1.5% 3%}
+.fresh .home{width:min(82%,104cqh);transform:none}
+.fresh .panel{background:#0b1c31dd;border:1px solid #ffffff47;border-radius:18px;padding:.65rem 1.1rem;top:3%;left:2%}
+.fresh .plot+.plot .panel{left:auto;right:2%}
+.fresh .panel[aria-pressed=true]{border:2px solid var(--tint)}
+.fresh .panel b{font-size:clamp(28px,2.35vw,55px)}
+.fresh .heatLabel{bottom:-2%}
+.fresh #valley #toast{bottom:auto;top:15%;max-width:48%;min-width:0;padding:.55rem .98rem}
+.fresh footer{background:#0b182b;padding:.5rem 1.65vw .72rem;display:flex;flex-direction:column;gap:.5rem}
+.fresh #editor{align-items:center;order:-1;gap:1rem}
+.fresh #focusArea{flex:none;min-width:13.6rem}
+.fresh #target{width:100%;justify-content:space-between;font-size:1.04rem;color:var(--mint);background:#123342}
+.fresh #choices{gap:.6rem}
+.fresh #choices button{flex-direction:row;white-space:nowrap;padding:.15rem .35rem;background:transparent;min-height:52px;gap:.5rem;font-size:1rem}
+.fresh #choices button[aria-pressed=true]{background:#153943;border-color:#8bf4df;box-shadow:none}
+.fresh #choices button:hover{background:#253c51}
+.fresh #choices :is(.sample,.glazingKit){height:2.65rem;max-width:4rem}
+.fresh .controls{margin:0;gap:.78rem}
+.fresh .controls button{padding:.43rem .95rem;border-radius:14px;min-height:48px}
+.fresh #clock{text-align:left}
+.fresh #start{background:var(--gold);border-color:#ffeaac;color:#412e0a}
+.fresh #settings{order:-1;min-width:8rem}
+.fresh #hours{min-width:120px}
+.fresh #flow{color:var(--mint)}
+.fresh #book{gap:.36rem}
+.fresh #count:empty{display:none}
+.fresh .place{min-width:48px;min-height:48px}
+@media(min-aspect-ratio:2/1){.fresh header #tip{font-size:1rem}.fresh.isi .home{width:min(75%,96cqh)}}
+.fresh.optik #arena:before{content:"";position:absolute;inset:0 0 auto;height:16%;background:linear-gradient(#00112bc9,#00152e8a 66%,transparent);pointer-events:none}
+.fresh header #tip{color:#fff1bb;font-weight:750;text-shadow:0 1px 4px #061528,0 0 12px #061528}
+.fresh #arena #air{left:7%;top:15%;background:#081c33bc;padding:.35rem .75rem;border-radius:12px;gap:.32rem}
+.fresh #arena #meter,.fresh #arena #reading{right:12.25%;top:15%}
+.fresh #arena #material{bottom:13%}
+.fresh #arena #quick{bottom:.65%!important}
+.fresh header #flow[aria-pressed=true]{color:var(--mint);border-color:var(--mint)}
+.fresh header #outside svg:last-child{width:18px}
+.fresh #book .optional{display:inline}
+.fresh .controls #settings{order:0}
+.fresh #meter{font-size:1rem}
+.fresh #arena #fishInfo{left:9%;top:15%}
+.fresh.paired #otherLab,.paired #miniLab{display:none}
+.fresh #reading span{font-weight:650}
+.fresh #toast{max-width:40%;pointer-events:none}
+.fresh .controls #clock{font-variant-numeric:tabular-nums}
+
+#initial{display:none}
+.fresh.timed #initial{display:block;color:#c4d6ef;font-size:.95rem;font-weight:500;white-space:nowrap}
+.fresh #hours{width:0;flex:1}
+.fresh #arena #reading{line-height:1.25}
+.fresh #tip[hidden]{display:none!important}
+.fresh.isi #flow[aria-pressed=true]{background:#134749;color:#a6ffef;border:1px solid #95ffe1}
+.fresh #book:has(#count[hidden]){gap:.4rem}
+</style><style>html body :is(#oldBar,#otherLab){display:none!important}</style><script>
+  document.documentElement.dataset.pilot='1'
+  function g44Home(){try{if(parent.sadeHost)return parent.sadeHost.home()}catch{}location.href='../index.html'}
+  function g44Full(){try{if(parent.sadeHost)return parent.sadeHost.full()}catch{}return document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()}
+  </script></head>
+<body class="optik">
 <main>
 <header>
 <div class="brand"><svg viewBox="0 0 50 50" aria-hidden="true"><path d="M25 5L46 43H4Z" fill="#63ffe2" fill-opacity=".14" stroke="#65f3de" stroke-width="3.3" stroke-linejoin="round"/><path d="M0 19L16 22L34 29L50 27" stroke="#ffda62" fill="none" stroke-width="4"/><path d="M35 29L49 37" stroke="#ff8c63" stroke-width="3"/><path d="M33 28L49 17" stroke="#91afff" stroke-width="3"/></svg>Işık Atölyesi<span>Kırılma</span></div>
@@ -325,9 +432,9 @@ function volume(){
 // Render once per effect on first use, at a fixed sample rate.
 const labSound=(()=>{
  const button=document.createElement('button'), Audio=window.AudioContext||window.webkitAudioContext;
- const key='twin.workshop.effects.v1',cache=new Map(),live=new Set(),last=new Map();
- let enabled=true,ctx;
- try{enabled=localStorage.getItem(key)!=='off'}catch{}
+ const key='pilot-3-ses',cache=new Map(),live=new Set(),last=new Map();
+ let enabled=false,ctx;
+ try{enabled=localStorage.getItem(key)==='on'}catch{}
  function show(){
   button.title=enabled?'Sesleri kapat':'Sesleri aç';
   button.setAttribute('aria-pressed',String(enabled));
@@ -487,7 +594,7 @@ const labSound=(()=>{
  return {play,hush}
 })();
 
-let heldPoint=null;let W=1360,H=600,S,serial=0,focusId=null,science=false,partial=false,inspect=0,probe=null,prior='',paths=[],undo=[],drag=null,notes=[],timer,lastMeasure='';
+let savedLight=null,heldPoint=null;let W=1360,H=600,S,serial=0,focusId=null,science=false,partial=false,inspect=0,probe=null,prior='',paths=[],undo=[],drag=null,notes=[],timer,lastMeasure='';
 const stage=$('stage'),all=()=>S.scale?[...S.objects,S.scale]:S.objects,byId=id=>all().find(o=>o.id===id),selected=()=>byId(focusId);
 const obj=(kind,x,y,a=0)=>({kind,x,y,a,id:++serial,on:true});
 function flash(t){
@@ -502,14 +609,22 @@ function size(){
  if(inPool){background();volume();fishDraw();return}
  if(S&&Math.abs(W-w0)+Math.abs(H-h0)>.1){
  const original=S;
+ const relocate=(state)=>{const target={...state,objects:[],scale:null},base=S;S=target;
+ for(let a of [...state.objects,...(state.scale?[state.scale]:[])]){
+ const q=place({...a,x:a.x*W/w0,y:a.y*H/h0});if(q){if(q.kind==='scale')target.scale=q;else target.objects.push(q)}
+ }S=base;return target};
+ const kept=focusId;
+ undo=undo.map(str=>JSON.stringify(relocate(JSON.parse(str))));
+ if(prior&&savedLight){const source=relocate(savedLight);savedLight=source;
+ const oldScene=opticalScene(source,W,H);prior=source.objects.filter(l=>l.kind==='lamp'&&l.on).flatMap(l=>oldScene.trace(l,false).segments).map(seg=>ray(seg,'#ffd8fa',true)).join('');}
  S={...original,objects:[],scale:null};
  for(let o of [...original.objects,...(original.scale?[original.scale]:[])]){
  let q=place({...o,x:o.x*W/w0,y:o.y*H/h0});
  if(q){if(q.kind==='scale')S.scale=q;else S.objects.push(q)}
  }
- if(starting!==null&&!science&&!prior){preset(starting,true)}
+ if(starting!==null&&!science&&!prior&&!kept){preset(starting,true)}
  if(original.objects.length!==S.objects.length)flash('Bu boyutta sığmayan parçalar tepsiye döndü.');
- undo=[];prior='';heldPoint=null;if(!inPool)label('pin','pin','İzi tut');focusId=null
+ focusId=byId(kept)?kept:null
  }
  background();if(S)paint(true)
 }
@@ -590,7 +705,7 @@ function drawBeams(){
  }
  for(let v of events)output+=circ(v.q.x,v.q.y,23,'url(#shine)')+circ(v.q.x,v.q.y,4,'#fff');
  $('rays').innerHTML=output;
- $('marks').innerHTML=science?showMeasure():starting===1&&events[0]?g(at(events[0].q.x,events[0].q.y),'<path d="M0 -133V133" stroke="#efffff" stroke-width="2" stroke-dasharray="6 6"/>'+txt(53,-115,'Normal','#efffff',18),'pointer-events="none"'):'';
+ $('marks').innerHTML=science?showMeasure():(starting===1||document.body.classList.contains('fresh')&&events.length===1&&events[0].f==='air'&&['water','gly'].includes(events[0].to))&&events[0]?g(at(events[0].q.x,events[0].q.y),'<path d="M0 -133V133" stroke="#efffff" stroke-width="2" stroke-dasharray="6 6"/>'+txt(53,-115,'Normal','#efffff',18),'pointer-events="none"'):'';
 }
 function wedge(v,u,r,c){
  const p=pt(r*v.x,r*v.y),q=pt(r*u.x,r*u.y);
@@ -616,7 +731,7 @@ function trackMeter(){const v=events[inspect];if(!v)return
  if(S.scale)Object.assign(S.scale,{x:v.q.x,y:v.q.y,a:orient(v.normal)+90})
  flash('Nokta '+(inspect+1)+' · '+(v.mirror?'Aynada yansıma':medium[v.f]+' → '+medium[v.to]))
 }
-function updateMeter(){
+function updateMeter(){window.uiBeam?.();
  $('meter').hidden=!science;
  $('science').setAttribute('aria-pressed',science);
  $('pin').setAttribute('aria-pressed',!!prior);
@@ -636,7 +751,7 @@ function updateMeter(){
  lastMeasure=top
  }
 }
-function editPanel(){
+function editPanel(){window.uiBeam?.();
  const o=selected(),e=$('edit');e.hidden=!o;if(!o)return;
  const action=(k,i,t,c='',text='')=>'<button data-tool="'+k+'" title="'+t+'" aria-label="'+t+'" class="'+c+'">'+(i?icon(i):'')+text+'</button>';
  e.innerHTML='<strong>'+names[o.kind]+'</strong>'+
@@ -704,7 +819,7 @@ function fishBounds(){
  return {span,height,space:span*.31+8}
 }
 let depthPair;
-function fishDraw(){
+function fishDraw(){window.uiBeam?.();
  const {span,height,space}=fishBounds();
  const x=clamp(W*fishX,Math.max(W*.28,span),W*.66),y=S.level*H,D=clamp(height*fishDepth,space+12,height-space),fy=y+D;
  const pupilH=Math.min(143,y*.63),eyeY=y-pupilH,dist=Math.min(D*.115,15,29*D/(D+1.4*pupilH));
@@ -866,7 +981,7 @@ $('pin').onclick=()=>{
  if(!paths.length){flash('Önce ışık kaynağını aç.');return}
  const p=events[inspect]
  heldPoint=p?(p.mirror?'Ayna':medium[p.f]+' → '+medium[p.to])+' · '+fmt(p.inc)+' / '+(p.tir?'tam yansıma':fmt(p.out)):null
- prior=paths.map(s=>ray(s,'#ffd8fa',true)).join('');
+ savedLight=JSON.parse(snapshot());prior=paths.map(s=>ray(s,'#ffd8fa',true)).join('');
  label('pin','pin','İzi kaldır');flash('Önceki yol kesikli çizgiyle kalacak.')
  }drawBeams();updateMeter()
 };
@@ -991,7 +1106,108 @@ $('teach').onclick=()=>sheet('Öğretmen rehberi',`
 <p>Tam köşelerde ve üç ortamın birleştiği noktada tek bir normal tanımlanamadığında ışının çizimi sonlandırılır. Açıyı biraz değiştir. Her ana ışın en çok 30 parçayla gösterilir. Tek renkli kaynak kullanıldığı için prizma renk tayfı oluşturmaz.</p></details>
 <details><summary>Klavye ve kaynaklar</summary><p>N ile parça seç. Yön tuşlarıyla taşı. + ve − ile döndür. G ile bilim gözlüğünü aç. Sil tuşuyla parçayı kaldır.</p>
 <p><a href="https://tymm.meb.gov.tr/fen-bilimleri-dersi/unite/431" target="_blank" rel="noopener">MEB · FB.7.4.1</a> · <a href="https://openstax.org/books/university-physics-volume-3/pages/1-1-the-propagation-of-light" target="_blank" rel="noopener">Kırılma indisleri</a> · <a href="https://openstax.org/books/university-physics-volume-3/pages/1-3-refraction" target="_blank" rel="noopener">Kırılma</a> · <a href="https://openstax.org/books/university-physics-volume-3/pages/1-4-total-internal-reflection" target="_blank" rel="noopener">Tam yansıma</a></p></details>`);
-size();preset(1,true);flash('Işık suya girince hangi yöne kırılır?');
+size();preset(1,true);if('1'==='0')flash('Işık suya girince hangi yöne kırılır?');
 if(window.ResizeObserver)new ResizeObserver(size).observe($('arena'));else window.addEventListener('resize',size);
 
+</script><script>;(()=>{
+ const id='optik',heat=id==='isi',info=[{"id": "optik", "title": "Işık Atölyesi", "name": "Işığın kırılması", "code": "FB.7.4.1", "minutes": 8, "lead": "Akvaryumdaki balığın görünen ve gerçek konumunu karşılaştır. Işık ortam değiştirirken izlediği yolu incele.", "question": "Suya yukarıdan baktığımızda balık neden yüzeye daha yakın görünür?", "goal": "Öğrenci ortam değiştirirken ışığın yolunu gözler, verileri kaydeder ve kırılmayı yorumlar.", "steps": ["Akvaryumda iki derinlikte gerçek ve görünen konumu üstteki yer imi düğmesiyle kaydedin.", "Havadan suya ve sudan havaya düzeneğinde Bilim gözlüğü ile kesişimi seçin. Açıları deftere kaydedin, yolları çizin.", "Dik gelişle eğik gelişi karşılaştırın. Geçiş yönüne göre normalle yapılan açı nasıl değişti?"], "evidence": "İki gözlem için ışınları çizin. Öğrenci gerçek ışın ile görünen konumu bulmak için uzatılan çizgiyi ayırabiliyor mu?", "mis": "Açılar yüzeye dik olan normale göre ölçülür. Işın yüzeye dik geldiğinde ortam değişse de yönü değişmez. Görünen derinlik gösterimi dike yakın bakış içindir.", "kit": "Şeffaf kap, su, madeni para, kâğıt ve kalem", "activity": ["Parayı boş kabın dibine koyun. Sabit bir noktadan eğik bakarak paranın yerini çizin.", "Bakış yönünü değiştirmeden kaba yavaşça su ekleyin. Su yüzeyinden bakarak yeni görünen konumu çizin.", "Parayı oynatmadan elde ettiğiniz iki görünümü, sudan havaya geçen ışınlarla açıklayın."], "result": "İki görünüm ve gerçek ışınlarla geriye uzantıları ayıran çizim.", "caption": "Havadan suya geçen ışık ışını normal yönüne yaklaşır. Geliş açısı değiştikçe kırılma açısı da değişir.", "science": "Açılar normale göre ölçülür. Optik yoğunluk, kütle yoğunluğu ile aynı değildir. Balık için yüzeye yaklaşık dik bakıştaki iki ışının geriye uzantıları kullanılır.", "reference": "https://tymm.meb.gov.tr/fen-bilimleri-dersi/unite/431", "proof": [["FB.7.4.1 a", "Kırılmayı tanımla", "Dik ve eğik gelen ışınları incele."], ["FB.7.4.1 b", "Veriyi kaydet", "Farklı iki ortam arasında gidiş ve dönüş açılarını kaydet, ışınları çiz."], ["FB.7.4.1 c", "Yorumla", "Geçiş yönüyle normale yaklaşma ve uzaklaşmayı ilişkilendir."]]}, {"id": "isi", "title": "Isı Atölyesi", "name": "Isı yalıtımı", "code": "FB.5.5.6", "minutes": 8, "lead": "İki evin duvarlarını, camlarını ve çatılarını değiştir. Sıcaklıkları karşılaştırarak yalıtım tasarımını geliştir.", "question": "Kışın evi sıcak tutan bir duvar yazın da işe yarar mı?", "goal": "Öğrenci ısı geçişini yavaşlatacak bir model önerir ve ölçümlere göre modelini yeniler.", "steps": ["İki evin de 22 °C’de başladığını gösterin. Dış sıcaklığı ve duvar farkını belirleyin.", "Aynı süre sonunda sıcaklıkları kaydedin. Yalnız B evinde duvar malzemesini değiştirin. Diğer koşulları sabit tutun.", "Yalıtımı iyileştirmek için bir değişiklik önerip test edin. Yaz koşullarında ısı akışının yönünü inceleyin."], "evidence": "İlk ve son tasarımın aynı andaki sıcaklıklarını alın. Hangi ölçüm değişiklik kararınızı etkiledi?", "mis": "Yalıtım ısı üretmez. İki ortamın sıcaklıkları eşit olduğunda net ısı akışı sıfırdır. Evler basitleştirilmiş modellerdir.", "kit": "İki aynı bardak, ılık su, iki termometre, kumaş ve lastik", "activity": ["Bir bardağı kumaşla sarın. Bardaklara eşit miktarda aynı sıcaklıkta ılık su koyun.", "Başlangıç sıcaklıklarını ve beş dakika sonraki sıcaklıkları kaydedin. Bardakların ağızlarını aynı koşullarda bırakın.", "Sonuçlara göre kumaş kalınlığını değiştirin. Deneyi yeniden kurun. Ölçüm farkı çok küçükse bunu not edin."], "result": "İki ölçüm ve bu ölçümlere dayalı bir yalıtım önerisi.", "caption": "Örnek modelde 2 °C dış ortamda iki ev de 22 °C’den soğumaya başlar. Yalıtımlı evin sıcaklığı daha yavaş azalır.", "science": "İki ev başlangıçta 22 °C. Her malzeme değişikliği baştan hesaplanır. Isıtıcı ve doğrudan güneş kazancı yoktur. Süre veya hava farklıysa tek başına yalıtım etkisi çıkarılamaz.", "proof": [["FB.5.5.6 a", "Model öner", "Duvar, çatı ve cam için malzemeyi seçip tasarımını kaydet."], ["FB.5.5.6 b", "Kanıtla yenile", "Tek özelliği değiştirip aynı koşullarda kaydet. Karşılaştırmadaki sıcaklık farkıyla gerekçeni yaz."]], "reference": "https://tymm.meb.gov.tr/fen-bilimleri-dersi/unite/404"}].find(i=>i.id===id),app=document.querySelector('main'),head=document.querySelector('header'),tools=head.querySelector(heat?'nav':'.cluster');
+ const ui=(id,txt,tag='button')=>{const n=document.createElement(tag);n.id=id;n.innerHTML=txt;return n};
+ const glyph=d=>'<svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="'+d+'"/></svg>';
+ const grid=glyph('M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z'),down=glyph('M6 9l6 6 6-6');
+ const name=(b,t)=>{b.title=t;b.setAttribute('aria-label',t)};
+ const fresh=()=>document.body.classList.contains('fresh');
+ const bar=ui('oldBar','','div'),back=ui('classicLab',grid+'Atölyeler'),mode=ui('miniLab','Sade sahne'),fs=ui('fsLab',icon('full')),plan=ui('planLab',icon('teacher')+'Ders planı');
+ const home=ui('homeLab',grid),other=ui('otherLab',glyph('M3 5h18v14H3zM12 5v14M6 12h3m6 0h3')+'Önce'),hint=ui('tip','','div');
+ name(home,'Atölyeleri ve görünümü seç');name(other,'Mevcut düzenle karşılaştır');
+ bar.append(back,ui('nameLab',info.code+' · '+info.name,'strong'),mode,plan,fs);app.prepend(bar);
+ head.prepend(home);tools.before(hint);tools.append(other);
+ const split=()=>false;if(split())document.body.classList.add('paired')
+ const pause=()=>{if(heat&&running)stop()}
+ window.pauseLab=pause;
+ home.onclick=back.onclick=()=>{pause();if(split())parent.endSplit();g44Home()};
+ const go=on=>{if(split())parent.endSplit();window.switchView(on)};
+ mode.onclick=()=>go(true);other.onclick=()=>go(false);
+ const openPlan=()=>{let html='<p>'+info.code+' · '+info.name+' · '+info.minutes+' dakika</p><h3>'+info.question+'</h3><p>'+info.goal+'</p>'+info.steps.map(t=>'<p>'+t+'</p>').join('')+'<details><summary>Modelin sınırları</summary><p>'+info.science+'</p></details>';if(heat)modal('Ders planı',html);else sheet('Ders planı',html)};
+ plan.onclick=openPlan;
+ $('teach').title='Öğretmen rehberi';$('teach').setAttribute('aria-label','Öğretmen rehberi');
+ $('teach').addEventListener('click',()=>{const c=$(heat?'dialogBody':'copy'),p=ui('planOpen','Ders planı');p.onclick=openPlan;c.prepend(p)});
+ const syncFull=()=>{for(let el of [fs,$('full')])name(el,document.fullscreenElement?'Tam ekrandan çık':'Tam ekran')};
+ fs.onclick=$('full').onclick=()=>g44Full()?.catch(()=>flash('Tarayıcıdan tam ekrana geçebilirsin.'));
+ document.addEventListener('fullscreenchange',syncFull);syncFull();
+ window.addEventListener('pagehide',()=>document.removeEventListener('fullscreenchange',syncFull));
+ let sync;
+ if(!heat){
+   const values=ui('reading','','div');$('arena').append(values);
+   $('logRay').insertAdjacentHTML('beforeend','<span>Defter</span>');
+   name($('logRay'),'Ölçüm defteri');
+   const startGroup=ui('zones','','div');home.after(startGroup);
+   const grip=glyph('M19 9a8 8 0 1 0 0 7M19 3v6h-6');
+   const first=()=>S&&S.objects.length===1&&S.objects[0].kind==='lamp'&&S.objects[0].on;
+   window.uiBeam=()=>{
+     if(!fresh())return;
+     let e=events[0],plain=!inPool&&first()&&!science&&events.length===1&&e.f==='air'&&['water','gly'].includes(e.to);
+     values.hidden=!plain;
+     if(plain)values.innerHTML='<span>Gelme <b>'+fmt(e.inc)+'</b></span><span>Kırılma <b>'+fmt(e.out)+'</b></span>';
+     let text=inPool?(!showVirtual?'Balığı sürükle, görünen konumu aç.':''):starting===1&&first()&&!science&&!prior&&!focusId?'Halkayı sürükle, ışını döndür.':prior&&first()&&S.fluid==='water'?'Suyu gliserinle değiştir.':'';
+     hint.hidden=!text;
+     if(text&&hint.textContent!==text)hint.innerHTML=(inPool||prior?'':grip)+text;
+     $('quick').classList.toggle('revealed',inPool?showVirtual:science);
+   };
+   sync=()=>{
+     if(fresh()){startGroup.append($('fishMode'),$('presets'));clearTimeout(timer);$('toast').hidden=true}
+     else tools.prepend($('fishMode'),$('presets'));
+     if(!inPool&&S){drawBeams();updateMeter()}else if(inPool)fishDraw()
+   };
+ }else{
+   let tried=false;
+   const weather=document.querySelector('.weather'),controls=document.querySelector('.controls'),piece=document.querySelector('.piece');
+   const target=ui('target',''),outside=ui('outside',''),group=ui('focusArea','','div'),settings=ui('settings',glyph('M2 6h4m4 0h12M2 18h12m4 0h4M6 3h4v6H6zM14 15h4v6h-4z')+'Ayarlar');
+   home.after(outside);$('editor').prepend(group);group.append(target);controls.append(settings);
+   const initial=ui('initial','Başlangıç 22 °C','small');$('clock').after(initial);
+   const set=(key,on)=>{document.body.classList.toggle(key,on);$(key==='weatherOn'?'outside':key==='pickOn'?'target':'settings').setAttribute('aria-expanded',on)};
+   const hide=()=>{for(let k of ['weatherOn','pickOn','adjustOn'])set(k,false)};
+   for(let [k,b] of [['weatherOn',outside],['pickOn',target],['adjustOn',settings]])b.onclick=()=>{let on=!document.body.classList.contains(k);hide();if(on)set(k,true)};
+   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('overlay').hidden)hide()});
+   document.addEventListener('pointerdown',e=>{if(!e.target.closest('.piece,#target,.weather,#outside,#settings,#thickness'))hide()});
+   window.focusPart=()=>{hide();tried=false};
+   window.changedHeat=()=>{tried=true;hide()};
+   window.resetUI=()=>{tried=false;hide()};
+   $('start').addEventListener('click',hide);
+   $('end').addEventListener('click',hide);
+   $('twinHome').addEventListener('click',hide);
+   for(let a of ['winter','summer'])$(a).addEventListener('click',hide);
+   new MutationObserver(()=>{$('count').hidden=fresh()&&!records.length}).observe($('count'),{childList:true});
+   const write=(el,str)=>{if(el._last!==str){el.innerHTML=str;el._last=str}};
+   window.uiHeat=()=>{
+     if(!fresh())return;
+     const z=homes[active][part],wall=part!==2;
+     write(target,letters[active]+' evi · '+parts[part]+down);
+     write(outside,icon(weather==='winter'?'ice':'sun')+'Dışarısı '+out+' °C'+down);
+     if(outside._out!==out){name(outside,'Dış sıcaklık ve mevsim · '+out+' °C');outside._out=out}
+     const details=wall&&z.m;
+     $('thickness').classList.toggle('canAdjust',!!details);
+     settings.hidden=!details;
+     if(!details)set('adjustOn',false);
+     write(settings,glyph('M2 6h4m4 0h12M2 18h12m4 0h4M6 3h4v6H6zM14 15h4v6h-4z')+(details?z.d+' cm':'Kalınlık'));
+     if(settings._d!==z.d){name(settings,'Kalınlığı değiştir'+(details?' · '+z.d+' cm':''));settings._d=z.d}
+     const diff=homes[0].some((p,j)=>{let b=homes[1][j];return p.m!==b.m||p.m&&p.d!==b.d});
+     const ask=out===22?'İçerisi ve dışarısı eşit. Ne olur?':out<22?'Hangi ev daha yavaş soğur?':'Hangi ev daha yavaş ısınır?';
+     let msg=hour||running?ask:tried&&diff?'Süreyi başlat, iki evi karşılaştır.':letters[active]+' '+['evinin duvarı için malzeme seç.','evinin çatısı için malzeme seç.','evi için bir cam seç.'][part];
+     if((hour||running)&&!diff)msg='İki ev aynı. Birini değiştirip tekrar dene.';
+     if(hour===12&&diff)msg=out===22?'Sıcaklıklar değişti mi?':'Hangi evde sıcaklık daha az değişti?';
+     write(hint,msg);
+
+
+     $('count').hidden=!records.length;
+
+     $('snap').classList.toggle('ready',hour>0||tried||diff);
+     $('chart').classList.toggle('ready',hour>0||!!previousRun);
+     $('clock').title='İki evin de başlangıç sıcaklığı 22 °C';
+     document.body.classList.toggle('timed',hour>0||running);
+   };
+   sync=()=>{hide();$('book').querySelector('.optional').textContent='Defter';if(!fresh()){$('book').querySelector('.optional').textContent='Deneyler';$('count').hidden=false}design()};
+ }
+ window.switchView=on=>{document.body.classList.toggle('fresh',on);sync()};
+ window.switchView('1'==='1');
+})();
 </script></body></html>

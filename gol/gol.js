@@ -213,7 +213,7 @@ function setMode(m){
 $('lab').onclick=$('homeSample').onclick=()=>setMode(true)
 $('view').onclick=()=>setMode(false)
 $('reset').onclick=()=>{
- if(bench){f=0;mass=200;estimate=null}
+ if(bench){if(document.documentElement.dataset.g44)densityKey='';f=0;mass=200;estimate=null}
  else if(!dropped){depth=0;other=8;if(dynamic){weather=Climate.start(weather.air);changes=[]}else stage=5}
  setMode(bench)
 }

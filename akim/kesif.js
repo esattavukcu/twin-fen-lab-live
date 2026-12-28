@@ -299,7 +299,7 @@
    if(page==='serbest'){
      stopPick()
      const desk=$('workbench')
-     if(!desk.hasAttribute('src'))desk.src='serbest/index.html?v=88'
+     if(!desk.hasAttribute('src'))desk.src='serbest/index.html?v=112'
      else desk.contentWindow.dispatchEvent(new Event('station-visible'))
      return
    }
