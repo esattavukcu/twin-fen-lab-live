@@ -18,7 +18,7 @@ try{
 function store(){try{localStorage.setItem(key,JSON.stringify(rows.map(r=>({...r,tel:!r.old}))));localStorage.setItem(reportsKey,JSON.stringify(notes))}catch{durable=false}}
 let testedLength=null,lesson=0,goal=null,matchBefore=false,previousL=6
 const fx=(...n)=>globalThis.temas?.(...n)
-function saveState(){past.push({d:{...d},index,custom,lesson,goal});if(past.length>100)past.shift()}
+function saveState(){past.push({d:{...d},index,custom,lesson,goal,idea:$('idea').value});if(past.length>100)past.shift()}
 function act(f){
  saveState();const old={...d};f()
  if(d.on!==old.on)fx([2040,.07,.28,0,440,'noise'],[635,.055,.14,.032,185])
@@ -81,7 +81,7 @@ $('beacon').onclick=()=>{
  })
  fx([645,.17,.065],[862,.14,.05,.099])
 }
-for(const [i,id] of ['distance','thick','typeOnly'].entries())$(id).onclick=()=>{index=-1;lesson=i;goal=null;if(i===2)d={...Tel.start(),m:d.m};draw()}
+for(const [i,id] of ['distance','thick','typeOnly'].entries())$(id).onclick=()=>{index=-1;lesson=i;goal=null;draw()}
 function draw(){
  const r=Tel.sample(d),mystery=index>=0,ref=mystery?(custom||Tel.task(index)):rows[0]?.v,match=ref&&r.reading===Tel.sample(ref).reading&&d.on
  const stage=mystery?3:lesson,locked=stage===1||stage===2
@@ -92,7 +92,7 @@ function draw(){
  set($('lost'),mystery)
  $('lost').textContent=mystery?'Yeni etiket':'Kayıp etiket'
  $('setTask').hidden=mystery||stage<2;$('setTask').disabled=!d.on
- $('num').textContent=rows.length;$('undo').disabled=!past.length
+ $('num').textContent=rows.length;$('book').setAttribute('aria-label','Defterim · '+rows.length+' kayıt');$('undo').disabled=!past.length
  $('circuit').style.setProperty('--metal',colors[d.m])
  $('circuit').style.setProperty('--th',r.diameter*22+'px')
  $('mag').querySelector('i').style.width=r.diameter*80+'%'
@@ -139,7 +139,7 @@ function draw(){
  $('beacon').hidden=stage!==0
  $('beacon').disabled=!d.on
  if(stage===0){
-  const target={...d,on:true,l:goal||d.l},sample=Tel.sample(target)
+  const target={...d,on:true,l:goal||d.l,left:Math.min(d.left||0,12-(goal||d.l))},sample=Tel.sample(target)
   $('beacon').style.setProperty('--intensity',goal?Math.sqrt(sample.p):.15)
   const solved=!!goal&&d.on&&goal===d.l&&testedLength===d.l
   set($('beacon'),!!goal)
@@ -162,28 +162,38 @@ $('length').oninput=e=>{
 $('length').onchange=$('length').onblur=()=>slide=false
 $('reset').onclick=()=>act(()=>{custom=null;goal=null;lesson=0;d=Tel.start();index=-1})
 $('setTask').onclick=()=>act(()=>{
- custom={...d};index=0;d={...d,m:(d.m+1+Math.floor(Math.random()*2))%3}
+ past.length=0;custom={...d};index=0;d={...d,m:(d.m+1+Math.floor(Math.random()*2))%3}
 })
 $('lost').onclick=()=>act(()=>{custom=null;index++;const u=Tel.task(index);d={...u,on:false,m:(u.m+1+(index%2))%3}})
 $('free').onclick=()=>{act(()=>{lesson=3;goal=null;index=-1})}
-$('undo').onclick=()=>{if(past.length){({d,index,custom,lesson,goal}=past.pop());draw()}}
+$('undo').onclick=()=>{if(past.length){const old=past.pop();({d,index,custom,lesson,goal}=old);$('idea').value=old.idea;testedLength=null;matchBefore=false;draw()}}
 $('record').onclick=()=>{
  rows.unshift({v:{...d},idea:$('idea').value.trim()});chosen=rows.slice(0,2).map((_,i)=>i)
  store();draw()
- $('notice').textContent=durable?'Ölçüm defterinde. Bir özelliği değiştirip tekrar ölç.':'Ölçüm yalnızca bu oturum için kaydedildi.'
+ $('notice').textContent=durable?(d.on?'Ölçüm defterinde. Bir özelliği değiştirip tekrar ölç.':'Açık devre kaydedildi. Anahtarı kapatıp iki ölçüm al.'):'Ölçüm yalnızca bu oturum için kaydedildi.'
 }
+const pairDrafts=new Map()
+let lastPair=null
+const pairOrder=()=>chosen.slice().sort((a,b)=>a-b)
 function list(){
+ const ordered=pairOrder()
+ const keyPair=ordered.map(i=>rows.length-i).join('/')
+ const field=$('comment')
+ if(lastPair!==null)pairDrafts.set(lastPair,field.value)
+ field.value=pairDrafts.get(keyPair)||''
+ lastPair=keyPair
  const table=$('rows');table.replaceChildren()
  rows.forEach(({v,idea,old},i)=>{
   const row=el('div','','entry'),pick=el('button',String(rows.length-i)),bring=el('button','Kur')
-  set(pick,chosen.includes(i));pick.setAttribute('aria-label','Ölçüm '+(rows.length-i)+' seç')
+  set(pick,chosen.includes(i));pick.setAttribute('aria-label','Ölçüm '+(rows.length-i)+(chosen.includes(i)?' seçimini kaldır':' seç'))
   pick.onclick=()=>{chosen=chosen.includes(i)?chosen.filter(x=>x!==i):[...chosen.slice(-1),i];list();table.children[i].firstChild.focus({preventScroll:true})}
-  bring.onclick=()=>{act(()=>{index=-1;d={...v}});$('idea').value=idea;$('panel').close()}
+  bring.onclick=()=>{act(()=>{index=-1;if(v.m!==d.m||v.s!==d.s)goal=null;testedLength=null;matchBefore=false;d={...v}});$('idea').value=idea;$('panel').close()}
   row.append(pick,el('span',desc(v)+(old?' · eski örnek, yeniden hesaplandı':'')),el('b','Göreli güç · '+value(v)),bring);table.append(row)
  })
- const pair=chosen.map(i=>rows[i].v)
- $('advice').textContent=chosen.length===2?Tel.analyse(...pair):'İki ölçümü seçerek hangi özelliğin değiştiğine bak.'
- for(const i of chosen)if(rows[i].idea)$('advice').append(el('p',rows[i].idea))
+ const pair=ordered.map(i=>rows[i].v)
+ $('pairInfo').textContent=rows.length<2?(rows.length?'Bir ölçüm daha al.':'Önce iki ölçüm al.'):chosen.length===2?'Karşılaştırma sırası · Önce #'+(rows.length-ordered[0])+', sonra #'+(rows.length-ordered[1])+'. Sonuçlarını karşılaştır.':chosen.length?'Bir satır daha seç.':'İki satır seç.'
+ $('advice').textContent=chosen.length===2?Tel.analyse(...pair):''
+ for(const i of ordered)if(rows[i].idea)$('advice').append(el('p','#'+(rows.length-i)+' · '+rows[i].idea))
  $('write').disabled=pair.length!==2
  $('storage').textContent=durable?'Kayıtlar bu tarayıcıda saklanır.':'Kayıtlar bu oturumda tutulur.'
  $('saved').replaceChildren()
@@ -193,7 +203,7 @@ function list(){
 $('write').onclick=()=>{
  const comment=$('comment').value.trim()
  if(!comment){$('comment').focus();return}
- const pair=chosen.map(i=>rows[i].v),f=Tel.factor(...pair),title=chosen.map(i=>'#'+(rows.length-i)).join(' ve ')
+ const ordered=pairOrder(),pair=ordered.map(i=>rows[i].v),f=Tel.factor(...pair),title=ordered.map(i=>'#'+(rows.length-i)).join(' ve ')
  notes.unshift({txt:[title,...pair.map(x=>desc(x)+' → Göreli güç '+value(x)),comment].join('\n'),factor:f})
  store();$('comment').value='';list();$('saved').scrollIntoView({block:'nearest'})
 }

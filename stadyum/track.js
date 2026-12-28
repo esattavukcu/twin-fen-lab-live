@@ -254,7 +254,7 @@ function adjust(c,g){
  if(c===cone&&g===guess)return
  if(running)stop()
  if(t||g===null)prior=last
- cone=c;guess=g??guess;seek(0)
+ guess=g??(cone===c?guess:null);cone=c;seek(0)
 }
 knob.oninput=()=>adjust(knob.valueAsNumber,null)
 pin.oninput=()=>adjust(cone,pin.valueAsNumber)
@@ -403,7 +403,10 @@ $('bookBtn').onclick=()=>{
  const concepts=['Yönü vardır','Alınan yolla bulunur','Yer değiştirmeyle bulunur','Birimi m/s olabilir'],cols=['Sürat','Hız','İkisi de']
  data.sorting??={}
  html+='<h3>Ortalama sürat ve ortalama hız</h3><p>Her özellik için bir sütuna dokun.</p><div class="scroll"><table><thead><tr><th>Özellik</th>'+cols.map(n=>'<th>'+n+'</th>').join('')+'</tr></thead><tbody>'+concepts.map((txt,i)=>'<tr><th>'+txt+'</th>'+cols.map((n,j)=>'<td><button class="sortChoice" data-i="'+i+'" data-j="'+j+'" aria-label="'+txt+' · '+n+'">○</button></td>').join('')+'</tr>').join('')+'</tbody></table></div><p id="ideaTip" role="status"></p>'
+ html+='<h3>Ölçümlerimden çıkardıklarım</h3><p>İki kaydı karşılaştır. Hangi süreyi ve hangi ölçümü kullandığını da yaz.</p>'
+ for(const [k,n] of [['like','Ortak özellikler'],['unlike','Farklı özellikler'],['example','Ölçümlerimden örnek']])html+='<label style="display:block;margin:.6em 0">'+n+'<textarea style="display:block;width:100%;font:inherit;background:#102d48;color:white;padding:.5em;border-radius:8px" id="my_'+k+'" rows="2" maxlength="500"></textarea></label>'
  show('Ölçüm defterim',html)
+ for(const k of ['like','unlike','example']){const el=$('my_'+k);el.value=data[k]||'';el.oninput=()=>{data[k]=el.value;persist()}}
  const sortPaint=()=>document.querySelectorAll('.sortChoice').forEach(btn=>{
   const i=+btn.dataset.i,j=+btn.dataset.j,on=data.sorting[i]===j,ok=[1,0,1,2][i]===j
   btn.textContent=on?(ok?'✓':'↺'):'○';btn.setAttribute('aria-pressed',on)
@@ -664,7 +667,7 @@ const Arena=(()=>{
    const value=$('score'+i).querySelector('.profile em')
    setHTML(value,(waiting?'Durdu · 0 m/s':fmt(model.r[i].v,'m/s'))+(i&&model.ghost?' · Önceki':chevron))
    $('arrival'+i).setAttribute('aria-label',mark(i)+' varış anına git'+(waiting?' · Varışa kadar ortalama sürat '+fmt(plan.total/plan.duration,'m/s'):''))
-   $('arrival'+i).title='Bayrağa kadarki ortalama sürat. Yukarıdaki ortalamalara bekleme de girer.'
+   $('arrival'+i).title=!waiting?'Parkur uzunluğu. Varış anına git.':'Bayrağa kadarki ortalama sürat. Yukarıdaki ortalamalara bekleme de girer.'
    $('arrival'+i).disabled=plans.some(q=>!q.total)
    setHTML($('arrival'+i),waiting?'⚑ Varış '+seconds(plan.duration)+'<br>'+fmt(plan.total/plan.duration,'m/s'):'Parkur · '+fmt(plan.total,'m',1))
   }
@@ -677,7 +680,7 @@ const Arena=(()=>{
   if(plans.some(p=>oldClock<p.duration&&clock>=p.duration))message()
   if(clock>=finishTime&&finishTime>0){
    if(live)lastRun=copy(model.r[0])
-   if($('replay')){$('replay').disabled=false;$('replay').removeAttribute('title')}
+   if($('replay')&&lastRun){$('replay').disabled=false;$('replay').removeAttribute('title')}
    pause()
   }
   render()

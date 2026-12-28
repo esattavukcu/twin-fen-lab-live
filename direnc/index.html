@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tel Laboratuvarı</title>
-<link rel="stylesheet" href="tezgah.css?v=88"><style>#gauge small,#last{line-height:1.12;white-space:normal}#track{border-right:2px solid #ffe99e}.row b{overflow-wrap:anywhere}</style><style>@media(min-width:1100px) and (min-height:640px){#ticks{top:clamp(21px,3.5vh,40px)}#ticks button{width:calc(8.333% - 9px);margin-inline:calc(-4.166% + 4.5px)}#areas{gap:8px}#slidePair{bottom:0;right:0;max-width:9.5%;line-height:1.1}}</style><link rel="stylesheet" href="../tahta.css?v=88"></head>
+<link rel="stylesheet" href="tezgah.css?v=111"><style>#gauge small,#last{line-height:1.12;white-space:normal}#track{border-right:2px solid #ffe99e}.row b{overflow-wrap:anywhere}</style><style>@media(min-width:1100px) and (min-height:640px){#ticks{top:clamp(21px,3.5vh,40px)}#ticks button{width:calc(8.333% - 9px);margin-inline:calc(-4.166% + 4.5px)}#areas{gap:8px}#slidePair{bottom:0;right:0;max-width:9.5%;line-height:1.1}}</style><link rel="stylesheet" href="../tahta.css?v=111"></head>
 <body data-key="direnc">
 <header><h1><svg viewBox="0 0 36 28"><path d="M1 14h6v-3a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0v-3m6 0v-3a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0v-3m6 0v-3a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0v-3m6 0h10"/></svg> Tel Laboratuvarı</h1>
 <nav><button id="distance">Uzunluk</button><button id="thick">Kalınlık</button><button id="typeOnly">Tel cinsi</button><button id="free">Serbest</button><button id="lost">Kayıp etiket</button><button id="setTask">Telimi gizle</button></nav>
-<button id="audio73" type="button" aria-pressed="true" title="Deney seslerini aç veya kapat">Ses açık</button><button id="book"><svg viewBox="0 0 24 24"><path d="M12 6Q7 2 2 5v15q5-3 10 0 5-3 10 0V5q-5-2-10 1v14"/></svg><span>Defterim</span><b id="num"></b></button>
+<button id="audio73" type="button" aria-pressed="true" title="Deney seslerini aç veya kapat">Ses açık</button><button id="book" aria-label="Defterim"><svg viewBox="0 0 24 24"><path d="M12 6Q7 2 2 5v15q5-3 10 0 5-3 10 0V5q-5-2-10 1v14"/></svg><span>Defterim</span><b id="num"></b></button>
 <button id="undo" aria-label="Geri al" title="Geri al">↶</button><button id="reset" aria-label="Başa dön" title="Başa dön">↻</button><button id="help" aria-label="Yardım ve bilimsel model">?</button>
 </header>
 <main>
@@ -19,7 +19,7 @@
 <div id="holder"><span id="lamp"></span><i></i></div>
 <div id="powercell"><img src="../set/pil.webp" alt="Pil"><span>−</span><span>+</span></div>
 <button id="lever" aria-label="Anahtar"><i></i><span></span></button>
-<button id="beacon" aria-label="Sinyal fenerinin gücünü eşleştir"><span class="lightGlass"><img src="sinyal.webp" alt="" draggable="false"></span><span id="challengeName"></span></button>
+<button id="beacon" aria-labelledby="challengeName"><span class="lightGlass"><img src="sinyal.webp" alt="" draggable="false"></span><span id="challengeName"></span></button>
 <div id="mag"><div><i></i></div><span id="section"></span></div>
 <div id="gauge"><small>Parlaklık puanı</small><div id="track"><i></i><b hidden></b></div><strong id="power"></strong><span id="last"></span></div>
 <div id="sample">
@@ -54,11 +54,11 @@
 <label>Planım ve tahminim<textarea id="idea" rows="2" maxlength="380" placeholder="Neyi değiştireceğim? Hangi özellikleri koruyacağım? Ne bekliyorum?"></textarea></label>
 <button id="back">Deneye dön</button>
 <h3>Ölçüm tablom</h3>
-<p>Karşılaştırmak için iki satırın numarasına dokun. İdeal bağlantıda ampulün göreli gücü 100 kabul edilir.</p>
+<p><span id="pairInfo"></span> İdeal bağlantıda ampulün göreli gücü 100 kabul edilir.</p>
 <div id="rows"></div><p id="advice"></p>
 <label>Gözlemim ve açıklamam<textarea id="comment" rows="3" maxlength="580" placeholder="Ölçüm çiftim tahminimi destekliyor mu? Telin özelliği, direnci ve ampulün parlaklığı arasında nasıl bir ilişki gördüm?"></textarea></label>
 <button id="write">Karşılaştırmayı sakla</button>
 <div id="evidence"></div><p id="storage"></p><div id="saved"></div>
 </section></dialog>
-<script src="../temas73.js?v=88"></script><script src="iletken.js?v=88"></script><script src="tezgah.js?v=88"></script>
+<script src="../temas73.js?v=111"></script><script src="iletken.js?v=111"></script><script src="tezgah.js?v=111"></script>
 </body></html>

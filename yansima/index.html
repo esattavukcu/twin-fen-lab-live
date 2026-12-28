@@ -3,7 +3,7 @@
 <body data-key="yansima">
 <header><h1><svg viewBox="0 0 32 32"><path d="M2 24h28M4 7l12 17L28 7M16 2v4m0 5v4m6-7 6-1 1 6"/></svg>Ayna Sahnesi</h1>
 <nav><button id="free">Serbest</button><button id="draw">Işını çiz</button><button id="aim">Yıldızı yak</button></nav>
-<button id="book"><svg viewBox="0 0 24 24"><path d="M12 6Q7 2 2 5v15q5-3 10 0 5-3 10 0V5q-5-2-10 1v14"/></svg><span>Defterim</span><b id="count">0</b></button>
+<button id="book" aria-label="Defterim"><svg viewBox="0 0 24 24"><path d="M12 6Q7 2 2 5v15q5-3 10 0 5-3 10 0V5q-5-2-10 1v14"/></svg><span>Defterim</span><b id="count">0</b></button>
 <button id="undo" aria-label="Geri al" title="Geri al">↶</button><button id="reset" aria-label="Sıfırla" title="Sıfırla">↻</button><button id="help" aria-label="Deney rehberi">?</button>
 </header>
 <main id="stage">
@@ -22,7 +22,7 @@
 <div class="top"><h2 id="heading">Ölçüm defterim</h2><button id="close" aria-label="Kapat">×</button></div>
 <section id="guide">
 <h3>Bir ışık gösterisi tasarla</h3>
-<p>İzi tut ile ilk ışının yolunu ve eski normali kesikli çizgilerle bırak. Tek bir ayarı değiştirip karşılaştır. Feneri tutup sağa veya sola taşı. Aynanın ucundaki halkaları sürükleyerek aynayı eğ. Ekranın altındaki ayarları da kullanabilirsin. Sarı ok aynaya gelen, turkuaz ok aynadan ayrılan ışının yönünü gösterir. İki renk, aynı ışığın izlediği yolu ayırt etmek içindir.</p>
+<p>Önce Serbest’e geç. İzi tut ile ilk ışının yolunu ve eski normali kesikli çizgilerle bırak. Tek bir ayarı değiştirip karşılaştır. Feneri tutup sağa veya sola taşı. Aynanın ucundaki halkaları sürükleyerek aynayı eğ. Ekranın altındaki ayarları da kullanabilirsin. Sarı ok aynaya gelen, turkuaz ok aynadan ayrılan ışının yönünü gösterir. İki renk, aynı ışığın izlediği yolu ayırt etmek içindir.</p>
 <h3>Yansıyan ışını önce sen çiz</h3>
 <p>Işını çiz’e dokun. Yansıyan ışının geçeceğini düşündüğün yere dokun veya beyaz noktadan başlayarak çiz. Mor kesikli çizgi senin tahminin. Tahminimi sına ile ışını görünür yap. Tahminini ve ölçümü birlikte kaydet.</p>
 <h3>Yıldızı yak</h3>
@@ -42,7 +42,7 @@
 <p>Birlikte inceleyeceğin satırların numaralarına dokun. Küçük çizimde sarı gelen, turkuaz yansıyan ışın, varsa mor çizgi senin tahminin. Kur ile bir denemeyi yeniden açabilirsin.</p>
 <div id="rows"></div>
 <p id="feedback" role="status"></p>
-<input type="hidden" id="comment">
+<label>Yorumum <textarea id="comment" maxlength="600"></textarea></label>
 <button id="write">Veri setini ve yorumumu sakla</button>
 <p id="storage"></p><section id="notes"></section>
 </section></dialog>

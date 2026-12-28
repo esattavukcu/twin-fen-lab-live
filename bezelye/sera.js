@@ -15,8 +15,8 @@ function store(){try{localStorage.setItem(key,JSON.stringify({rows,notes}))}catc
 function image(k,x){return 'tane'+(x===2?k+1:0)+'.webp'}
 function name(k,x){const tr=B.traits[k];return tr.G[x]+' · '+tr.F[Number(x===2)]}
 function title(v){const tr=B.traits[v.k];return tr.label+' · '+tr.G[v.a]+' × '+tr.G[v.b]+' → '+B.gen(v)}
-function archive(){undo.push({pinned,d,picks,show,odds,n:$('number').value});if(undo.length>50)undo.shift()}
-function go(v){archive();pinned=null;d=v;picks=[];odds=false;draw()}
+function archive(){undo.push({prediction:$('guess').value,pinned,d,picks,show,odds,n:$('number').value});if(undo.length>50)undo.shift()}
+function go(v){archive();$('guess').value='';pinned=null;d=v;picks=[];odds=false;draw()}
 function row(name,v,n,color){
  const r=el('div','','line'),b=el('i'),fill=el('em')
  fill.style.width=(100*v/n)+'%';fill.style.background=color
@@ -143,7 +143,7 @@ function remember(v){
 $('next').onclick=()=>{
  if(d.parent){const {picks:savedPicks,...v}=d.parent;go(v);picks=savedPicks.slice();mark()}
  else if(picks.length){
-  if(!rows.some(r=>JSON.stringify(r.d)===JSON.stringify(d)))remember(d)
+  if(!rows.some(r=>JSON.stringify(r.d)===JSON.stringify(d)&&r.guess===$('guess').value.trim()))remember(d)
   const v=B.children(d,picks);go(v);$('selection').textContent='F₁ kaydedildi. İkinci kuşağı görmek için baklayı aç.'
  }
 }
@@ -159,7 +159,7 @@ $('color').onclick=()=>{if(d.k)go(B.start(0))}
 $('shape').onclick=()=>{if(!d.k)go(B.start(1))}
 $('explore').onclick=()=>{guided=!guided;undo=[];if(guided){show=false;go(B.start(0));undo=[];draw()}else draw()}
 $('reset').onclick=()=>go(B.start(d.k))
-$('back').onclick=()=>{if(undo.length){const prev=undo.pop();({d,picks,show,odds,pinned}=prev);$('number').value=prev.n;draw()}}
+$('back').onclick=()=>{if(undo.length){const prev=undo.pop();({d,picks,show,odds,pinned}=prev);$('number').value=prev.n;$('guess').value=prev.prediction;draw()}}
 for(const k of ['a','b'])$(k).onchange=e=>{if(!d.parent)go({...d,[k]:Number(e.target.value),seeds:[]})}
 $('hide').onclick=()=>{show=!show;draw()}
 $('seen').onclick=()=>{odds=false;data()};$('odds').onclick=()=>{odds=true;data()}

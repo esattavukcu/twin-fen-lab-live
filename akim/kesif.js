@@ -58,7 +58,7 @@
  function logSample(){
    if(trials.size===3)return showResults()
    if(!read.valid||trials.has(lab.kind))return
-   const entry={at:Date.now(),d:dup(lab),note,lab:'sir'}
+   const entry={at:Date.now(),d:dup(lab),note:'',lab:'sir'}
    trials.set(lab.kind,{u:read.V,i:read.A,row:entry})
    rows.push(entry);ui.tip=store(key,rows)?'':'Yalnızca bu oturumda saklandı.'
    audio(trials.size===3?'match':'done');render()
@@ -269,7 +269,7 @@
    if(ui.page==='sir')return logSample()
    if(!read.valid||ui.points.some(p=>p.n===lab.cells.length))return
    const matched=prediction&&prediction.n===lab.cells.length
-   const entry={at:Date.now(),d:dup(lab),note:matched?['Tahminim '+val(prediction.i,'A'),note].filter(Boolean).join(' · '):note,lab:'pil'}
+   const entry={at:Date.now(),d:dup(lab),note:matched?'Tahminim '+val(prediction.i,'A'):'',lab:'pil'}
    if(matched)prediction=null
    ui.points.push({n:lab.cells.length,u:read.V,i:read.A,row:entry})
    rows.push(entry)
@@ -351,7 +351,17 @@
    if(trials.get(row.d.kind)?.row===row)trials.delete(row.d.kind)
    if(ui.page==='pil'||ui.page==='sir')render()
  }
- window.notebookGraph=()=>ui.page==='pil'?magnify():ui.page==='sir'?(trials.size===3?showResults():closePanel()):graph()
+ window.notebookGraph=()=>{
+  if(!['sir','pil'].includes(ui.page))return graph()
+  const found=new Map()
+  for(const row of rows.filter(r=>r.lab===ui.page)){const m=Masa.calc(row.d);if(m.valid)found.set(ui.page==='pil'?row.d.cells.length:row.d.kind,{u:m.V,i:m.A,n:row.d.cells.length,row})}
+  if(ui.page==='pil'&&found.size){const live=ui.points;ui.points=[...found.values()];try{return magnify()}finally{ui.points=live}}
+  if(ui.page==='sir'&&found.size===3){const live=new Map(trials);found.forEach((v,k)=>trials.set(k,v));try{return showResults()}finally{trials.clear();live.forEach((v,k)=>trials.set(k,v))}}
+  dialog('Ölçümleri karşılaştır')
+  for(const [k,m] of found)text(names[k]+' · '+val(m.u,'V')+' · '+val(m.i,'A'))
+  text(ui.page==='sir'?'Üç farklı ampulden '+found.size+' tanesini ölçtün. Kalan ampulleri de ölç.':'Grafik için önce bir ölçüm kaydet.')
+  choices().append(button('Defterime dön',notebook),button('Masaya dön',closePanel))
+ }
  d=Masa.start()
  window.openStation=slug=>go(({pil:'pil',sir:'sir',adim:'kur',kur:'serbest'})[slug]||'pil')
  window.openStation(location.hash.slice(1))

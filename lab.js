@@ -1,4 +1,6 @@
 const $=id=>document.getElementById(id), icons={
+film:'M4 3h16a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1ZM7 3v18M17 3v18M3 9h4m-4 6h4M17 9h4m-4 6h4M7 12h10',
+cc:'M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM10 10a3 3 0 1 0 0 4m8-4a3 3 0 1 0 0 4',
 model:'M12 2 3 7v10l9 5 9-5V7L12 2ZM3 7l9 5 9-5m-9 5v10M7.5 4.5l9 5',
 grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
 game:'M7 5h10c2.6 0 3.5 2.5 4 5l1 6c.5 3-2.4 4.1-4.1 2.3L15 15H9l-2.9 3.3C4.4 20.1 1.5 19 2 16l1-6c.5-2.5 1.4-5 4-5ZM6 10h4M8 8v4m7-1h.1M18 9h.1',
@@ -28,18 +30,21 @@ const games=lessons.filter(l=>l.kind==='Keşif oyunu')
 const gameIds=games.map(l=>l.id)
 const models=lessons.filter(l=>l.kind==='Etkileşimli model')
 const isModel=id=>models.some(l=>l.id===id)
-const simulations=lessons.filter(l=>!gameIds.includes(l.id)&&!isModel(l.id))
-const typeSection=id=>isModel(id)?'modeller':gameIds.includes(id)?'oyunlar':'simulasyonlar'
-const resumeLabel=id=>isModel(id)?'Modele dön':gameIds.includes(id)?'Oyuna dön':'Deneye dön'
+const films=lessons.filter(l=>l.kind==='Kısa animasyon')
+const isFilm=id=>films.some(l=>l.id===id)
+const simulations=lessons.filter(l=>!gameIds.includes(l.id)&&!isModel(l.id)&&!isFilm(l.id))
+const typeSection=id=>isFilm(id)?'animasyonlar':isModel(id)?'modeller':gameIds.includes(id)?'oyunlar':'simulasyonlar'
+const resumeLabel=id=>isFilm(id)?'Filme dön':isModel(id)?'Modele dön':gameIds.includes(id)?'Oyuna dön':'Deneye dön'
 const sections={
  simulasyonlar:{label:'Simülasyonlar',icon:'flask',back:'Simülasyonlara dön',items:simulations,search:'Simülasyon ara'},
  oyunlar:{label:'Oyunlar',icon:'game',back:'Oyunlara dön',items:games,search:'Oyun ara'},
  modeller:{label:'Etkileşimli Modeller',icon:'model',back:'Modellere dön',items:models,search:'Model ara'},
+ animasyonlar:{label:'Kısa Animasyonlar',icon:'film',back:'Animasyonlara dön',items:films,search:'Animasyon ara'},
  harita:{label:'Kazanım haritası',icon:'layers',back:'Haritaya dön',items:lessons,search:'Konu veya kod ara'},
  kayit:{label:'Kaydedilenler',icon:'mark',back:'Kaydedilenlere dön',items:lessons,search:'Kayıtlarda ara'}
 }
-const video=l=>isModel(l.id)||l.id==='lamba'||gameIds.includes(l.id)?'':btn('Giriş videosu','video',l.id,'video','soft')
-const info=l=>'<div class="meta"><em>'+lookup(l.code).u.g+'. sınıf</em>'+(l.kind?'<span>'+l.kind+'</span>':'')+'<span>'+labels(l)+'</span><span>'+ico('clock',17)+l.minutes+' dk</span></div>'
+const video=l=>isFilm(l.id)||isModel(l.id)||l.id==='lamba'||gameIds.includes(l.id)?'':btn('Giriş videosu','video',l.id,'video','soft')
+const info=l=>'<div class="meta"><em>'+lookup(l.code).u.g+'. sınıf</em>'+(l.kind?'<span>'+l.kind+'</span>':'')+'<span>'+labels(l)+'</span><span>'+ico('clock',17)+(l.duration||l.minutes+' dk')+'</span></div>'
 function hero(){
  let l=simulations[slide];$('hero').innerHTML='<img src="'+l.id+'.webp'+(l.id==='kollar'?'?v=88':l.id==='lamba'?'?v=81':l.id==='ses'?'?v=40':l.id==='surtunme'?'?v=31':l.id==='denge'?'?v=6149e51981':'')+'" alt=""><div class="copy">'+info(l)+'<h1>'+l.title+'</h1><p>'+l.lead+'</p><div class="links">'+start(l)+video(l)+'</div></div><div class="switch">'+Array.from({length:Math.min(7,simulations.length)},(_,i)=>simulations.length<=7?i:(slide+i-3+simulations.length)%simulations.length).map(j=>'<button aria-pressed="'+(j===slide)+'" aria-label="'+simulations[j].title+' kapağını göster" data-op="show" data-id="'+j+'" class="'+(j===slide?'on':'')+'"></button>').join('')+'</div>'
 }
@@ -56,22 +61,24 @@ function modelTile(l){
   '<button class="soft" data-op="guide" data-id="'+l.id+'" aria-label="'+l.title+' ders planı">'+ico('book')+'Ders planı</button></div></div></article>'
 }
 function gameTile(l){
- return `<article class="tile game">
+ const film=isFilm(l.id)
+ return `<article class="tile game${film?' filmCard':''}">
   <img src="${l.id}.webp" alt="">
   <span class="tag">${lookup(l.code).u.g}. sınıf · ${labels(l)}</span>
   ${pinButton(l)}
   <div class="gameInfo">
    <h3>${l.title}</h3>
-   <div class="meta"><span>${l.name}</span><span>${ico('clock',16)}${l.minutes} dk</span></div>
+   <div class="meta"><span>${l.name}</span><span>${ico('clock',16)}${l.duration||l.minutes+' dk'}</span></div>
    <p>${l.lead}</p>
   </div>
   <div class="gameActions">
-   <button class="primary" data-op="start" data-id="${l.id}" aria-label="${l.title} oyununu aç">${ico('play',17)}Oyunu aç</button>
+   <button class="primary" data-op="start" data-id="${l.id}" aria-label="${l.title} ${film?'izle':'oyununu aç'}">${ico('play',17)}${film?'İzle':'Oyunu aç'}</button>
    <button data-op="guide" data-id="${l.id}" aria-label="${l.title} ders planı">${ico('book',19)}Ders planı</button>
   </div>
  </article>`
 }
 function tile(l){
+ if(isFilm(l.id))return gameTile(l)
  if(isModel(l.id))return modelTile(l)
  return '<article class="tile"><button class="cover" data-op="guide" data-id="'+l.id+'" aria-label="'+l.title+' ders planı"><img src="'+l.id+'.webp'+(l.id==='kollar'?'?v=88':l.id==='lamba'?'?v=81':l.id==='ses'?'?v=40':l.id==='surtunme'?'?v=31':l.id==='denge'?'?v=6149e51981':'')+'" alt=""><span class="tag">'+lookup(l.code).u.g+'. sınıf'+(l.kind?' · '+l.kind:'')+'</span><span class="txt"><strong>'+l.title+'</strong><span class="meta"><span>'+l.name+'</span><span>'+ico('clock',16)+l.minutes+' dk</span></span></span></button>'+pinButton(l)+'<div class="bottom">'+btn('Ders planı','guide',l.id,'book')+'<button aria-label="'+l.title+(l.verb?' oyununu aç':' deneyini başlat')+'" title="'+(l.verb||'Deneyi başlat')+'" data-op="start" data-id="'+l.id+'">'+ico('play',18)+'</button></div></article>'
 }
@@ -87,29 +94,29 @@ function tools(){
  }
 }
 function render(){
- const map=page==='harita',fav=page==='kayit',play=page==='oyunlar',model=page==='modeller'
+ const map=page==='harita',fav=page==='kayit',play=page==='oyunlar',model=page==='modeller',film=page==='animasyonlar'
  $('hero').hidden=page!=='simulasyonlar'||!!grade()||!!q()
- $('items').className=map?'':model?'grid models':play?'grid games':'grid'
- $('heading').textContent=map||fav?sections[page].label:model?(grade()?grade()+'. sınıf etkileşimli modelleri':'Etkileşimli Modeller'):grade()?grade()+(play?'. sınıf oyunları':'. sınıf simülasyonları'):(play?'Tüm oyunlar':'Tüm simülasyonlar')
+ $('items').className=map?'':model?'grid models':film?'grid games films':play?'grid games':'grid'
+ $('heading').textContent=film?(grade()?grade()+'. sınıf kısa animasyonları':'Kısa Animasyonlar'):map||fav?sections[page].label:model?(grade()?grade()+'. sınıf etkileşimli modelleri':'Etkileşimli Modeller'):grade()?grade()+(play?'. sınıf oyunları':'. sınıf simülasyonları'):(play?'Tüm oyunlar':'Tüm simülasyonlar')
  const list=sections[page].items.filter(l=>(!fav||saved.includes(l.id))&&(matches(lookup(l.code))||(l.also&&matches(lookup(l.also)))))
- $('summary').textContent=fav?'Bu tarayıcıda kaydettiğin simülasyonlar, oyunlar ve etkileşimli modeller.':''
+ $('summary').textContent=fav?'Bu tarayıcıda kaydettiğin simülasyonlar, oyunlar, etkileşimli modeller ve kısa animasyonlar.':''
  let html=''
  if(map){
  const arr=outcomes.filter(o=>matches(o)&&(!$('unit').value||o.u.id===$('unit').value)&&(!only||forCode(o.code)))
  const ready=new Set(arr.map(o=>forCode(o.code)).filter(Boolean))
- const gameCount=games.filter(l=>ready.has(l)).length,modelCount=models.filter(l=>ready.has(l)).length
- $('summary').textContent=arr.length+' kazanım · '+(ready.size-gameCount-modelCount)+' simülasyon · '+gameCount+' oyun · '+modelCount+' etkileşimli model. Başlıklar MEB programının kısa özetleridir.'
+ const gameCount=games.filter(l=>ready.has(l)).length,modelCount=models.filter(l=>ready.has(l)).length,filmCount=films.filter(l=>ready.has(l)).length
+ $('summary').textContent=arr.length+' kazanım · '+(ready.size-gameCount-modelCount-filmCount)+' simülasyon · '+gameCount+' oyun · '+modelCount+' etkileşimli model · '+filmCount+' kısa animasyon. Başlıklar MEB programının kısa özetleridir.'
  units.forEach(u=>{
   const rows=arr.filter(o=>o.u===u);if(!rows.length)return
   const n=rows.filter(o=>forCode(o.code)).length
   html+='<details class="group" '+(q()||$('unit').value||only||n?'open':'')+'><summary>'+ico('chev')+u.g+'. sınıf · '+u.i+'. '+u.unit+'<span>'+n+' / '+rows.length+' hazır</span></summary>'+rows.map(o=>{
    const l=forCode(o.code),idea=ideas[o.code]
-   return '<button class="outcome" data-op="'+(l?'guide':'empty')+'" data-id="'+(l?.id||o.code)+'"><small>'+o.code+'</small><b>'+o.text+'</b><span class="'+(l?'ready':idea?'proposal':'')+'">'+(l?(isModel(l.id)?'Model · ':gameIds.includes(l.id)?'Oyun · ':'')+l.title:idea?'Fikir · '+idea[0]:'İçerik yok')+'</span></button>'
+   return '<button class="outcome" data-op="'+(l?'guide':'empty')+'" data-id="'+(l?.id||o.code)+'"><small>'+o.code+'</small><b>'+o.text+'</b><span class="'+(l?'ready':idea?'proposal':'')+'">'+(l?(isFilm(l.id)?'Animasyon · ':isModel(l.id)?'Model · ':gameIds.includes(l.id)?'Oyun · ':'')+l.title:idea?'Fikir · '+idea[0]:'İçerik yok')+'</span></button>'
   }).join('')+'</details>'
  })
  }else html=list.map(play?gameTile:tile).join('')
  let empty=fav&&!saved.length
- $('items').innerHTML=html||'<div class="empty"><h3>'+(empty?'Henüz bir şey kaydetmedin.':'Bu seçimle eşleşen sonuç yok.')+'</h3>'+(empty?'Karttaki yer imine dokunarak simülasyonları, oyunları ve modelleri buraya ekleyebilirsin.':!map?'Diğer öğrenme çıktılarını kazanım haritasında bulabilirsin.':'Aramayı veya sınıf filtresini değiştir.')+btn(empty?'Simülasyonlara dön':'Filtreleri temizle',empty?'home':'clear','','','soft')+(!map&&!empty?btn('Kazanım haritasında ara','findmap','','layers'):'')+'</div>'
+ $('items').innerHTML=html||'<div class="empty"><h3>'+(empty?'Henüz bir şey kaydetmedin.':'Bu seçimle eşleşen sonuç yok.')+'</h3>'+(empty?'Karttaki yer imine dokunarak simülasyonları, oyunları, modelleri ve animasyonları buraya ekleyebilirsin.':!map?'Diğer öğrenme çıktılarını kazanım haritasında bulabilirsin.':'Aramayı veya sınıf filtresini değiştir.')+btn(empty?'Simülasyonlara dön':'Filtreleri temizle',empty?'home':'clear','','','soft')+(!map&&!empty?btn('Kazanım haritasında ara','findmap','','layers'):'')+'</div>'
 }
 function initPage(search='',g=0){
  only=false
@@ -169,20 +176,53 @@ function guide(l,tab='guide'){
 function clip(l){
  modal(l.title+' · Giriş','<video controls muted playsinline autoplay src="'+l.id+'.mp4'+(l.id==='kollar'?'?v=88':l.id==='lamba'?'?v=81':l.id==='ses'?'?v=40':l.id==='surtunme'?'?v=31':l.id==='denge'?'?v=2fefc28da3':'')+'" aria-label="'+l.name+' giriş videosu"></video><details><summary>Yazılı anlatım · 24 sn</summary><p>'+l.caption+'</p></details><h3>'+l.question+'</h3><div class="links">'+(current?btn('Deneye dön','return',l.id,'','primary'):start(l))+btn('Ders planı','guide',l.id,'book','soft')+'</div>')
 }
+function loadFilm(l){
+ const movie=document.createElement('video'),cc=$('captions')
+ movie.id='sim';movie.controls=true;movie.playsInline=true;movie.preload='metadata'
+ movie.poster=l.id+'.webp';movie.setAttribute('aria-label',l.title)
+ movie.src=l.id+'/film.mp4'
+ const tr=document.createElement('track')
+ tr.kind='captions';tr.label='Türkçe';tr.srclang='tr';tr.src=l.id+'/tr.vtt'
+ movie.append(tr)
+ function syncCC(){
+  if(movie.isConnected)cc.setAttribute('aria-pressed',String(tr.track.mode==='showing'))
+ }
+ movie.textTracks.addEventListener('change',syncCC)
+ tr.onerror=()=>{if(movie.isConnected)notify('Altyazı yüklenemedi. Filmi yeniden açabilirsin.')}
+ movie.onerror=()=>{if(movie.isConnected)notify('Film yüklenemedi. Bağlantını kontrol edip tekrar dene.')}
+ movie.onpointerdown=()=>{if($('stage').classList.contains('barOpen'))$('barHandle').click()}
+ $('sim').replaceWith(movie)
+ cc.hidden=false
+ cc.onclick=()=>{tr.track.mode=tr.track.mode==='showing'?'disabled':'showing';syncCC()}
+ syncCC()
+ movie.focus({preventScroll:true})
+}
+function unloadFilm(){
+ const movie=$('sim')
+ if(movie.tagName!=='VIDEO')return
+ movie.pause();movie.removeAttribute('src')
+ movie.onerror=null;movie.load()
+ $('captions').hidden=true;$('captions').onclick=null
+}
 function launch(id){
  if(current===id){
   if(id==='akim')$('sim').contentWindow?.openStation?.(location.hash.split('/')[2])
   return
  }
+ unloadFilm()
  const section=sections[page]
- $('leave').innerHTML=ico(section.icon)+section.label
+ $('leave').innerHTML=ico(section.icon)+(page==='animasyonlar'?'Animasyonlar':section.label)
  current=id;oldtop=scrollY;$('playing').textContent=(id==='akim'?'Ölçü İstasyonu · ':'')+labels(lesson(id))+' · '+lesson(id).name
  $('stage').hidden=false;document.body.classList.add('live');document.querySelector('main').inert=true;document.querySelector('header').inert=true
- const frame=document.createElement('iframe');frame.id='sim';frame.title=lesson(id).title;frame.allowFullscreen=true;screenView.attach(frame);frame.src=isModel(id)?id+'/index.html?v='+(lesson(id).version||102):gameIds.includes(id)?id+'/index.html?v=98':id==='golge'?'golge/index.html?v=88':id==='mevsim'?'mevsim/index.html?v=88':id==='enerji'?'enerji/index.html?v=88':id==='tutulma'?'tutulma/index.html?v=88':id==='renk'?'renk/index.html?v=88':id==='optik'?'optik/index.html?v=88':id==='isi'?'isi/index.html?v=88':id==='yogunluk'?'yogunluk/index.html?v=88':id==='ay'?'ay/index.html?v=88':id==='ayirac'?'ayirac/index.html?v=88':id==='isin'?'isin/index.html?v=88':id==='kutle'?'kutle/index.html?v=88':id==='buz'?'buz/index.html?v=88':id==='genlesme'?'genlesme/index.html?v=88':id==='sogurma'?'sogurma/index.html?v=88':id==='tepkime'?'tepkime/index.html?v=88':id==='ses'?'ses/index.html?v=88':id==='mercek'?'mercek/index.html?v=88':id==='is'?'is/index.html?v=88':id==='akim'?'akim/index.html?v=88'+(/^#deney\/akim\/(pil|sir|adim|kur)$/.test(location.hash)?'#'+location.hash.split('/')[2]:''):id==='seker'?'seker/index.html?v=88':id==='yansima'?'yansima/index.html?v=88':id==='bezelye'?'bezelye/index.html?v=88':id==='hal'?'hal/index.html?v=88':id==='direnc'?'direnc/index.html?v=88':id==='surtunme'?'surtunme/index.html?v=88':id==='kollar'?'kollar/index.html?v=88':id==='lamba'?'lamba/index.html?v=88':id==='denge'?'denge/index.html?v=88':id==='gol'?'gol/index.html?v=88'+(location.hash.endsWith('/iskele')?'#iskele':''):id==='kuvvet'?'kuvvet/index.html?v=88':id==='stadyum'?'stadyum/index.html?v=88'+(location.hash.endsWith('/serbest')?'#serbest':''):id+'/index.html';$('sim').replaceWith(frame);screenView.fit();($('playerBar').inert?$('barHandle'):$('leave')).focus({preventScroll:true})
+ if(isFilm(id)){
+  $('playing').textContent=lesson(id).title
+  loadFilm(lesson(id));return
+ }
+ const frame=document.createElement('iframe');frame.id='sim';frame.title=lesson(id).title;frame.allowFullscreen=true;screenView.attach(frame);frame.src=isModel(id)?id+'/index.html?v='+(lesson(id).version||102):gameIds.includes(id)?id+'/index.html?v=98':id==='golge'?'golge/index.html?v=111':id==='mevsim'?'mevsim/index.html?v=88':id==='enerji'?'enerji/index.html?v=88':id==='tutulma'?'tutulma/index.html?v=88':id==='renk'?'renk/index.html?v=88':id==='optik'?'optik/index.html?v=88':id==='isi'?'isi/index.html?v=88':id==='yogunluk'?'yogunluk/index.html?v=111':id==='ay'?'ay/index.html?v=88':id==='ayirac'?'ayirac/index.html?v=111':id==='isin'?'isin/index.html?v=88':id==='kutle'?'kutle/index.html?v=88':id==='buz'?'buz/index.html?v=111':id==='genlesme'?'genlesme/index.html?v=88':id==='sogurma'?'sogurma/index.html?v=88':id==='tepkime'?'tepkime/index.html?v=88':id==='ses'?'ses/index.html?v=88':id==='mercek'?'mercek/index.html?v=88':id==='is'?'is/index.html?v=88':id==='akim'?'akim/index.html?v=88'+(/^#deney\/akim\/(pil|sir|adim|kur)$/.test(location.hash)?'#'+location.hash.split('/')[2]:''):id==='seker'?'seker/index.html?v=111':id==='yansima'?'yansima/index.html?v=88':id==='bezelye'?'bezelye/index.html?v=88':id==='hal'?'hal/index.html?v=88':id==='direnc'?'direnc/index.html?v=111':id==='surtunme'?'surtunme/index.html?v=88':id==='kollar'?'kollar/index.html?v=88':id==='lamba'?'lamba/index.html?v=88':id==='denge'?'denge/index.html?v=111':id==='gol'?'gol/index.html?v=88'+(location.hash.endsWith('/iskele')?'#iskele':''):id==='kuvvet'?'kuvvet/index.html?v=88':id==='stadyum'?'stadyum/index.html?v=88'+(location.hash.endsWith('/serbest')?'#serbest':''):id+'/index.html';$('sim').replaceWith(frame);screenView.fit();($('playerBar').inert?$('barHandle'):$('leave')).focus({preventScroll:true})
 }
 function finish(){
  if(!current)return
- screenView.leave();current='';const blank=document.createElement('span');blank.id='sim';$('sim').replaceWith(blank);$('stage').hidden=true;document.body.classList.remove('live');document.querySelector('main').inert=false;document.querySelector('header').inert=false;scrollTo(0,oldtop)
+ unloadFilm();screenView.leave();current='';const blank=document.createElement('span');blank.id='sim';$('sim').replaceWith(blank);$('stage').hidden=true;document.body.classList.remove('live');document.querySelector('main').inert=false;document.querySelector('header').inert=false;scrollTo(0,oldtop)
 }
 function route(){
  $('sheet').close()
@@ -202,8 +242,11 @@ $('close').onclick=()=>$('sheet').close()
 $('sheet').onclose=()=>{if(!$('sheet').open)$('content').innerHTML=''}
 $('sheet').onclick=e=>{if(e.target===$('sheet')){let b=$('sheet').getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)$('sheet').close()}}
 $('find').oninput=render;$('grade').onchange=()=>{tools();render()}
-$('help').onclick=()=>guide(lesson(current))
-$('leave').onclick=()=>modal(isModel(current)?'Modelden çıkılsın mı?':gameIds.includes(current)?'Oyundan çıkılsın mı?':'Simülasyondan çıkılsın mı?','<p>'+(current==='alyuvar'?'Çıkınca çektiğin kareler, kurduğun model ve öğretmen özeti silinecek. Özeti saklamak için önce Öğretmen menüsünden yazdırabilirsin.':current==='molekul'?'Çıkınca kurduğun modeller ve bu oturumdaki defter notların silinecek.':isModel(current)?'Çıkınca bu oturumdaki çizimler, gözlem listeleri ve kurduğun model sıfırlanacak.':current==='marti'?'Bu maç ve karnesi kapanacak. Tarayıcıya kaydedilen lig rekorları ve yıldızlar korunacak.':current==='pirpir'?'Uçuş ve gözlem defteri kapanacak. Tarayıcıya kaydedilen rozetler korunacak.':current==='kurtarma'?'Bu sınıf turu ve turdaki gözlemler silinecek. Sekiz görevli oyunda bu tarayıcıya kaydedilen ilerleme korunacak.':['tutulma','kuvvet','stadyum','gol'].includes(current)?'Düzenek sıfırlanır. Defterin bu sekmedeki oturum boyunca saklanır.':current==='lamba'?'Düzenek sıfırlanır. Defterdeki kayıtlar kalır.':current==='kollar'?'Masalar sıfırlanır. Defter kayıtların bu tarayıcıda saklanır.':current==='akim'?'Düzenek sıfırlanır. Kaydedilen ölçümleri bu tarayıcıda Defterim’den açabilirsin.':'Çıkınca bu deneydeki düzenek ve oturum notları sıfırlanır.')+'</p><div class="links">'+btn(resumeLabel(current),'return','','','soft')+btn(sections[page].back,'exit','','','primary')+'</div>')
+$('help').onclick=()=>{
+ if(isFilm(current))$('sim').pause()
+ guide(lesson(current))
+}
+$('leave').onclick=()=>isFilm(current)?returnToCatalog():modal(isModel(current)?'Modelden çıkılsın mı?':gameIds.includes(current)?'Oyundan çıkılsın mı?':'Simülasyondan çıkılsın mı?','<p>'+(current==='alyuvar'?'Çıkınca çektiğin kareler, kurduğun model ve öğretmen özeti silinecek. Özeti saklamak için önce Öğretmen menüsünden yazdırabilirsin.':current==='molekul'?'Çıkınca kurduğun modeller ve bu oturumdaki defter notların silinecek.':isModel(current)?'Çıkınca bu oturumdaki çizimler, gözlem listeleri ve kurduğun model sıfırlanacak.':current==='marti'?'Bu maç ve karnesi kapanacak. Tarayıcıya kaydedilen lig rekorları ve yıldızlar korunacak.':current==='pirpir'?'Uçuş ve gözlem defteri kapanacak. Tarayıcıya kaydedilen rozetler korunacak.':current==='kurtarma'?'Bu sınıf turu ve turdaki gözlemler silinecek. Sekiz görevli oyunda bu tarayıcıya kaydedilen ilerleme korunacak.':['tutulma','kuvvet','stadyum','gol'].includes(current)?'Düzenek sıfırlanır. Defterin bu sekmedeki oturum boyunca saklanır.':current==='lamba'?'Düzenek sıfırlanır. Defterdeki kayıtlar kalır.':current==='kollar'?'Masalar sıfırlanır. Defter kayıtların bu tarayıcıda saklanır.':current==='akim'?'Düzenek sıfırlanır. Kaydedilen ölçümleri bu tarayıcıda Defterim’den açabilirsin.':'Çıkınca bu deneydeki düzenek ve oturum notları sıfırlanır.')+'</p><div class="links">'+btn(resumeLabel(current),'return','','','soft')+btn(sections[page].back,'exit','','','primary')+'</div>')
 // The outer document owns fullscreen, including its lesson dialogs.
 // Resizing the same iframe preserves pending measurements and pointer targets.
 const screenView=(()=>{
@@ -321,11 +364,18 @@ const screenView=(()=>{
  return {attach,fit,leave}
 })()
 
+function returnToCatalog(){
+ const id=current
+ history.replaceState({query:$('find').value,grade:grade()},'','#'+page);route()
+ document.querySelector('#items [data-id="'+id+'"][data-op="start"],#items [data-id="'+id+'"][data-op="guide"]')?.focus({preventScroll:true})
+}
 document.addEventListener('click',e=>{
  let a=e.target.closest('[data-op],[data-book]');if(!a)return
  let {op,id}=a.dataset,l=lesson(id)
  if(a.hasAttribute('data-book')){location.href='uretim.html';return}
- if(op==='start'){ $('sheet').close();history.pushState({via:page,query:$('find').value,grade:grade()},'','#deney/'+id);route()}
+ if(op==='start'){ $('sheet').close();history.pushState({via:page,query:$('find').value,grade:grade()},'','#deney/'+id);route()
+  if(isFilm(id))$('sim').play().catch(()=>{ /* Native controls remain available. */ })
+ }
  if(op==='show'){slide=+id;hero();$('hero').querySelector('.on').focus({preventScroll:true})}
  if(op==='pin'){
   let exists=saved.includes(id);saved=exists?saved.filter(x=>x!==id):saved.concat(id)
@@ -337,8 +387,11 @@ document.addEventListener('click',e=>{
   const o=lookup(id),idea=ideas[id];modal(o.code,'<p>'+o.u.g+'. sınıf · '+o.u.unit+'</p><h3>'+o.text+'</h3><p>Bu kazanım için henüz bir içerik yok.</p>'+(idea?'<div class="callout"><b>Atölye fikri · '+idea[0]+'</b><p>'+idea[1]+'</p></div>':'')+source(o.u))
  }
  if(op==='brief')location.href='uretim.html?kod='+id+'#form'
- if(op==='exit'){history.replaceState({query:$('find').value,grade:grade()},'','#'+page);route()}
- if(op==='return')$('sheet').close()
+ if(op==='exit')returnToCatalog()
+ if(op==='return'){
+  $('sheet').close()
+  if(isFilm(id))$('sim').focus({preventScroll:true})
+ }
  if(op==='clear')initPage()
  if(op==='home')location.hash='simulasyonlar'
  if(op==='findmap'){history.pushState({query:$('find').value,grade:grade()},'','#harita');route()}

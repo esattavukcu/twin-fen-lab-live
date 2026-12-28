@@ -509,7 +509,7 @@ function size(){
  }
  if(starting!==null&&!science&&!prior){preset(starting,true)}
  if(original.objects.length!==S.objects.length)flash('Bu boyutta sığmayan parçalar tepsiye döndü.');
- undo=[];prior='';focusId=null
+ undo=[];prior='';heldPoint=null;if(!inPool)label('pin','pin','İzi tut');focusId=null
  }
  background();if(S)paint(true)
 }
@@ -896,7 +896,7 @@ function rayNotebook(quick=false){
  const [b,a]=opticsLog.map(r=>r.ray)
  if(a&&b){
   const p=document.createElement('p'),angleSame=Math.abs(a.inc-b.inc)<1e-6
-  p.textContent=!angleSame?'İki gelme açısı farklı. Önce aynı açıda iki ortamı dene.':a.f!==b.f?'İlk ortam değişti. Aynı ortamdan ışık gönder.':a.to===b.to?'İkinci ortamı değiştir.':a.tir||b.tir?'Hangi geçişte ışın ilk ortamda kaldı?':'Gelme '+fmt(a.inc)+' · '+medium[a.to]+' '+fmt(a.out)+' → '+medium[b.to]+' '+fmt(b.out)+'. Işın normale göre nasıl yöneldi?'
+  p.textContent=a.f===b.to&&a.to===b.f?(angleSame?'Ortamların sırasını ters çevirdin. İki yönde ışın normale nasıl yaklaşıyor veya normalden nasıl uzaklaşıyor?':'Ortamların sırası ters. Aynı gelme açısıyla da karşılaştır.') :!angleSame?'İki gelme açısı farklı. Önce aynı açıda iki ortamı dene.':a.f!==b.f?'İlk ortam değişti. Aynı ortamdan ışık gönder.':a.to===b.to?'İkinci ortamı değiştir.':a.tir||b.tir?'Hangi geçişte ışın ilk ortamda kaldı?':'Gelme '+fmt(a.inc)+' · '+medium[a.to]+' '+fmt(a.out)+' → '+medium[b.to]+' '+fmt(b.out)+'. Işın normale göre nasıl yöneldi?'
   $('rayEntries').append(p)
  }
  $('rayEntries').append(table)
@@ -982,7 +982,7 @@ $('teach').onclick=()=>sheet('Öğretmen rehberi',`
 <h3>Aynı açı, farklı sıvı</h3>
 <p>“Havadan suya” düzeneğini aç. İzi tut. Kaynağa dokunmadan sağ alttan gliserini seç. Kesikli iz ile yeni ışını karşılaştır. Ortam değişince hangisi normale daha yakın?</p>
 <h3>Ölç ve karşılaştır</h3>
-<p>Bilim gözlüğüyle her kesişime dokun. Üstteki yer imi düğmesiyle açıları kaydet ve ışınları çiz. Defter sayfa açıkken korunur. Normal, yüzeye o noktada çizilen dik doğrudur. Gelme ve kırılma açılarını normale göre ölç. Açıölçeri seçtiğinde “Hizala” ile seçili noktaya oturtabilirsin. 0 çizgisi normalin üzerindedir.</p>
+<p>Bilim gözlüğüyle her kesişime dokun. Üstteki yer imi düğmesiyle açıları kaydet. Işınları ve normali kâğıda çiz. Defter sayfa açıkken korunur. Normal, yüzeye o noktada çizilen dik doğrudur. Gelme ve kırılma açılarını normale göre ölç. Açıölçeri seçtiğinde “Hizala” ile seçili noktaya oturtabilirsin. 0 çizgisi normalin üzerindedir.</p>
 <details><summary>Öğretmen için model ve sınırlar</summary>
 <p>Fotoğraf gerçekçiliğindeki öğeler deneyin yandan kesitini canlandırır. Akvaryumun ön ve arka camları hesap dışındadır. Işık kaynağı tek bir dar ışını, parlak çizgiler ise normalde yandan her zaman göremediğimiz ışık yolunu gösterir. Su ve gliserini ayırt etmek için kullanılan tonlar temsilidir. Tek renkli bir ışın, düz yüzeyler, homojen ve kayıpsız ortamlar modellenir. Hava 1,000, su 1,333, gliserin 1,473 ve taç camı 1,520 yaklaşık kırılma indisleridir. Bunlar dalga boyuna, sıcaklığa ve bileşime bağlı olabilir. Kaynağın açısı ışının yatayla yaptığı yön açısıdır. Ölçüm paneli normalden ölçer.</p>
 <p>Arka planda n₁ sin θ₁ = n₂ sin θ₂ kullanılır. Açılar 0,1° hassasiyetle gösterilir. Dik gelişte yön sabit kalır, ışığın hızı ve dalga boyu değişebilir. Düzlem ayna iki yönlü ideal bir yansıtıcıdır. Aynanın çerçevesi oval, yansıtıcı yüzeyi düzdür. Aynayı seçtiğinde veya bilim gözlüğünü açtığında ortada beliren çizgi, düz yüzeyin deney düzlemindeki kesitini gösterir.</p>

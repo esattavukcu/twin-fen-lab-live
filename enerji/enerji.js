@@ -121,7 +121,7 @@ function tick(now){
  if(!moving)return
  time+=Math.min((now-last)/1000,.08)*rates[rate];last=now
  const a=paint()
- if(a.done){pause();if(!drag&&R.edge)flash('Top tepeye yaklaştıkça yavaşlar. Başlangıcı biraz yükselt.');return}
+ if(a.done){pause();if(drag&&a.v>.01)flash('Model süresi doldu. Son hesaplanan anı görüyorsun.');if(!drag&&R.edge)flash('Top tepeye yaklaştıkça yavaşlar. Başlangıcı biraz yükselt.');return}
  raf=requestAnimationFrame(tick)
 }
 function go(){
@@ -154,7 +154,7 @@ $('drag').onclick=()=>{drag=!drag;prepare();flash(Object.keys(marks).length?'İl
 $('rewind').oninput=e=>{pause();hint=false;step=-1;time=(R.apex||R.half)*Number(e.target.value)/1000;paint();refresh()}
 $('go').onclick=go
 $('slow').onclick=()=>{rate=(rate+1)%rates.length;$('slow').textContent=fmt(rates[rate],2)+'×'}
-$('reset').onclick=()=>{sumShown=false;rise=2;id=1;drag=false;rate=0;$('slow').textContent='1×';flash('');switchTo(mode,4);hint=true;paint()}
+$('reset').onclick=()=>{sumShown=false;marks={};rise=2;id=1;drag=false;rate=0;$('slow').textContent='1×';flash('');switchTo(mode,4);hint=true;paint()}
 all('[data-seek]').forEach(b=>b.onclick=()=>{
  const i=+b.dataset.seek;step=i;pause();hint=false;time=[0,R.down,R.low,R.apex,R.up][i];paint();refresh()
 })
@@ -200,7 +200,7 @@ $('bookBtn').onclick=()=>{
   const tt=Energy.track(s.mode,s.rise),r=Energy.run(tt,s.start,mass[s.id],s.drag),z=r.read(s.t)
   const u=Math.round(z.U*10),e=Math.round(z.E*10),d=z.K<1e-7&&s.drag?e-u:Math.min(e-u,Math.round(z.heat*10))
   const title=['Başlangıç','İniş','En alt','Dönüş','Çıkış'][s.step]||'Anlık'
-  return '<tr><td><button class="record" style="display:block;width:auto">'+title+' · '+names[s.mode]+' · '+fmt(mass[s.id])+' kg'+(s.drag?' · sürtünmeli':'')+'</button></td>'+[fmt(z.y,2),fmt(z.v,2),fmt(u/10),fmt((e-u-d)/10),fmt(d/10),sumShown?fmt(e/10):'?'].map(v=>'<td>'+v+'</td>').join('')+'</tr>'
+  return '<tr><td><button class="record" style="display:block;width:auto">'+title+' · Başlangıç '+fmt(r.h0,2)+' m'+(s.mode===1?' · Tepe '+fmt(s.rise)+' m':'')+' · '+names[s.mode]+' · '+fmt(mass[s.id])+' kg'+(s.drag?' · sürtünmeli':'')+'</button></td>'+[fmt(z.y,2),fmt(z.v,2),fmt(u/10),fmt((e-u-d)/10),fmt(d/10),sumShown?fmt(e/10):'?'].map(v=>'<td>'+v+'</td>').join('')+'</tr>'
  }).join('')
  openBox('Defterim','<p>İnişte ve çıkışta aynı yükseklikteki süratleri karşılaştır.</p><div style="overflow:auto"><table style="width:100%;text-align:center"><thead><tr><th>An</th><th>m</th><th>m/s</th><th>Potansiyel (J)</th><th>Kinetik (J)</th><th>Isıl (J)</th><th>Toplam (J)</th></tr></thead><tbody>'+rows+'</tbody></table></div>')
  all('.record').forEach((b,i)=>b.onclick=()=>recall(saved[i]))

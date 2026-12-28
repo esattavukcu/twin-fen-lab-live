@@ -718,7 +718,7 @@ function move(e,first=false){
    drag.locked=false
  }
  if(making){if(s!==angle)choose(s/45);return}
- angle=Math.abs(cycle(a-s+180)-180)<2.75?s:a;render()
+ angle=Math.abs(cycle(a-s+180)-180)<2.75?(s===0&&(a>180||(a===0&&angle>315))?360:s):a;render()
 }
 orbit.onpointerdown=e=>{
  if(!box||drag!==null)return;
@@ -852,7 +852,7 @@ function studio(){
  draft()
 }
 function draft(){
- const p=plans[slot],d=proposed(p),dirty=d!==p.saved;
+ const p=plans[slot],d=proposed(p),dirty=d!==p.saved||(p.savedRight!=null&&p.savedRight!==p.right);
  $('evidence').hidden=!p.shown;
  $('draftCaption').textContent=dirty?'Taslağım':'Modelim';
  $('amount').value=p.f;$('percent').textContent='%'+p.f;press('right',p.right);press('left',!p.right);
@@ -864,7 +864,7 @@ function draft(){
  place(canvas,n);disk(canvas,d);
  if(p.shown){
  const pct=Math.round(100*moonAt(angle).fraction)
- $('draftCaption').textContent=Math.abs(p.f-pct)>10?(p.f>pct?'Aydınlık kısmı daralt':'Aydınlık kısmı genişlet'):pct>0&&pct<100&&p.right!==(angle<180)?'Aydınlık taraf ters':'Gözlemle uyumlu'
+ $('draftCaption').textContent=Math.abs(p.f-pct)>(pct===0||pct===100?0:10)?(p.f>pct?'Aydınlık kısmı daralt':'Aydınlık kısmı genişlet'):pct>0&&pct<100&&p.right!==(angle<180)?'Aydınlık taraf ters':'Gözlemle uyumlu'
  place($('eMoon'),n);disk($('eMoon'),angle)}
 }
 click('left',()=>{plans[slot].right=false;draft()});click('right',()=>{plans[slot].right=true;draft()});
@@ -875,8 +875,8 @@ function shadeDisc(e){
 }
 $('myMoon').onpointerdown=e=>{$('myMoon').setPointerCapture(e.pointerId);shadeDisc(e)};
 $('myMoon').onpointermove=e=>{if($('myMoon').hasPointerCapture(e.pointerId))shadeDisc(e)};
-click('add',()=>{let p=plans[slot];p.saved=proposed(p);remember();render();if(p.first!==null)tell('İlk modelin ve son çizimin model geçmişinde.')});
-click('test',()=>{let p=plans[slot];if(p.first===null)p.first=p.saved;p.shown=!p.shown;remember();draft()});
+click('add',()=>{let p=plans[slot];p.saved=proposed(p);p.savedRight=p.right;remember();render();if(p.first!==null)tell('İlk modelin ve son çizimin model geçmişinde.')});
+click('test',()=>{let p=plans[slot];if(p.first===null){p.first=p.saved;p.firstRight=p.savedRight??p.right;}p.shown=!p.shown;remember();draft()});
 function report(){
  dialog('Model geçmişi','<p>'+(plans.some(p=>p.saved!==null)?'İlk model, gözlemi açmadan önceki çizimindir. Gözlem, aynı konum için hesaplanan görünümdür. İlk modele dokunarak onu yeniden taslağa alabilirsin.':'Konum seç, Ay’ın aydınlık tarafını ve oranını belirle. Çizimini modele ekledikten sonra gözlemle karşılaştırabilirsin.')+'</p><div id="comparisons"></div><p>'+(localOK?'Çizimler ve notlar bu tarayıcıda saklanır.':'Yalnızca sayfa açıkken saklanır.')+'</p>');
  plans.forEach((p,i)=>{
@@ -889,12 +889,16 @@ function report(){
   });
   if(p.first!==null){
    const original=row.children[1];
-   original.onclick=()=>{dismiss();p.right=p.first<=180;p.f=Math.round(moonAt(p.first).fraction*100);p.shown=true;choose(i);tell('İlk çizim taslakta. Son modelin korunuyor.')};
+   original.onclick=()=>{dismiss();p.right=p.firstRight??(p.first<=180);p.f=Math.round(moonAt(p.first).fraction*100);p.shown=true;choose(i);tell('İlk çizim taslakta. Son modelin korunuyor.')};
    original.style.cursor='pointer';original.title='İlk çizimi taslağa al';
    original.tabIndex=0;original.setAttribute('role','button');original.setAttribute('aria-label','İlk çizimi taslağa al');original.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();original.onclick()}}
   }
 
   $('comparisons').append(row)
+  const label=document.createElement('label'),note=document.createElement('textarea')
+  label.textContent='Konum '+(i+1)+' · Çizimini neden korudun veya değiştirdin?'
+  note.rows=2;note.maxLength=500;note.placeholder='Gözlemimde … gördüm. Bu yüzden …';note.value=p.note||''
+  note.oninput=()=>{p.note=note.value;remember()};label.append(note);$('comparisons').append(label)
  })
 }
 click('history',report);

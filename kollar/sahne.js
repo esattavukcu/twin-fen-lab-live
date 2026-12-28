@@ -156,7 +156,7 @@ const Scene=(()=>{
     const p=r.power[i],ok=s.inPlace[i],a=ok?'sök':broken===i?'onar':'tak',w=geo.width
     const y=420-.27*w,focus=picked===i
     const operation=sensor?'ışığını ölç':a
-    objs+=btn(letters[i]+(sensor?' ampulünün ':' ampulünü ')+operation,`class="tower ${ok?'':'missing'} ${focus?'sampled':''}" data-lamp="${i}" data-power="${p}" style="${pos(x,y)}width:${w/10}%;${glow(p)}"`,
+    objs+=btn(sensor&&!ok?letters[i]+' duyu boş. Önce ampul tak.':letters[i]+(sensor?' ampulünün ':' ampulünü ')+operation,`class="tower ${ok?'':'missing'} ${focus?'sampled':''}" data-lamp="${i}" data-power="${p}" style="${pos(x,y)}width:${w/10}%;${glow(p)}"`,
      img(ok?'fener':'duy')+`<i></i><b>${letters[i]}</b><span>${broken===i?'Onar':'Tak'}</span>`)
    })
   }else{

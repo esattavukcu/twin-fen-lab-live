@@ -1157,7 +1157,7 @@ function save(){
  if(mode==='mystery')return guess()
  if(reading.short||reading.V==null||reading.A==null)return say('Önce iki alette de değer oku.')
  if(reading.whole){
-  rows.push({at:Date.now(),d:dup(d),note,total:true})
+  rows.push({at:Date.now(),d:dup(d),note:"",total:true})
   const ok=store(key,rows)
   audio('done');draw(ok?'Toplam akım defterde. Tek ampulün grafiği aynı kaldı.':'Yalnızca bu oturumda saklandı.')
   return
@@ -1166,7 +1166,7 @@ function save(){
  if(reading.flowing&&!reading.serial)return say('Ampermetreyi ampul ile seri bağla.')
  if(reading.flowing&&!reading.valid)return say('Ampermetreyi ölçtüğün ampulle aynı kola seri bağla.')
  const seen=Masa.series(rows,chosenKind()).some(m=>m.u===Math.abs(reading.V))
- rows.push({at:Date.now(),d:dup(d),note})
+ rows.push({at:Date.now(),d:dup(d),note:""})
  const ok=store(key,rows)
  audio('done');draw(!ok?'Yalnızca bu oturumda saklandı.':!reading.valid?'Sıfır ölçümü defterde. 0 / 0 tanımsız.':seen?'Ölçüm defterde. Grafikte aynı nokta.':val(reading.V,'V')+' ve '+val(reading.A,'A')+' kaydedildi. Pil sayısını değiştirip tekrar ölç.')
 }

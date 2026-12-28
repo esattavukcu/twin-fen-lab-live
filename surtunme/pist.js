@@ -36,14 +36,14 @@ function frame(now){
  if(!braked&&c.pad!=null&&Iz.read(c,t).x>=c.pad){braked=true;launchFX([520,.4,.2,0,250,'noise'])}
  if(t>=Iz.duration(c)){
   stop()
-  if(!fluid()&&Math.abs(Iz.read(c,t).x-target)<=.5)launchFX([730,.17,.09],[1095,.21,.09,.11])
+  if(!fluid()&&Math.abs(Iz.read(c,t).x-target)<=.5+1e-9)launchFX([730,.17,.09],[1095,.21,.09,.11])
  }
  paint()
  if(playing)raf=requestAnimationFrame(frame)
 }
 function play(){
  if(playing){stop();paint();return}
- if(t>=Iz.duration(c))prepare()
+ if(t>=Iz.duration(c)){prepare();previous()}
  if(!t){braked=false;releaseSound()}
  playing=true;stamp=null;paint();raf=requestAnimationFrame(frame)
 }
@@ -51,6 +51,7 @@ function paint(){
  const d=Iz.read(c,t),wet=fluid()
  const u=playing||t>0?0:(c.v-2)/6
  $('launcher').style.setProperty('--compressed',(92-47*u)+'%')
+ $('launcher').setAttribute('aria-label',playing?'Duraklat':d.end?'Tekrar bırak':t>0?'Sürdür':'Yaylı fırlatıcıyı sola çek veya dokunarak bırak')
  $('launchLabel').textContent=playing?'Duraklat':d.end?'Tekrar bırak':t>0?'Sürdür':'Yayı çek · '+fmt(c.v,1)+' m/s'
  $('distance').textContent=fmt(d.x)+' m';$('timer').textContent=fmt(t)+' s';$('speed').textContent=fmt(d.v)+' m/s'
  $('craft').style.left=pct(d.x);$('line').style.width=pct(d.x);$('time').value=Math.round(1000*t/Iz.duration(c))
@@ -69,7 +70,7 @@ function paint(){
  }
  else {
   const gap=d.x-target
-  text=Math.abs(gap)>.5&&Math.abs(gap)<.505?'Sınırın hemen dışında. Gösterge yuvarlandı.':Math.abs(gap)<=.5?'Hedefte durdun! Başka bir zeminde de deneyebilirsin.':gap>0?'Hedefi '+fmt(gap)+' m geçtin.':'Hedefe '+fmt(-gap)+' m kaldı.'
+  text=Math.abs(gap)>.5+1e-9&&Math.abs(gap)<.505?'Sınırın hemen dışında. Gösterge yuvarlandı.':Math.abs(gap)<=.5+1e-9?'Hedefte durdun! Başka bir zeminde de deneyebilirsin.':gap>0?'Hedefi '+fmt(gap)+' m geçtin.':'Hedefe '+fmt(-gap)+' m kaldı.'
  }
  if(c.pad!=null){
    if(!t&&!playing)text='Matın başlangıcı '+c.pad+' m · Uzunluğu '+(c.span??6)+' m. Matı sürükle.'
@@ -129,7 +130,7 @@ $('snow').onclick=()=>{if(fluid())change(()=>{c.m=0;c.w=1;prev=null})}
 $('tank').onclick=()=>{if(!fluid())change(()=>{c.m=3;delete c.pad;c.w=1;prev=null})}
 $('action').onclick=()=>{
  if(fluid())change(()=>c.w=3-c.w)
- else {snap();target=target>=39.5?5:flagPosition(target+5);update()}
+ else {snap();prepare();target=target>=39.5?5:flagPosition(target+5);update()}
 }
 $('reset').onclick=()=>change(()=>{c=Iz.start();prev=null;target=15})
 $('undo').onclick=()=>{if(undo.length){stop();({c,t,target,prev}=undo.pop());update()}}
@@ -139,12 +140,12 @@ $('slow').onclick=()=>{rate=rate===1 ? .5 : rate===.5 ? 2 : 1;$('slow').textCont
 let sliding=false
 $('v').oninput=()=>{if(!sliding){snap();prepare();sliding=true}c.v=Number($('v').value);update()}
 $('v').onchange=()=>sliding=false
-$('time').oninput=()=>{stop();t=Iz.duration(c)*Number($('time').value)/1000;paint()}
+$('time').oninput=()=>{stop();t=Iz.duration(c)*(Number($('time').value)/1000);braked=c.pad!=null&&Iz.read(c,t).x>=c.pad;paint()}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing){stop();paint()}})
 $('lane').onclick=ev=>{
  if(fluid()||drag||playing||ev.target.closest('button,#post'))return
  const r=$('lane').getBoundingClientRect()
- launchFX([540,.13,.11,0,112,'triangle']);snap();target=flagPosition(40*(ev.clientX-r.left)/r.width);update()
+ launchFX([540,.13,.11,0,112,'triangle']);snap();prepare();target=flagPosition(40*(ev.clientX-r.left)/r.width);update()
 }
 for(const id of ['flag','post','craft','launcher']){
  const e=$(id),moving=id==='craft'||id==='launcher'
@@ -158,7 +159,7 @@ for(const id of ['flag','post','craft','launcher']){
   if(drag.el!==e)return
   const dx=drag.x-ev.clientX,dy=drag.y-ev.clientY||0,r=$('lane').getBoundingClientRect()
   if(!drag.moved&&Math.max(Math.abs(dx),moving?Math.abs(dy):0)<5)return
-  if(!drag.moved){snap();drag.moved=true;if(moving)prepare();else stop()}
+  if(!drag.moved){snap();drag.moved=true;prepare()}
   if(moving){
    const span=Math.max(24,Math.min(84,drag.x-5))
    const ratio=Math.max(dx/span,dy/84,drag.x<40&&dx<=-5?-dx/84:0,dx>4&&ev.clientX<=4?1:0)
@@ -184,7 +185,7 @@ for(const id of ['flag','post','craft','launcher']){
 }
 $('flag').onkeydown=e=>{
  const dir={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1,Home:2-target,End:39.5-target}[e.key]
- if(dir!==undefined){e.preventDefault();snap();target=flagPosition(target+dir);update()}
+ if(dir!==undefined){e.preventDefault();snap();prepare();target=flagPosition(target+dir);update()}
 }
 $('padSpan').onclick=()=>change(()=>{c.span=({6:3,3:9,9:6})[c.span??6];c.pad=Math.min(c.pad,40-c.span)})
 $('mat').onclick=()=>change(()=>{if(c.pad!=null)delete c.pad;else c.pad=clamp(Math.round(Math.min(target-4,finish(c).x*.48)),0,40-(c.span??6))})
@@ -201,7 +202,7 @@ mat.onpointermove=e=>{
 mat.onpointerup=mat.onlostpointercapture=mat.onpointercancel=e=>{if(pull?.id===e.pointerId)pull=null}
 mat.onclick=e=>{if(!e.detail||!skipMat)change(()=>c.pad=(c.pad+1)%(41-(c.span??6)));skipMat=false}
 mat.onkeydown=e=>{
- const k={ArrowRight:1,ArrowLeft:-1,Home:-34,End:34}[e.key]
+ const k={ArrowRight:1,ArrowLeft:-1,Home:-c.pad,End:40-(c.span??6)-c.pad}[e.key]
  if(k){e.preventDefault();change(()=>c.pad=clamp(c.pad+k,0,40-(c.span??6)))}
 }
 function remember(){
@@ -226,7 +227,7 @@ function list(){
  $('notes').replaceChildren()
  for(const n of notes)$('notes').append(el('p',n))
  for(const l of legacy)$('notes').append(el('p',['Önceki araç deneyinden',l.params,l.observation,l.note].filter(Boolean).join('\n')))
- $('memory').textContent=persistent?'Notların bu tarayıcıda saklanır.':'Kayıtlar bu oturumda tutulur.'
+ $('memory').textContent=persistent?'Kaydettiğin izler burada saklanır. Kendi örneğini sınıf defterine yaz.':'Kayıtlar bu oturumda tutulur.'
 }
 for(const name of ['Fren yapıp durmak','Kutuyu zeminde itmek','Ayakkabıyla yürümek','Kayakta yavaşlamak']){
  const b=el('button',name);$('cards').append(b)

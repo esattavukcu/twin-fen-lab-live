@@ -93,10 +93,19 @@ function hintDefault(){
  if(!s.logs.length)return 'Hangi sıvı asit, hangisi baz? Mor lahanayı tüplere damlat.';
  return 'Önceki tüpü sakla ya da yeni bir test dene.'
 }
+function plans(c){return [c.plan,...Object.values(c.pending||{})].filter(Boolean)}
+function selectPlan(c,t){
+ if(c.plan?.t===t)return
+ const rest=c.pending??={}
+ if(c.plan)rest[c.plan.t]=c.plan
+ c.plan=rest[t]||null
+ delete rest[t]
+}
 function tubeMarkup(c,i){
- const r=c.read,p=c.plan||r?.plan,tag=p?(c.plan?'Tahmin':p.repeat?'Tekrar':'İlk fikrim')+' · '+[p.guess==='Henüz bilmiyorum'?'':p.guess,p.expect].filter(Boolean).join(' / '):'';if(c.id===-1)return btn('<span class="sample">'+ABC[i]+' · Boş tüp</span>'+glass(null).replace('class="liquid"','hidden class="liquid"')+'<span class="res empty">Örnek ekle</span>','aria-label="'+ABC[i]+' · Boş tüp" data-drag="slot" data-idx="'+i+'"','slot'+(s.idx===i?' active':''));
+ const r=c.read,p=r?r.plan:c.plan,tag=p?(!r?'Tahmin · '+tests[p.t]:p.repeat?'Tekrar':'İlk fikrim')+' · '+[p.guess==='Henüz bilmiyorum'?'':p.guess,p.expect].filter(Boolean).join(' / '):'';if(c.id===-1)return btn('<span class="sample">'+ABC[i]+' · Boş tüp</span>'+glass(null).replace('class="liquid"','hidden class="liquid"')+'<span class="res empty">Örnek ekle</span>','aria-label="'+ABC[i]+' · Boş tüp" data-drag="slot" data-idx="'+i+'"','slot'+(s.idx===i?' active':''));
  const text=r?'<span>'+tests[r.t]+'</span><strong>'+dot(r.c)+(isPaper(r.t)?'Uç · ':'')+r.c+'</strong>':'Taze örnek';
- let cap=ABC[i]+' · '+(r?desc(r):name(c.id)+' · Taze örnek');
+ let cap=ABC[i]+' · '+(r?desc(r):name(c.id)+' · Taze örnek')+(tag?' · '+tag:'')
+ for(const other of plans(c))if(other!==p)cap+=' · Bekleyen tahmin · '+tests[other.t]+' '+[other.guess,other.expect].filter(Boolean).join(' ')
  return btn('<span class="sample"><b>'+ABC[i]+'</b>'+photo(bottle(c.id))+name(c.id)+'</span>'+glass(r)+'<span class="res '+(!r?'empty':'')+'">'+text+'</span>'+(tag?'<span class="badge '+(p?'':'done')+'">'+tag+'</span>':''),
  'aria-label="'+cap+'" aria-pressed="'+(i===s.idx)+'" data-drag="slot" data-idx="'+i+'"','slot'+(i===s.idx?' active':''))
 }
@@ -148,14 +157,19 @@ function resetMode(m){
 }
 function freshRound(){
  const m=s.mode;
- if(s.logs.length||s.decisions.length||s.conclusion||s.changed||s.notes.why||s.tubes.some(c=>c.plan))db.older.unshift(copy(s));
+ if(s.logs.some(x=>!x.preset)||s.decisions.length||s.conclusion||s.changed||s.notes.why||s.tubes.some(c=>plans(c).length))db.older.unshift(copy(s));
  db.older.length=Math.min(30,db.older.length);
  db.states[m]=setup(m,s.seq+1);historyByMode[m]=[];$('sheet').close();resetMode(m);
 }
 function undo(){
  if(fabricMode()){undoFabric();return}if(busy||!historyNow().length)return;
  const logs=s.logs.slice(),decisions=s.decisions.slice(),notes=s.notes,conclusion=s.conclusion,changed=s.changed;
- s=historyNow().pop();db.states[s.mode]=s;Object.assign(s,{logs,decisions,notes,conclusion,changed});
+ s=historyNow().pop();db.states[s.mode]=s;Object.assign(s,{logs,decisions,notes,conclusion,changed})
+ for(const c of s.tubes){
+   const done=p=>p?.planId&&logs.some(x=>x.plan?.planId===p.planId)
+   if(done(c.plan))c.plan=null
+   for(const t in c.pending)if(done(c.pending[t]))delete c.pending[t]
+ }
  clearChoice();update();say('Tezgâh geri alındı. Yaptığın gözlemler defterde duruyor.')
 }
 function open(title,html){
@@ -195,7 +209,7 @@ function note(hz){
 }
 async function run(i,t,dipped=false){
  if(busy)return;
- let c=s.tubes[i],a=c.plan?.t===t?c.plan:null;if(c.id===-1){say('Boş tüpe önce raftan bir örnek bırak.');return}if(a)a.repeat=s.logs.some(x=>x.id===c.id&&x.t===t);
+ let c=s.tubes[i],a=plans(c).find(p=>p.t===t)||null;if(c.id===-1){say('Boş tüpe önce raftan bir örnek bırak.');return}if(a){a.repeat=s.logs.some(x=>x.id===c.id&&x.t===t);a.planId??=Date.now()+"-"+Math.random()}
  remember();busy=true;clearChoice();s.idx=i;
  const r={id:c.id,i,t,c:results[real(c.id)][t],plan:a};
  try{
@@ -223,13 +237,16 @@ async function run(i,t,dipped=false){
    await motion(liquid,[{backgroundColor:'#d7eaf693'},{backgroundColor:color[r.c]}],850)
   }
  }
- c.read=r;if(a)c.plan=null;s.logs.push(r);
+ c.read=r;if(a){if(c.plan===a)c.plan=null;else delete c.pending[t]}s.logs.push(r);
  }finally{busy=false;update()}
  say(feedback(r));focusSlot(i)
 }
 function focusSlot(i){all('.slot')[i].focus({preventScroll:true})}
-async function pour(i,id){
- if(busy)return;remember();clearChoice();s.idx=i;s.tubes[i]=blank(id);busy=true;update();
+async function pour(i,id,confirmed=false){
+ if(busy)return
+ const old=s.tubes[i],same=old.id===id
+ if(!same&&!confirmed&&plans(old).length)return ask('Örnek değişsin mi?','Bu tüpteki bekleyen tahminler silinecek.','Örneği değiştir',()=>pour(i,id,true))
+ remember();clearChoice();s.idx=i;s.tubes[i]=same?{...old,read:null}:blank(id);busy=true;update();
  const g=all('.slot .glass')[i],liquid=g.querySelector('.liquid');
  g.closest('.slot').classList.add('track');const vial=document.createElement('img');vial.src=pics.g2;vial.className='pipette';g.append(vial);
  try{
@@ -328,7 +345,12 @@ function freshMenu(){
  const i=s.idx,c=s.tubes[i];if(c.id<0){say('Tüpe bir şişe sürükle.');return}
  open('Taze örnek','<p>Seçili tüp <b>'+ABC[i]+' · '+name(c.id)+'</b>. Her test için ayrı, temiz bir tüp kullanılır. Eski sonuçlar defterde kalır.</p><div class="row">'+btn('Yalnız '+ABC[i]+' tüpünü yenile','id="newOne"')+btn('Tümüne paylaştır','id="triplicate"','primary')+'</div><h3>Tüpün yerini değiştir</h3><div class="row">'+s.tubes.map((v,j)=>i!==j?btn(ABC[j]+' ile değiştir','data-switch="'+j+'"'):'').join('')+'</div>'+btn('Yeni tur başlat','id="newRound"'));
  $('newOne').onclick=()=>{close();pour(i,c.id)};
- $('triplicate').onclick=()=>{close();remember();s.tubes=s.tubes.map(()=>blank(c.id));update();say('Her tüpte '+name(c.id)+' var. Ayıraçları karşılaştırabilirsin.')};
+ $('triplicate').onclick=()=>{
+  close()
+  function fill(){remember();s.tubes=s.tubes.map(old=>old.id===c.id?{...old,read:null}:blank(c.id));update();say('Her tüpte '+name(c.id)+' var. Ayıraçları karşılaştırabilirsin.')}
+  if(s.tubes.some(old=>old.id!==c.id&&plans(old).length))ask('Örnekler değişsin mi?','Değişen örneklerin bekleyen tahminleri silinecek.','Devam et',fill)
+  else fill()
+ };
  all('[data-switch]').forEach(b=>b.onclick=()=>{close();swap(i,+b.dataset.switch)});
  $('newRound').onclick=requestReset
 }
@@ -350,11 +372,22 @@ const responses=t=>['Renk seçmedim',...new Set(results.map(r=>r[t]))];
 function groupButtons(i,k){return guesses.slice(1,4).map((g,j)=>btn(g,'data-bottle="'+i+'" data-answer="'+(j+1)+'" aria-pressed="'+(k===j+1)+'"',k===j+1?'selected':'')).join('')}
 function prediction(i,t){
  const j=t??0
- open('Tahminim','<p>'+tests[j]+' ile ne görmeyi bekliyorsun?</p>'+s.tubes.map((c,k)=>c.id<0?'':'<section class="choice87"><b>'+ABC[k]+' · '+name(c.id)+'</b>'+groupButtons(k,guesses.indexOf(c.plan?.guess))+'</section>').join('')+btn('Tezgâha dön','id="return87"','primary'))
- $('return87').onclick=close
+ for(const c of s.tubes)selectPlan(c,j)
+ open('Tahminim','<p>'+tests[j]+' ile ne görmeyi bekliyorsun?</p>'+s.tubes.map((c,k)=>c.id<0?'':'<section class="choice87"><b>'+ABC[k]+' · '+name(c.id)+'</b>'+groupButtons(k,c.plan?.t===j?guesses.indexOf(c.plan.guess):-1)+'<label>Beklediğim renk <select data-expect="'+k+'"><option value="">Seç</option>'+[...new Set(results.map(r=>r[j]))].sort().map(x=>'<option '+(c.plan?.t===j&&c.plan.expect===x?'selected':'')+'>'+x+'</option>').join('')+'</select></label><label>İlk fikrim ve gerekçem<textarea data-idea="'+k+'" maxlength="360">'+esc(c.plan?.t===j?c.plan.why||'':'')+'</textarea></label></section>').join('')+btn('Tezgâha dön','id="return87"','primary'))
+ $('return87').onclick=()=>{close();update()}
+ all('[data-idea]').forEach(field=>field.oninput=()=>{
+  const k=+field.dataset.idea,c=s.tubes[k]
+  if(c.plan?.t!==j)c.plan={t:j,repeat:s.logs.some(r=>r.id===c.id&&r.t===j),guess:guesses[0],expect:''}
+  c.plan.why=field.value;s.idx=k;armed={kind:'tool',idx:j};save()
+ })
+ all('[data-expect]').forEach(field=>field.onchange=()=>{
+  remember();const k=+field.dataset.expect,c=s.tubes[k]
+  c.plan={t:j,repeat:s.logs.some(r=>r.id===c.id&&r.t===j),guess:c.plan?.t===j?c.plan.guess:guesses[0],expect:field.value,why:c.plan?.t===j?c.plan.why||'':''}
+  s.idx=k;armed={kind:'tool',idx:j};update();save()
+ })
  all('[data-bottle]').forEach(b=>b.onclick=()=>{
   remember();const k=+b.dataset.bottle,c=s.tubes[k]
-  c.plan=c.plan?.guess===guesses[b.dataset.answer]?null:{t:j,repeat:s.logs.some(r=>r.id===c.id&&r.t===j),guess:guesses[b.dataset.answer],expect:'',why:''}
+  c.plan=c.plan?.t===j&&c.plan.guess===guesses[b.dataset.answer]&&!c.plan.expect&&!c.plan.why?null:{t:j,repeat:s.logs.some(r=>r.id===c.id&&r.t===j),guess:guesses[b.dataset.answer],expect:c.plan?.t===j?c.plan.expect:'',why:c.plan?.t===j?c.plan.why||'':''}
   s.idx=k;armed={kind:'tool',idx:j};update();save()
   b.parentElement.querySelectorAll('button').forEach(x=>{const on=x===b&&!!c.plan;x.classList.toggle('selected',on);x.setAttribute('aria-pressed',on)})
  })
@@ -381,7 +414,7 @@ function verdict(id,g){
 function review(){open('Kanıtlar · '+names[s.mode],table(s.logs)+btn('Tezgâha dön','id="backLab"'));$('backLab').onclick=close}
 function newSet(ids){
  if(s.mode!==2)return;
- if(s.logs.length||s.tubes.some(x=>x.plan))db.older.unshift(copy(s));
+ if(s.logs.length||s.tubes.some(x=>plans(x).length))db.older.unshift(copy(s));
  db.older.length=Math.min(30,db.older.length);
  const fresh=setup(2,s.seq+1);fresh.secret=ids.slice();fresh.custom=true;
  db.states[2]=s=fresh;historyByMode[2]=[];close();resetMode(2);
@@ -438,7 +471,11 @@ function showLabels(){
 }
 
 function report(r){
- return '<h3>'+names[r.mode]+' · Tur '+r.seq+'</h3>'+table(r.logs)+
+ const pending=(r.tubes||[]).map((c,i)=>plans(c).map(p=>{
+   if(!p||c.id<0)return ''
+   return '<p>'+ABC[i]+' · '+esc(name(c.id))+' · '+esc(tests[p.t]||'')+' · '+esc([p.guess,p.expect,p.why].filter(Boolean).join(' / '))+'</p>'
+ }).join('')).join('')
+ return '<h3>'+names[r.mode]+' · Tur '+r.seq+'</h3>'+(pending?'<h4>Henüz sınamadım</h4>'+pending:'')+table(r.logs)+
  (r.conclusion?'<div class="callout">'+esc(r.conclusion)+'\n'+esc(r.changed)+'</div>':r.changed?'<p>'+esc(r.changed)+'</p>':'')+
  (r.decisions.length?'<details><summary>Çıkarımlarım ('+r.decisions.length+')</summary>'+r.decisions.slice().reverse().map(d=>'<div class="record">'+name(d.id)+' · '+esc(d.g)+'<p>'+d.count+' gözlem sonrası · '+esc(d.why)+'</p><p>'+esc(d.review)+'</p><p>'+esc(d.val)+'</p></div>').join('')+'</details>':'')+records(r)
 }
@@ -453,7 +490,7 @@ function journal(){
  $('goEvidence').onclick=review
 }
 const limits="Renkler yaklaşık ve yalnız bu sanal sulu örnekler için geçerli. Oda sıcaklığında saf su ile saf sodyum klorür çözeltisi nötr kabul edilir. Şampuan A asidik, B nötr seçilmiştir. Karbonat çözeltisi örneği hafif bazik, sabun ve çamaşır sodası çözeltileri daha baziktir. Turnusolun ara tonu tek başına sınıfı belirlemez. Fenolftalein hafif bazda renksiz kalabilir. Formül, derişim ve özüt rengi etkiler. Sıvılar berrak gösterilir. Kesin pH ve madde kimliği çıkarılamaz. Her test ayrı tüpte yapılır. Kumaştaki son iz önceki izin üzerine çizilir, karışım modellenmez.";
-const lesson={"id":"ayirac","title":"Renk Dedektifi","name":"Ayıraçlarla asit ve bazları belirleme","code":"FB.8.5.6","minutes":8,"lead":"İki tüp de pembe. Aynı ayıraçla tekrar dene, sonra arkadaşına gizemli şişeler hazırla.","question":"Aynı renk her ayıraçta aynı anlama gelir mi?","goal":"Günlük örneklerle ilgili bir fikir kur, gözlemini karşılaştır ve yeni bir örnekte tahminini sına.","steps":["2 dk · Serbest deneyde “Berrak bir sıvı nötrdür” iddiasını tartışın. Bir taze örnek ve ayıraç seçin. Tahminim ile türü ve rengi kaydedin. Aynı ayıracı saf suyla karşılaştırın.","3 dk · İki pembe düzeneğinde ilk gözlemleri saklayın. Aynı ayıracı sirke ve sabun çözeltisinde deneyin. Kanıtlar’da iddia ile gözlemi ayırın. Hangi kanıt ilk fikri değiştirir?","3 dk · Gizemli şişelerde bir öğrenci üç örnek hazırlasın. Diğeri türü tahmin etsin, tek bir testi üçünde de denesin. Sonuçlar aynıysa yeni bir test seçsin. Kararını ve neyi kesin bilemediğini açıklasın."],"evidence":"Kanıtlar bölümünde öğrencinin ilk fikrini, neyi gözlediğini, henüz sınamadığı iddiayı ve fikrini hangi veriyle değiştirdiğini dinle. Defterim bölümünde gözlemleri tur tur karşılaştır.","mis":"Aynı pembe, farklı ayıraçlarda farklı anlama gelebilir. Mavi turnusolun değişmemesi tek başına baz kanıtı değildir. Fenolftalein renksiz kaldığında kesin olarak asit denemez.","kit":"Sanal laboratuvar, ayrı tüpler, dokuz sulu örnek, dört ayıraç ve mor lahana özütlü tişört. Gerçek maddeleri karıştırmayın, koklamayın veya tatmayın.","activity":["Ek deney · Önceki bir gözleme dayanarak mor lahana özütlü kumaşta limon suyunun bırakacağı rengi tahmin et.","Tişört sekmesinde damlat ve desen çiz. Aynı tonu bırakan iki farklı örnek bul. Bu iki maddenin aynı olduğunu söyleyebilir misin?","İki şampuanı ya da su örneklerini tezgâhta ayır. Az önceki çıkarımın her örnek için geçerli mi?"],"result":"Öğrenci yeni örnek için tahminini gerekçelendirir, gözlemini yorumundan ayırır ve kanıtın sınırını söyler.","caption":"Etiketsiz bir sıvı. Sanal örnek için bir ayıraç seç ve renk değişimini karşılaştır. Önce tahminini yaz. Sonra bir koşulu değiştir. Tek bir renk her ayıraçta aynı anlama mı gelir?","proof":[["FB.8.5.6 a","Önerme kur","Bir günlük madde için ön bilgini ve ilk fikrini Tahminim bölümüne yaz."],["FB.8.5.6 b","Önermeleri karşılaştır","“Berrak olan her şey nötrdür” iddiasını, sirke ve suyun aynı ayıraçla verdiği gözlemlerle karşılaştır."],["FB.8.5.6 c","Veriden çıkarım yap","Ayıracı sabit tutarak taze örnekleri karşılaştır."],["FB.8.5.6 ç","Yeni bir durum tahmin et","Daha önce denemediğin madde için testten önce renk tahmini kaydet."],["FB.8.5.6 d","Geçerliği sorgula","Yeni gözlem ilk fikrini destekliyor mu? Başka hangi açıklama kaldı?"]],"science":"Renkler yaklaşık ve yalnız bu sanal sulu örnekler için geçerli. Oda sıcaklığında saf su ile saf sodyum klorür çözeltisi nötr kabul edilir. Şampuan A asidik, B nötr seçilmiştir. Karbonat çözeltisi örneği hafif bazik, sabun ve çamaşır sodası çözeltileri daha baziktir. Turnusolun ara tonu tek başına sınıfı belirlemez. Fenolftalein hafif bazda renksiz kalabilir. Formül, derişim ve özüt rengi etkiler. Sıvılar berrak gösterilir. Kesin pH ve madde kimliği çıkarılamaz. Her test ayrı tüpte yapılır. Kumaştaki son iz önceki izin üzerine çizilir, karışım modellenmez.","reference":"https://tymm.meb.gov.tr/fen-bilimleri-dersi/unite/439"};
+const lesson={"id":"ayirac","title":"Renk Dedektifi","name":"Ayıraçlarla asit ve bazları belirleme","code":"FB.8.5.6","minutes":8,"lead":"İki tüp de pembe. Aynı ayıraçla tekrar dene, sonra arkadaşına gizemli şişeler hazırla.","question":"Aynı renk her ayıraçta aynı anlama gelir mi?","goal":"Günlük örneklerle ilgili bir fikir kur, gözlemini karşılaştır ve yeni bir örnekte tahminini sına.","steps":["2 dk · Serbest deneyde “Berrak bir sıvı nötrdür” iddiasını tartışın. Bir taze örnek ve ayıraç seçin. Tahminim ile türü ve rengi kaydedin. Aynı ayıracı ayrı bir tüpte saf suya da ekleyin. İki tüpteki renkleri karşılaştırın.","3 dk · İki pembe düzeneğinde ilk gözlemleri saklayın. Aynı ayıracı sirke ve sabun çözeltisinde deneyin. Kanıtlar’da iddia ile gözlemi ayırın. Hangi kanıt ilk fikri değiştirir?","3 dk · Gizemli şişelerde bir öğrenci üç örnek hazırlasın. Diğeri türü tahmin etsin, tek bir testi üçünde de denesin. Sonuçlar aynıysa yeni bir test seçsin. Kararını ve neyi kesin bilemediğini açıklasın."],"evidence":"Kanıtlar bölümünde öğrencinin ilk fikrini, neyi gözlediğini, henüz sınamadığı iddiayı ve fikrini hangi veriyle değiştirdiğini dinle. Defterim bölümünde gözlemleri tur tur karşılaştır.","mis":"Aynı pembe, farklı ayıraçlarda farklı anlama gelebilir. Mavi turnusolun değişmemesi tek başına baz kanıtı değildir. Fenolftalein renksiz kaldığında kesin olarak asit denemez.","kit":"Sanal laboratuvar, ayrı tüpler, dokuz sulu örnek, dört ayıraç ve mor lahana özütlü tişört. Gerçek maddeleri karıştırmayın, koklamayın veya tatmayın.","activity":["Ek deney · Önceki bir gözleme dayanarak mor lahana özütlü kumaşta limon suyunun bırakacağı rengi tahmin et.","Tişört sekmesinde damlat ve desen çiz. Aynı tonu bırakan iki farklı örnek bul. Bu iki maddenin aynı olduğunu söyleyebilir misin?","İki şampuanı ayırmayı dene. Saf su ile tuzlu su için aynı testler yeterli mi? Az önceki çıkarımın her örnek için geçerli mi?"],"result":"Öğrenci yeni örnek için tahminini gerekçelendirir, gözlemini yorumundan ayırır ve kanıtın sınırını söyler.","caption":"Etiketsiz bir sıvı. Sanal örnek için bir ayıraç seç ve renk değişimini karşılaştır. Önce tahminini yaz. Sonra bir koşulu değiştir. Tek bir renk her ayıraçta aynı anlama mı gelir?","proof":[["FB.8.5.6 a","Önerme kur","Bir günlük madde için ön bilgini ve ilk fikrini Tahminim bölümüne yaz."],["FB.8.5.6 b","Önermeleri karşılaştır","“Berrak olan her şey nötrdür” iddiasını, sirke ve suyun aynı ayıraçla verdiği gözlemlerle karşılaştır."],["FB.8.5.6 c","Veriden çıkarım yap","Ayıracı sabit tutarak taze örnekleri karşılaştır."],["FB.8.5.6 ç","Yeni bir durum tahmin et","Daha önce denemediğin madde için testten önce renk tahmini kaydet."],["FB.8.5.6 d","Geçerliği sorgula","Yeni gözlem ilk fikrini destekliyor mu? Başka hangi açıklama kaldı?"]],"science":"Renkler yaklaşık ve yalnız bu sanal sulu örnekler için geçerli. Oda sıcaklığında saf su ile saf sodyum klorür çözeltisi nötr kabul edilir. Şampuan A asidik, B nötr seçilmiştir. Karbonat çözeltisi örneği hafif bazik, sabun ve çamaşır sodası çözeltileri daha baziktir. Turnusolun ara tonu tek başına sınıfı belirlemez. Fenolftalein hafif bazda renksiz kalabilir. Formül, derişim ve özüt rengi etkiler. Sıvılar berrak gösterilir. Kesin pH ve madde kimliği çıkarılamaz. Her test ayrı tüpte yapılır. Kumaştaki son iz önceki izin üzerine çizilir, karışım modellenmez.","reference":"https://tymm.meb.gov.tr/fen-bilimleri-dersi/unite/439"};
 function colorChart(back){
  open('Renk rehberi','<p>Bu tezgâhtaki gözlemler için genel karşılaştırma. Mor lahana özütü yakın tonlar verebilir.</p><table><tr><th>Ayıraç</th><th>Asit</th><th>Nötr</th><th>Baz</th></tr>'+[['Pembe veya mor','Mor','Mavi, mavi-yeşil veya yeşil'],['Kırmızı','Mavi','Mavi veya morumsu'],['Kırmızı','Kırmızı','Mavi veya morumsu'],['Renksiz','Renksiz','Pembe veya renksiz']].map((r,i)=>'<tr><td>'+tests[i]+'</td>'+r.map(v=>'<td>'+(color[v]?sw(v):v)+'</td>').join('')+'</tr>').join('')+'</table><p>'+limits+'</p><p>Gerçek çözeltilerde, özellikle nötre yakın koşullarda, turnusolun ara tonları olabilir. Fenolftalein zayıf bazik koşullarda da renksiz kalabilir. Renk tek başına kesin pH veya madde kimliği vermez.</p>'+btn('Geri dön','id="goBack"'));
  $('goBack').onclick=back
@@ -486,7 +523,7 @@ function renderFabric(){
  ctx.globalCompositeOperation='source-atop';ctx.fillStyle='#9562d666';ctx.fillRect(0,0,800,720);
  for(const ln of fab.lines){
   const c=color[results[ln.id][0]];
-  ctx.beginPath();ctx.lineWidth=ln.w*2;ctx.strokeStyle=c+'bf';ctx.lineJoin='round';ctx.lineCap='round';
+  ctx.beginPath();ctx.lineWidth=ln.w*2;ctx.strokeStyle=c;ctx.lineJoin='round';ctx.lineCap='round';
   ln.pts.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));if(ln.pts.length===1)ctx.lineTo(ln.pts[0][0]+.2,ln.pts[0][1]);ctx.stroke()
  }
  ctx.globalCompositeOperation='source-atop';ctx.globalAlpha=.28;ctx.drawImage(mask,0,0);ctx.globalAlpha=1;
@@ -531,7 +568,7 @@ $('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exi
 $('special').onclick=()=>s.mode===1?twoPink():drawMystery();
 $('stash').onclick=()=>pin(s.idx);
 $('fresh').onclick=freshMenu;$('predict').onclick=()=>prediction(s.idx,armed?.kind==='tool'?armed.idx:undefined);
-$('book').onclick=()=>fabricMode()?fabricNotes():journal;$('evidence').onclick=review;
+$('book').onclick=()=>fabricMode()?fabricNotes():journal();$('evidence').onclick=review;
 all('[data-mode]').forEach(b=>b.onclick=()=>resetMode(+b.dataset.mode));
 for(const id of ['g1','g2']){const preload=new Image();preload.src=pics[id]}
 $('make').onclick=prepare;

@@ -31,7 +31,7 @@ function render(){
  $('pathway').textContent=solution?'İzi kaldır':'Geçeni bul'
  const msg=(bulb?'Seçili ışın':'Demet')+(t.i===4?' ekrana ulaştı.':' '+('ABC'[t.i-1])+' kartında durdu.')+(bulb?(pass?' Ekranda ışık var.':' Ekran karanlık.'):'')
  const guide=solution?' Pembe ışın geçiyor.':pen?(traces.length?' Turkuaz çizimini karşılaştır.':' Yön çizmek için sahneye dokun.'):''
- const hit=show&&target!==null&&t.i===4&&Math.abs(k-target)<=3
+ const ringRadius=17,hit=show&&target!==null&&t.i===4&&4*Math.abs(k-target)<=ringRadius
  $('relay').textContent=target===null?'Işığı yakala':'Hedefi kaldır'
  $('status').textContent=!show&&!solution?(pen?'Işının biteceği yere dokun. Sonra karşılaştır.':'Işık ekrana ulaşır mı?'):target===null?msg+guide:hit?'Tam isabet! Bir kartı kaydır. Işık hâlâ geçiyor mu?':pen?msg+guide:'Turkuaz hedefe yönel. Kartları kaydırarak yolu aç. '+msg
  for(let [id,b] of Object.entries({torch:!bulb,point:bulb,hole:r===20,sketch:pen,show}))$(id).setAttribute('aria-pressed',String(b))
@@ -55,15 +55,15 @@ function render(){
  }
  solid(1080,18,22,464,['#fffcf0','#acc5cc','#8098ab'])
  label('Ekran',1061,496)
- if(target!==null){c.strokeStyle=hit?gold:mint;c.lineWidth=4;c.beginPath();c.arc(1080,250-4*target,17,0,Math.PI*2);c.stroke();line(1044,250-4*target,1060,250-4*target,mint,3)}
+ if(target!==null){c.strokeStyle=hit?gold:mint;c.lineWidth=4;c.beginPath();c.arc(1080,250-4*target,ringRadius,0,Math.PI*2);c.stroke();line(1044,250-4*target,1060,250-4*target,mint,3)}
  if(bulb){
  if(show){
- c.save();c.beginPath();c.rect(0,42,1080,402);c.clip()
+ c.save();c.beginPath();c.rect(0,18,1080,464);c.clip()
  for(let n=0;n<48;n++){const [x,y]=Tunnel.ray(h,r,n*Math.PI/24);vector(x,y,'#ffe29580',1.55)}
  if(win)for(let f of [.02,.5,.98])vector(1080,250-4*(win[0]+(win[1]-win[0])*f),'#fff4ba9c',1.8)
  c.restore()
  }
- if(pass&&(show||solution)){c.fillStyle='#fff49f';c.fillRect(1080,250-4*win[1],20,4*(win[1]-win[0]));glow(1086,250-2*(win[0]+win[1]),29,'#ffdc59')}
+ if(pass&&(show||solution)){c.save();c.beginPath();c.rect(1080,18,22,464);c.clip();c.fillStyle='#fff49f';c.fillRect(1080,250-4*win[1],20,4*(win[1]-win[0]));glow(1086,250-2*(win[0]+win[1]),29,'#ffdc59');c.restore()}
  if(show||solution)glow(200,250,41,'#ffbc47')
  }else{
  c.save();c.translate(200,250);c.rotate(Math.atan2(-k,220))

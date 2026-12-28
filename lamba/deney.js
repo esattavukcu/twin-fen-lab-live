@@ -194,8 +194,8 @@ function secret(op){
  }
  if(op==='hide'&&!Masa.complete(s.draft))return toast('Önce ampulü yak.')
  commit();s.attempt=''
- if(op==='make'){s.draft=Masa.clone(Masa.complete(b)?b:Masa.make());s.phase='make';s.pick=0}
- if(op==='cancel'){s.phase='hidden';s.pick=1}
+ if(op==='make'){s.resume={phase:s.phase,pick:s.pick};s.draft=Masa.clone(Masa.complete(b)?b:Masa.make());s.phase='make';s.pick=0}
+ if(op==='cancel'){Object.assign(s,s.resume||{phase:'shown',pick:1});delete s.resume}
  if(op==='hide'||op==='random'){
   const pool=[]
   for(let n=1;n<=3;n++)for(let k=1;k<=3;k++)if(n!==k&&Masa.compare(Masa.make(n,k),a))pool.push(Masa.make(n,k))
@@ -268,7 +268,7 @@ document.addEventListener('click',e=>{
  if(k==='remove87'){notes=[];store();panel.close();render();return}
  if(k==='copy'){commit();s.pair[1]=Masa.clone(s.pair[0]);s.pick=1;render();Ses.play('clip');return}
 
- if(k.startsWith('load')){commit();s=Masa.clone(notes[+k.slice(4)].st);panel.close();render();Ses.play('clip');return}
+ if(k.startsWith('load')){toast('');commit();s=Masa.clone(notes[+k.slice(4)].st);panel.close();render();Ses.play('clip');return}
  if(k.startsWith('del')){notes.splice(+k.slice(3),1);store();notebook();render();return}
  secret(k)
 })

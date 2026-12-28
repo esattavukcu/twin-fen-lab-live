@@ -66,7 +66,7 @@ const Sahne=(()=>{
    const [x,y]=hidden?[W*.5,usable*.722]:pos('l'+j,cx,.718,cx-drift,cx+drift,.674,.746)
    const th=lw*(full?1.109:.917), t=y-th*(full?.5:.405)
    const lit=full&&P>0, g=lw*(1.48+level*.77), intensity=lit?clamp(.065+.54*level,0,1):0
-   if(lit)body.push(`<div class="lampLight" style="${box(x-g/2,t+th*.255-g/2,g,g)}opacity:${clamp((night?.85:.79)*level,0,1)}"></div>`)
+   if(lit)body.push(`<div class="lampLight" style="${box(x-g/2,t+th*.255-g/2,g,g)}opacity:${clamp((.79)*level,0,1)}"></div>`)
    add('l'+j,(j+1)+'. '+(full?'ampulü sök':'duya ampul tak'),full?'takili':'duy',x-lw/2,t,lw,th,lit?'<i class="glass"></i><svg class="filament" viewBox="0 0 40 12"><path d="M1 2 L5 8 8 3 11 9 14 4 17 10 20 5 23 10 26 4 29 9 32 3 35 8 39 2"/></svg><i class="lightCore"></i>':'',false,lit?'glowing':'',
     `--shade:${clamp(.52+level*.48,.54,1)};--heat:${clamp(level*.44,0,1)};--lit:${intensity};--hot:${lit?Math.min(1,.33+level*.9):0};--spread:${lw*(.055+.159*level)}px;--bloom:${lw*.064*level}px;`)
    low.push([[x-lw*.362,y],[x+lw*.362,y]])

@@ -11,7 +11,9 @@ if(Array.isArray(old))for(const item of old){
  }
  if(s)rows.push({circuit:s,plan:String(item.plan||item.note||''),probe:item.probe||{},origin:item.origin})
 }
-let plan=String(load(2,'')),draft=String(load(3,''))
+let plan=String(load(2,''))
+const initialDraft=load(3,{}),comments=initialDraft&&typeof initialDraft==='object'?initialDraft:{legacy:initialDraft}
+const draftKey=()=>chosen.map(i=>rows.length-i).sort((a,b)=>a-b).join('-')||'plan'
 function show(heading,html){
  $('heading').textContent=heading;$('paper').innerHTML=html
  $('modal').showModal();$('modal').scrollTop=0
@@ -50,11 +52,12 @@ function record(){
  if(!r.ok)return say('Gözlemin defterde. Karşılaştırma için tüm ampuller takılıyken de ölç.','Defterim',openBook)
  const match=rows.findIndex(({circuit:b},i)=>i&&read(b).ok&&s.n===b.n&&r.m===b.inPlace.length&&read(b).type!==r.type)
  if(match>0){chosen=[0,match];return say('Aynı pil ve ampul sayısıyla iki bağlantı da hazır.','Karşılaştır',openBook)}
- if(wire())return say('Çizimin ve ölçümün kaydedildi. Şimdi diğer bağlantıyı kur.','Defterim',openBook)
+ if(wire())return say((Object.keys(batch[0].probe||{}).length?'Devren ve ışıkölçer örneğin':'Devren ve hesaplanan değerler')+' kaydedildi. Şimdi diğer bağlantıyı kur.','Defterim',openBook)
  say('Ölçüm defterde. Pil ve ampul sayısını değiştirmeden yeniden dene.',r.type?'Seri bağla':'Paralel bağla',()=>way(1-r.type))
 }
 $('save').onclick=record
 function review(){
+ if($('resultK'))$('resultK').value=comments[draftKey()]||''
  const node=$('compare');if(!node)return
  all('[data-select]').forEach(el=>press(el,chosen.includes(+el.dataset.select)))
  node.textContent=chosen.length===2?Ag.compare(...chosen.map(i=>rows[i].circuit)):'Numarasına dokunarak bir ölçüm daha seç.'
@@ -64,7 +67,7 @@ function review(){
   const fig=document.createElement('figure')
   fig.innerHTML=Scene.mini(s)
   const caption=document.createElement('figcaption')
-  caption.textContent=`#${rows.length-i} · ${r.label} · ${s.n} pil · ${r.m} duy`
+  caption.textContent=`#${rows.length-i} · ${r.label} · ${s.n} pil · ${r.m} duy, ${s.inPlace.filter(Boolean).length} takılı ampul`
   fig.prepend(caption);$('diagrams').append(fig)
   if(row.plan){const p=document.createElement('p');p.textContent='#'+(rows.length-i)+' · '+row.plan;node.append(p)}
  }
@@ -88,15 +91,21 @@ function openBook(){
  return `<tr><td><button data-select="${i}" aria-label="Ölçüm ${rows.length-i} seç">${rows.length-i}</button></td><td>${r.label}<small>${stateText}</small></td><td>${c.n}</td>${vals}<td><button data-load="${i}" aria-label="Ölçüm ${rows.length-i} düzeneğini kur">Kur</button></td></tr>`
  }).join('')}</tbody></table></div><div id="diagrams"></div><div id="compare" role="status"></div>
  <p>Aynı sayıda pil ve ampul kullandın mı?</p>`}
- <div id="answers"></div>`)
+ <label>Planım ve tahminim <textarea id="predictionK"></textarea></label> <label>Ölçümlerden ne öğrendim? <textarea id="resultK"></textarea></label><div id="answers"></div>`)
  const memory=()=>$('storage').textContent=stored?'Bu tarayıcıya kaydedilir.':'Bu oturumda saklanır.'
  $('return').onclick=hide
  memory();showNotes()
+ const p=$('predictionK'),d=$('resultK')
+ p.value=plan;d.value=comments[draftKey()]||''
+ if(comments.legacy){
+  const old=document.createElement('p');old.textContent='Önceki notum · '+comments.legacy;d.parentElement.after(old)
+ }
+ p.oninput=()=>{put(2,plan=p.value);memory()};d.oninput=()=>{comments[draftKey()]=d.value;put(3,comments);memory()}
  if(!rows.length)return
  all('[data-load]').forEach(el=>el.onclick=()=>{
   const row=rows[+el.dataset.load];hide();dropTools()
   change(()=>{
-   if(storm()){state.sides=state.experiment;state.idx=state.previous;delete state.experiment;delete state.previous}
+   if(storm()){state.sides=state.experiment;delete state.oldSamples;samples=[{},{}];state.idx=state.previous;delete state.experiment;delete state.previous}
    state.sides[state.idx]=clone(row.circuit);state.broken=-1
    state.mode=read(circuit()).complete?'bench':'wire'
   },'wire')

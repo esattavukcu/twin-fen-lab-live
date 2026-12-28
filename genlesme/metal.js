@@ -93,10 +93,10 @@ function ui(){
  g('take').disabled=!done;txt('count',rows.length)
  txt('numbers',done?numbers(s,rail,true):'')
  g('zoom').disabled=!done
- g('holeGuess').hidden=rail||done
+ g('holeQ').hidden=g('holeGuess').hidden=rail||done
  for(const btn of g('holeGuess').children){
   btn.setAttribute('aria-pressed',g('idea').value===btn.textContent)
-  btn.onclick=()=>{g('idea').value=btn.textContent;ui()}
+  btn.disabled=!!raf||done;btn.onclick=()=>{if(raf||done)return;g('idea').value=btn.textContent;ui()}
  }
  if(done&&!rail){
   const m=Halka.ring(s)
@@ -109,7 +109,12 @@ function ui(){
   feedback=result+' · '+(choice?(match?'Tahmininle uyumlu. ':'Tahmininden farklı. '):'')+explanation+(!rail&&s.t===20&&s.ball===20?' Yalnız halkayı 100 °C’ye getirip tekrar dene.':'')
  }
  if(hunt)feedback=(choice?(choice===answer(s,false)?'Tahminin tuttu. ':'Tekrar düşün. '):'')+hunt
- txt('result',feedback);txt('run',raf?'Durdur':done?'Yeniden dene':rail?'Boşluğu ölç':'Küreyi bırak')
+ if(done&&!rail){
+   const expected=s.t>20?'Delik büyür':s.t<20?'Delik küçülür':'Değişmez'
+   const said=g('idea').value
+   feedback='Geçiş · '+feedback+' Delik (20 °C’ye göre) · '+expected+'. '+(said?said===expected?'Delik tahminin doğru.':'Delik tahminin farklıydı.':'')
+  }
+  txt('result',feedback);txt('run',raf?'Durdur':done?'Yeniden dene':rail?'Boşluğu ölç':'Küreyi bırak')
  g('idea').disabled=done||!!raf
 }
 function setup(clear=true){
@@ -155,7 +160,7 @@ function show(){
   const a=row.s,item=el('div'),b=el('button'),del=el('button')
   item.className='item'
   const title=row.rail?'Ray':Halka.materials[a.m]+' '+a.t+' °C · '+unit(50+(a.offset??60)/1000,2)+' küre · '+a.ball+' °C'
-  b.textContent=[title,row.choice?'Tahminim '+row.choice:'Tahmin yok',row.reason,numbers(a,row.rail,true).replaceAll('\n',' · '),'Gözlem · '+answer(a,row.rail)].filter(Boolean).join(' · ')
+  b.textContent=[title,row.choice?'Tahminim '+row.choice:'Geçiş tahmini yok',row.reason?'Delik tahminim · '+row.reason:'',numbers(a,row.rail,true).replaceAll('\n',' · '),'Gözlem · '+answer(a,row.rail)].filter(Boolean).join(' · ')
   b.onclick=()=>{rail=row.rail;s={...a};setup();g('book').close();txt('result','Kayıt geri geldi. Bu kez ne bekliyorsun?')}
   del.textContent='Sil';del.onclick=()=>{rows=rows.filter(o=>o!==row);write(key,rows);show();txt('count',rows.length)}
   item.append(b,del);dest.append(item)

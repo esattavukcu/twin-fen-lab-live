@@ -325,7 +325,7 @@ dockApi=(()=>{
  }
  function savePier(){
   if($('dSave').disabled)return
-  const qs=items()
+  const qs=items().map((q,i)=>({...q,storedBase:copy(base[i]),storedPlace:place,storedPick:picked}))
   if(journal.pier.some(p=>JSON.stringify(p)===JSON.stringify(qs))){note('Bu düzenek zaten defterinde.');return}
   journal.pier.unshift(qs);journal.pier.length=Math.min(20,journal.pier.length);store();note('Ölçümler defterine eklendi.')
  }
@@ -341,7 +341,8 @@ dockApi=(()=>{
  }
  function connectBook(){
   $('content').querySelectorAll('[data-dock]').forEach(btn=>btn.onclick=()=>{
-   $('panel').close();enter();stash();picked=0;place='in';setAll(journal.pier[btn.dataset.dock])
+   $('panel').close();enter();stash();const qs=journal.pier[btn.dataset.dock];picked=qs[0].storedPick??0;place=qs[0].storedPlace||qs[picked].mode||'in'
+   setAll(qs.map(({storedBase,storedPlace,storedPick,...q},i)=>{base[i]=copy(storedBase||{ice:i?300:100,air:false});return q}))
   })
  }
  function resetDock(){

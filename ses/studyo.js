@@ -23,7 +23,7 @@ function sound(E){
   osc.connect(gain);gain.connect(ctx.destination);osc.start(start);osc.stop(start+.47)
  }catch{txt('tip','Tarayıcı ses çalamıyor. Enerji paylarını ekrandan karşılaştır.')}
 }
-let side=0,sequence=0,compared=false
+let side=0,sequence=0,compared=false,pairReady=false
 const adjacent=read(key+'-neighbor')
 g('adjacent').value=typeof adjacent==='string'?adjacent:''
 g('adjacent').oninput=()=>save(key+'-neighbor',g('adjacent').value)
@@ -64,10 +64,10 @@ function display(){
  const rule=['Geri dönen sesi ve komşuya giden sesi azalt. ','Sesin çoğunu odaya geri gönder. ','Komşuya daha çok ses ulaştır. '][state.brief||0]+target
  g('venue').hidden=!mix;txt('venue',name+' ↻')
  txt('feedback',!mix?'Örnek enerji payları · Ses yüksekliğini göstermez.':!seen?rule:pass(parts)?'Her iki hedefe ulaştın. '+rule:'Tekrar dene. '+rule)
- txt('count',rows.length);txt('send',playing?'Durdur':'Ses gönder')
+ txt('count',rows.length);txt('send',playing?'Durdur':'Ses gönder');g('speaker').setAttribute('aria-label',playing?'Durdur':'Ses gönder')
 }
 function prepare(tip){
- compared=false;sequence=0;cancelAnimationFrame(playing);playing=0;silence();seen=false;g('waves').replaceChildren()
+ if(state.ratio!==100||![2,3].includes(state.one))compared=false;pairReady=false;sequence=0;cancelAnimationFrame(playing);playing=0;silence();seen=false;g('waves').replaceChildren()
  const mix=state.ratio!==100;pressed('test',!mix);pressed('design',mix);g('mix').hidden=!mix
  g('ratio').value=state.ratio;txt('mixTitle','Sol %'+state.ratio+' · Sağ %'+(100-state.ratio))
  g('sample1').src=panels[state.one].file+'.webp';g('sample2').src=panels[state.two].file+'.webp'
@@ -119,6 +119,7 @@ g('compare').onclick=()=>{
  compared=false;pairStep(0)
 }
 function send(){
+ pairReady=false
  if(playing){prepare('Gönderim durdu. Yeni bir ses gönderebilirsin.');return}
  seen=false;let begin=null,echo=false
  txt('tip','Yavaşlatılmış gösterim · Beyaz iz kaynaktan gelen sestir.')
@@ -134,7 +135,7 @@ function send(){
   }
   if(u<1)playing=requestAnimationFrame(step)
   else if(sequence===1){playing=0;pairStep(2)}
-  else if(sequence===2){playing=0;seen=true;sequence=0;compared=true;display();txt('tip','Şimdi ince kumaşı seçip ses gönder. Komşuya süngerden fazla ses geçer mi?')}
+  else if(sequence===2){playing=0;seen=true;sequence=0;compared=true;pairReady=true;display();txt('tip','Şimdi ince kumaşı seçip ses gönder. Komşuya süngerden fazla ses geçer mi?')}
   else{playing=0;seen=true;txt('tip',compared&&state.one===3&&state.ratio===100?'Kumaşta komşuya %76, süngerde %40 geçti. Soğurulan payları da karşılaştır.':'Sarı geri döndü, turuncu soğuruldu, yeşil karşıya geçti.');display()}
  }
  playing=requestAnimationFrame(step);display()
@@ -151,7 +152,7 @@ g('info').onclick=()=>g('guide').showModal()
 g('test').onclick=()=>{state.ratio=100;half=0;prepare()}
 g('design').onclick=()=>{state.ratio=50;half=0;prepare('Ses soldan gelir. Ön ve arka katmana dokunarak kaplama seç.')}
 g('ratio').oninput=()=>{state.ratio=+g('ratio').value;prepare()}
-g('power').onclick=()=>{state.power=state.power===200?50:state.power*2;prepare('Kaynak değişti. Enerji payları da değişecek mi?')}
+g('power').onclick=()=>{compared=false;state.power=state.power===200?50:state.power*2;prepare('Kaynak değişti. Enerji payları da değişecek mi?')}
 for(let i=0;i<2;i++)g('part'+(i+1)).onclick=()=>{
  if(state.ratio===100){state.one=(state.one+1)%4;prepare();return}
  half=i;highlight();txt('tip',(half?'Arka':'Ön')+' taraf için bir yüzey seç.')
@@ -159,7 +160,7 @@ for(let i=0;i<2;i++)g('part'+(i+1)).onclick=()=>{
 for(let i=0;i<4;i++)g('s'+i).onclick=()=>{state[half?'two':'one']=i;prepare()}
 g('take').onclick=()=>{
  if(!seen)return
- const pair=compared&&state.one===2&&state.ratio===100
+ const pair=pairReady&&compared&&state.one===2&&state.ratio===100
  if(pair)rows.push({...state,one:0})
  rows.push({...state})
  if(pair)selected=rows.slice(-2)
@@ -167,6 +168,8 @@ g('take').onclick=()=>{
  display();txt('tip',pair?'Taş ve sünger kaydedildi. Defterde iki satırı karşılaştır.':'Kaydedildi. Yalnızca bir koşulu değiştirip tekrar ölç.');save(key,rows)
 }
 function table(){
+ g('guideOpen').hidden=!rows.length
+ txt('guideBook',rows.length>1?'İki kaydı A ve B olarak seç. Eşit kaynak enerjisinde hangi yüzey daha fazla ses yansıttı?':rows.length?'İkinci yüzeyi seç, ses gönder ve ölçümü kaydet.':'Yüzey seç, ses gönder ve ölçümü kaydet.')
  const dest=g('rows');dest.replaceChildren()
  for(const o of [...rows].reverse()){
   const tr=el('tr'),i=selected.indexOf(o)
@@ -174,7 +177,7 @@ function table(){
   function button(t,f){const b=el('button');b.textContent=t;b.onclick=f;return b}
   const b=button(['Seç','A','B'][i+1],()=>{if(i<0)selected=[...selected.slice(-1),o];else selected.splice(i,1);table()})
   b.setAttribute('aria-pressed',i>=0);cell(b)
-  cell(button(title(o)+(o.ratio!==100?' · '+briefs[o.brief||0][0]:''),()=>{g('book').close();state={...o};half=0;prepare('Kaydın geri geldi. Tekrar dinlemek için ses gönder.')}));cell(o.power+' birim')
+  cell(button(title(o)+(o.ratio!==100?' · '+briefs[o.brief||0][0]:''),()=>{g('book').close();state={...o};compared=false;half=0;prepare('Kaydın geri geldi. Tekrar dinlemek için ses gönder.')}));cell(o.power+' birim')
   for(const p of Ses.read(o).parts)cell('%'+num(p))
   cell(button('Sil',()=>{rows=rows.filter(r=>r!==o);selected=selected.filter(r=>r!==o);save(key,rows);table();display()}));dest.append(tr)
  }

@@ -64,7 +64,7 @@ const Energy=(()=>{
     }else push(dt,q,Math.min(E,work))
     if(E-work<.00001&&Math.abs(q-(mode===1?Math.sign(q)*bend:0))<.003)break
    }
-   push(dt,mode===1?Math.sign(q)*bend:0,E)
+   // Stop at the last integrated sample without forcing a jump to the minimum.
   }
   const half=ts.at(-1),repeat=!drag&&!edge&&!stopped
   function read(time){

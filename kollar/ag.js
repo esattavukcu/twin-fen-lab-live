@@ -85,7 +85,7 @@ const Ag=(()=>{
  }
  function compare(x,y){
   const a=read(x),b=read(y)
-  if(!a.ok||!b.ok)return 'Açık yol ya da eksik ampul var. Bunu arıza gözlemi olarak saklayabilirsin. Parlaklık deneyi için tüm ampulleri yak.'
+  if(!a.ok||!b.ok)return 'Açık yol ya da eksik ampul var. Parlaklık deneyi için tüm ampulleri yak.'
   const changes=[x.n!==y.n?'pil sayısı':'',a.m!==b.m?'ampul sayısı':'',a.type!==b.type&&a.m>1&&b.m>1?'bağlantı biçimi':''].filter(Boolean)
   if(!changes.length)return 'İki düzeneğin koşulları aynı. Bir değişken seçip yeniden dene.'
   if(changes.length>1)return 'Birlikte değişenler • '+changes.join(', ')+'. Bağlantının etkisini ayırmak için pil ve ampul sayısını eşitle.'

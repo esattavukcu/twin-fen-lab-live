@@ -9,17 +9,26 @@ try{
  if(Array.isArray(a))rows=a
  if(Array.isArray(b))old=b
 }catch{permanent=false}
-const fields=()=>({q:$('predict87').textContent,f:'',fixed:''})
+const setupKey=()=>JSON.stringify(pair.map(c=>[c.t,c.g,c.mix[0]]))
+function showPrediction(q,when=setupKey()){
+ const button=$('predict87')
+ button.dataset.choice=q||'Tahmin';button.dataset.when=when
+ button.textContent=q&&q!=='Tahmin'?'Tahminim · '+q:'Tahmin'
+}
+const fields=()=>({when:$('predict87').dataset.when,q:$('predict87').dataset.choice||'Tahmin',f:$('factor').value,fixed:$('constants').value})
 $('predict87').onclick=()=>$('pick87').showModal()
-$('pick87').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{if(i<3)$('predict87').textContent=b.textContent;$('pick87').close()})
-const canLog=()=>drop===0&&t>0&&(done()||Number($('alarm').value)>0&&!running&&Math.abs(t-Number($('alarm').value))<.01)
+$('pick87').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{if(i<3)showPrediction(b.textContent);$('pick87').close()})
+const canLog=()=>drop===0&&t>0&&(done()||!running&&[...$('alarm').options].some(o=>+o.value>0&&Math.abs(t-Number(o.value))<1e-7))
 const results=()=>pair.map(d=>C.state(d,t))
 const done=()=>results().every(x=>x.complete)
 function stop(){running=false;stamp=null;cancelAnimationFrame(raf)}
-function snap(){undo.push({pair,t,drop,trial});if(undo.length>60)undo.shift()}
-function setup(p){
- stop();snap();pair=p;t=0;trial=null;drop=-1;$('predict87').textContent='Tahmin';sync()
- note('Ayarlara bak. Birinde yalnız tek bir özelliği değiştir.')
+function recall(v,alarm){
+ showPrediction(v?.q,v?.when);$('factor').value=v?.f??'';$('constants').value=v?.fixed||'';$('alarm').value=String(alarm??0)
+}
+function snap(){undo.push({pair,t,drop,trial,form:fields(),alarm:$('alarm').value});if(undo.length>60)undo.shift()}
+function setup(p,keep=false){
+ stop();snap();pair=p;t=0;trial=null;drop=-1;if(!keep)recall(null,$('alarm').value);sync()
+ note(C.variable(pair)>=0?'Yalnız '+C.names[C.variable(pair)].toLocaleLowerCase('tr-TR')+' farklı. Bu hâliyle deneyebilir veya önce bardakları eşitleyebilirsin.':C.check(pair))
 }
 function note(txt){$('msg').textContent=txt}
 const spoons=[null,null]
@@ -45,6 +54,7 @@ function contact(sugar){
  }catch{}
 }
 function stir(i){
+ if(drop>=0&&t===0){note('Karıştırmayı değiştirmek için süre başlayana kadar bekle.');return}
  if(C.state(pair[i],t).complete)return
  contact(false);snap();pair=pair.map((c,k)=>i===k?C.stir(c,t):c)
  sync();note(drop>0?'AB'[i]+(pair[i].mix[0]?' · Şeker eklenince karıştırma başlayacak.':' · Kaşık seçimi kaldırıldı.'):t>0?'AB'[i]+' · '+Math.round(t)+' s · '+differences():C.check(pair))
@@ -91,12 +101,12 @@ panels.forEach((node,i)=>{
  cup.onpointerdown=e=>{
    ignore=false
    if(e.button||!running||drop!==0||results()[i].complete)return
-   cup.setPointerCapture(e.pointerId);spoons[i]={id:e.pointerId,start:e.clientX,dx:null,was:results()[i].mixed}
+   cup.setPointerCapture(e.pointerId);spoons[i]={id:e.pointerId,start:e.clientX,y:e.clientY,dx:null,was:results()[i].mixed}
  }
  cup.onpointermove=e=>{
    const hand=spoons[i]
    if(!hand||hand.id!==e.pointerId||!running||drop!==0||results()[i].complete)return
-   if(hand.dx===null&&Math.abs(hand.start-e.clientX)<5)return
+   if(hand.dx===null&&Math.hypot(hand.start-e.clientX,hand.y-e.clientY)<5)return
    const rect=cup.getBoundingClientRect()
    if(hand.dx===null&&!hand.was)stir(i)
    ignore=true;hand.dx=Math.min(.66,Math.max(-.66,2*(e.clientX-rect.left)/rect.width-1))
@@ -159,8 +169,8 @@ function meter(){
  results().forEach((z,i)=>{
   const panel=panels[i]
   panel.querySelector('.meters').textContent=drop<0?'Hazır · 5 g şeker':'Katı · '+mass(z.mass)+' g\nÇözünmüş · '+mass(z.dissolved)+' g'
-  panel.querySelector('.finish').textContent=z.complete?'Bitti · '+Math.round(z.done)+' s':drop<0?'100 g su':drop>0?'Ekleniyor':pair[i].mix.length>1?'Kaşık · '+fmt(pair[i].mix.at(-1))+' s':'Çözünüyor'
-  const b=panel.querySelector('.mix');b.disabled=z.complete;if(z.complete){b.textContent='Tamamlandı';pressed(b,false)}
+  panel.querySelector('.finish').textContent=z.complete?'Bitti · '+fmt(z.done)+' s':drop<0?'100 g su':drop>0?'Ekleniyor':pair[i].mix.length>1?'Kaşık · '+fmt(pair[i].mix.at(-1))+' s':'Çözünüyor'
+  const b=panel.querySelector('.mix');b.disabled=z.complete||(drop>=0&&t===0);if(z.complete){b.textContent='Tamamlandı';pressed(b,false)}
  })
  scene()
 }
@@ -177,14 +187,15 @@ function sync(){
  $('lens').textContent=lens?'Tanecikleri gizle':'Tanecikleri göster';meter()
 }
 $('alarm').onchange=()=>{
- const x=Number($('alarm').value)
- note(!x?'Saat serbest.':x<=t?'O an geçti. Yeni denemede '+x+'. saniyede duracak.':x+'. saniyede durup iki bardakta kalan şekeri karşılaştır.')
+ sync();const x=Number($('alarm').value)
+ note(!x?'Saat serbest.':Math.abs(x-t)<1e-7?'Bu ölçüm anındasın. Ölçümü alabilirsin.':x<t?'O an geçti. Yeni denemede '+x+'. saniyede veya ikisi de çözününce duracak.':x+'. saniyede duracağız. İkisi de önce çözünürse deney erken biter.')
 }
 function frame(now){
  if(!running)return
  const dt=stamp===null?0:(now-stamp)/1000;stamp=now
- if(drop>0){drop=Math.max(0,drop-dt*1.7);if(drop===0){sync();note('Kaşığı hareket ettir veya tek dokunuşla karıştır.')} }
+ if(drop>0){drop=Math.max(0,drop-dt*1.7);if(drop===0)sync() }
  else{
+  const first=t===0
   const limit=Math.max(...results().map(z=>z.done))
   const mark=Number($('alarm').value)
   if(mark>t&&mark<limit&&t+dt*rate>=mark){
@@ -193,38 +204,47 @@ function frame(now){
    return
   }
   t=Math.min(limit,t+dt*rate)
-  if(t>=limit){stop();sync();note('5 g şekerin çözünme süresi · '+results().map((z,i)=>'AB'[i]+' '+Math.round(z.done)+' s').join(' · ')+' · '+differences());return}
+  if(first&&t>0){sync();note('Kaşığı hareket ettir veya tek dokunuşla karıştır.')}
+  if(t>=limit){stop();sync();note('5 g şekerin çözünme süresi · '+results().map((z,i)=>'AB'[i]+' '+fmt(z.done)+' s').join(' · ')+' · '+differences());return}
  }
  meter();$('save').disabled=!canLog();raf=requestAnimationFrame(frame)
 }
 function fresh(){return pair.map(c=>({...c,mix:[c.mix[0]]}))}
+$('keepIdea').onclick=()=>{$('verifyIdea').close();showPrediction(fields().q);$('run').click()}
+$('changeIdea').onclick=()=>{$('verifyIdea').close();$('pick87').showModal()}
+$('returnPair').onclick=()=>$('verifyIdea').close()
 $('run').onclick=()=>{
  if(running){stop();sync();return}
  if(done())setup(fresh())
- if(drop<0){snap();trial=fields();contact(true);drop=1;note('Şeker eklenirken kaşığı seçebilirsin. Karıştırma 0. saniyede başlar.')}
+ if(drop<0&&fields().q!=='Tahmin'&&fields().when!==setupKey()){
+   $('currentPair').textContent=pair.map((c,i)=>'AB'[i]+' · '+c.t+' °C · '+C.sugar[c.g]+' · '+(c.mix[0]?'Karıştırılacak':'Durgun')).join(' / ')
+   $('previousIdea').textContent='Önceki tahminin · '+fields().q
+   $('verifyIdea').showModal();return
+ }
+ if(drop<0){snap();trial=fields();contact(true);drop=1;note('Şeker ekleniyor. Süre başlayınca karıştırmayı değiştirebilirsin.')}
  running=true;stamp=null;sync();raf=requestAnimationFrame(frame)
 }
 $('lens').onclick=()=>{lens=!lens;sync();note(lens?'Sarı noktalar çözünmüş şekeri temsil eder.':'Aynı miktar şekerin ne kadar sürede çözündüğüne bak.')}
-$('same').onclick=()=>setup([pair[0],{...pair[0],mix:pair[0].mix.slice()}])
+$('same').onclick=()=>setup([pair[0],{...pair[0],mix:pair[0].mix.slice()}],true)
 $('new').onclick=()=>setup(fresh())
-$('reset').onclick=()=>{$('alarm').value='0';setup(C.initial())}
-$('undo').onclick=()=>{if(!undo.length)return;stop();({pair,t,drop,trial}=undo.pop());sync();note('Önceki duruma döndün.')}
+$('reset').onclick=()=>{setup(C.initial());$('alarm').value='0'}
+$('undo').onclick=()=>{if(!undo.length)return;stop();const last=undo.pop();({pair,t,drop,trial}=last);recall(last.form,last.alarm);sync();note('Önceki duruma döndün.')}
 $('rate').onclick=()=>{rate=rate===1?4:rate===4?10:1;sync()}
 function desc(pair,t){
  return pair.map((c,i)=>{
   const z=C.state(c,t)
-  return 'AB'[i]+' · '+c.t+' °C · '+C.sugar[c.g]+' · '+(c.mix[0]?'karıştırarak':'durgun')+(c.mix.length>1?' · kaşık değişimi '+c.mix.slice(1).map(x=>fmt(x)+' s').join(', '):'')+'\n'+(z.complete?'Tamamı çözündü · '+Math.round(z.done)+' s':mass(z.dissolved)+' g çözünmüş · '+mass(z.mass)+' g katı')
+  return 'AB'[i]+' · '+c.t+' °C · '+C.sugar[c.g]+' · '+(c.mix[0]?'karıştırarak':'durgun')+(c.mix.length>1?' · kaşık değişimi '+c.mix.slice(1).map(x=>fmt(x)+' s').join(', '):'')+'\n'+(z.complete?'Tamamı çözündü · '+fmt(z.done)+' s':mass(z.dissolved)+' g çözünmüş · '+mass(z.mass)+' g katı')
  }).join('\n')
 }
 function check(){
- const f=trial?.f ? trial : fields(),k=C.variable(pair)
+ const f=trial||fields(),k=C.variable(pair)
  return C.check(pair)+(f.f!==''&&k>=0&&Number(f.f)!==k?' Planındaki değişkenle düzenek farklı.':'')
 }
 function record(){
  if(!canLog())return
  stop()
- const now=fields(),v=trial?{q:trial.q||now.q,f:trial.f||now.f,fixed:trial.fixed||now.fixed}:now
- rows.unshift({pair:JSON.parse(JSON.stringify(pair)),t,v:{...v},report:[check()].filter(Boolean).join('\n')})
+ const now=fields(),v=trial||now,revision=trial&&(trial.f!==now.f||trial.fixed!==now.fixed)?now:null
+ rows.unshift({pair:JSON.parse(JSON.stringify(pair)),t,v:{...v},revision,alarm:$('alarm').value,report:[check()].filter(Boolean).join('\n')})
  try{localStorage.setItem(key,JSON.stringify(rows))}catch{permanent=false}
  sync();note(permanent?'İki bardak tek kayıt olarak saklandı.':'Kayıt yalnızca bu oturumda saklandı.')
  $('modal').close()
@@ -232,24 +252,30 @@ function record(){
 function list(){
  const table=el('table')
  table.innerHTML='<tr><th>Değişen</th><th>A</th><th>B</th><th>A süresi</th><th>B süresi</th></tr>'
- for(const {pair:p,t:at,v} of rows){
+ for(const {pair:p,t:at,v,alarm,revision} of rows){
   const tr=table.insertRow(),k=C.variable(p)
   const feature=c=>[c.t+' °C',C.sugar[c.g],c.mix.length>1?'Kaşık değişti':c.mix[0]?'Karıştı':'Durgun']
-  const end=c=>{const z=C.state(c,at);return z.complete?Math.round(z.done)+' s':Math.round(at)+' s · sürüyor'}
+  const end=c=>{const z=C.state(c,at);return z.complete?fmt(z.done)+' s':Math.round(at)+' s · sürüyor'}
   for(const value of [C.names[k]||C.check(p),...p.map(c=>feature(c)[k]||feature(c).join(' · ')),...p.map(end)])tr.insertCell().textContent=value
-  if(v?.q&&v.q!=='Tahmin')tr.cells[0].append(el('small',' · '+v.q))
+  if(v?.q&&v.q!=='Tahmin')tr.cells[0].append(el('small',' · Tahminim · '+v.q))
+  if(v?.f!=null&&v.f!=='')tr.cells[0].append(el('small',' · Plan · '+C.names[v.f]))
+  if(v?.fixed)tr.cells[0].append(el('small',' · '+v.fixed))
+  p.forEach((c,i)=>{if(c.mix.length>1)tr.cells[i+1].append(el('small',' · '+(c.mix[0]?'Karıştı':'Durgun')+' → '+c.mix.slice(1).map(x=>fmt(x)+' s').join(' / ')))})
+  if(revision)tr.cells[0].append(el('small',' · Sonraki düzenleme · '+([C.names[revision.f],revision.fixed].filter(Boolean).join(' · ')||'Alanlar temizlendi')))
+  if(v?.f!=null&&v.f!==''&&k>=0&&Number(v.f)!==k)tr.cells[0].append(el('small',' · Planındaki değişkenle düzenek farklı.'))
   const open=el('button','Getir')
-  open.setAttribute('aria-label','Bu ölçüme dön, '+Math.round(at)+' saniye')
+  open.setAttribute('aria-label','Getir · '+(table.rows.length-1)+'. satır · '+Math.round(at)+' saniye')
   tr.cells[0].append(open)
-  tr.onclick=()=>{stop();snap();pair=JSON.parse(JSON.stringify(p));t=at;drop=0;trial=v?{...v}:null;sync();$('modal').close()}
+  tr.onclick=()=>{stop();snap();pair=JSON.parse(JSON.stringify(p));t=at;drop=0;trial=v?{...v}:null;recall(revision||v,alarm??([...$('alarm').options].some(o=>+o.value===at)?at:0));sync();$('modal').close()
+   note(fmt(t)+' s · Kalan katı şeker · '+results().map((z,i)=>'AB'[i]+' '+mass(z.mass)+' g').join(' · ')+(done()?' · Deneme bitti.':' · Devam edebilir veya kaşığı kullanabilirsin.'))}
  }
  $('rows').replaceChildren(table)
  $('memory').textContent=rows.length?'Satıra dokunarak denemeye dön.':'Ölçüm bitince kaydet.'
  if(rows.length){
   const {pair:p,t:at}=rows[0],k=C.variable(p),[a,b]=p.map(c=>C.state(c,at))
   if(k>=0&&a.complete&&b.complete){
-    const diff=Math.round(a.done)-Math.round(b.done)
-    $('memory').textContent='Son çift · '+C.names[k]+' değişti. '+(diff?(diff>0?'B':'A')+' yaklaşık '+Math.abs(diff)+' s önce bitti.':'Süreler aynı saniyeye yuvarlandı.')
+    const diff=+(a.done-b.done).toFixed(2)
+    $('memory').textContent='Son çift · '+C.names[k]+' değişti. '+(diff?(diff>0?'B':'A')+' yaklaşık '+fmt(Math.abs(diff))+' s önce bitti.':'Aynı sürede bitti.')
   }
  }
  old.forEach(x=>$('rows').append(el('article',x.observation)))

@@ -83,7 +83,8 @@ function notebook(){
    cell(val(u,'V'));cell(val(i,'A'))
    cell('?').setAttribute('data-ratio','')
    values.push(meaningful&&Number.isFinite(u)&&i?val(Math.abs(u/i),'Ω'):'Tanımsız')
-   cell(info||'—').className='bookNote'
+   const infoCell=cell(info||'—');infoCell.className='bookNote'
+   if(!row.scene){const field=elem('textarea');field.placeholder='Bu ölçüme ait gözlemim';field.setAttribute('aria-label',desc+' gözlemim');field.value=row.observation||'';field.oninput=()=>{row.observation=field.value;store(key,rows)};infoCell.append(field)}
    const del=button('Sil',()=>{remove();notebook()})
    del.setAttribute('aria-label',desc+' kaydını sil')
    cell(del);body.append(tr)
@@ -91,7 +92,7 @@ function notebook(){
   bar.append(elem('span',free.length?'Devremi kur kayıtlarını karşılaştırmak için birine dokun.':'Bir düzeneği yeniden açmak için adına dokun.'),ratioControl(t,values))
   wrap.append(t);host.append(bar,wrap)
  }else text('Ölçüm aldığında dört sekmedeki kayıtlarını burada görebilirsin.')
- const lbl=elem('label','Gözlemim ve kuralım','bookComment')
+ const lbl=elem('label','Genel kuralım · tüm ölçümler','bookComment')
  const input=elem('textarea');input.maxLength=600;input.value=note;input.placeholder='Gerilim iki katına çıkınca akım nasıl değişti?'
  input.oninput=()=>{note=input.value;store(key+'-note',note)}
  lbl.append(input);host.append(lbl)

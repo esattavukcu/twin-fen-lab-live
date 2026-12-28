@@ -66,10 +66,11 @@ const Faz=(()=>{
   }
   if(changes.length>1)return 'Birden çok koşul farklı. Diğerlerini eşitle ve yeniden ölç.'
   if(!changes.length){
-   const x=Math.round(a.water*100),y=Math.round(b.water*100)
+   const share=o=>Number.isFinite(o.ice+o.gas)?(1000-Math.round(o.ice*1000)-Math.round(o.gas*1000))/10:Math.round(o.water*1000)/10,x=share(a),y=share(b)
    if(!Number.isFinite(x+y))return 'Aynı geçişte iki hâlin oranlarını karşılaştır.'
+   if(x===y&&(x===0||x===100)&&Math.abs(a.water-b.water)>1e-9)return 'Uç noktaya çok yakın iki ölçüm. Daha uzak iki an seç.'
    if(x===y)return 'Sıvı yüzdeleri aynı görünüyor. Eğrinin aynı yatay bölümünden başka bir an seç.'
-   return 'Sıvı oranları %'+x+' ve %'+y+' · İki ölçüm de '+String(a.temp).replace('.',',')+' °C. Aktarılan enerji neyi değiştirdi?'
+   return 'Sıvı oranları %'+x.toLocaleString('tr-TR')+' ve %'+y.toLocaleString('tr-TR')+' · İki ölçüm de '+String(a.temp).replace('.',',')+' °C. Aktarılan enerji neyi değiştirdi?'
   }
   if(changes[0]==='m')return 'Madde değişti. Geçiş sıcaklığı da değişti mi?'
   return (changes[0]==='g'?'Kütle':'Güç')+' farklı. Sıcaklık aynı mı? Süreyi kıyaslarken aynı başlangıçtan ilerle.'

@@ -2,7 +2,7 @@ const $=x=>document.getElementById(x),all=x=>[...document.querySelectorAll(x)]
 const D=document.querySelector('dialog'),days=all('.frames button'),panels=all('article'),cv=$('space')
 const number=(x,n=2)=>String(+x.toFixed(n)).replace('.',',')
 const times=x=>{const mins=Math.round(x*60);return Math.floor(mins/60)+' sa '+String(mins%60).padStart(2,'0')+' dk'}
-const angle=x=>x<=0?'Ufuk altında':number(x,0)+'°'
+const angle=x=>x<=0?'Ufukta veya altında':x<.5?'< 1°':x>=89.5&&x<90?'< 90°':number(x,0)+'°'
 const shadow=x=>x===null?'Ölçülemez':x===0?'0 cm · Dik':x<.005?'< 1 cm':Math.round(x*100)+' cm'
 const key='twin.year.v1'
 let pole=1,d=0,lat=41,tilt=Season.tilt,side=false,scale=0,target=0,scaleFrame,playFrame,playing=false
@@ -95,7 +95,7 @@ function setOptions(){
  $('names').textContent=show?'Mevsimleri gizle':'Mevsimleri göster'
  $('names').setAttribute('aria-pressed',show)
  $('rate').textContent=slow?'Yavaş':'Normal'
- $('rate').setAttribute('aria-pressed',slow)
+ $('rate').setAttribute('aria-label',$('rate').textContent+' oynatma hızı');$('rate').setAttribute('aria-pressed',slow)
 }
 $('names').onclick=()=>{show=!show;setOptions();render()}
 $('rate').onclick=()=>{slow=!slow;setOptions()}
@@ -123,7 +123,7 @@ function direction(s,length=pole){
 function weekTable(){
  const series=Season.week(d,lat,tilt)
  const cols=lat?['Kuzey','Güney']:['Ekvator']
- $('body').innerHTML='<button id="backBook">‹ Defterim</button><p>'+number(pole)+' m çubuğun öğle gölgesi · '+number(lat)+'° enlem · '+number(tilt)+'° eğiklik</p><div class="weekHeader"><b>Gün</b>'+cols.map(x=>'<b>'+x+'</b>').join('')+'</div>'+series.map(r=>'<button class="weekDay"><b>'+Season.dayName(r.date)+'</b>'+cols.map((x,i)=>'<span>'+direction(r.halves[i])+'</span>').join('')+'</button>').join('')+'<p>K kuzeyi, G güneyi gösterir. Hangi çubuğun gölgesi kısalıyor? Bir güne dokunarak modelde incele ve ölçüm al.</p>'
+ $('body').innerHTML='<button id="backBook">‹ Defterim</button><p>'+number(pole)+' m çubuğun öğle gölgesi · '+number(lat)+'° enlem · '+number(tilt)+'° eğiklik</p><div class="weekHeader"><b>Gün</b>'+cols.map(x=>'<b>'+x+'</b>').join('')+'</div>'+series.map(r=>'<button class="weekDay"><b>'+Season.dayName(r.date)+'</b>'+cols.map((x,i)=>'<span>'+direction(r.halves[i])+'</span>').join('')+'</button>').join('')+'<p>K kuzeyi, G güneyi gösterir. Gölge boyları bu hafta nasıl değişti? Aynı kalan var mı? Bir güne dokunarak modelde incele ve ölçüm al.</p>'
  $('heading').textContent='7 gün · Model'
  D.scrollTop=0
  $('backBook').onclick=()=>{D.close();$('bookBtn').click()}
@@ -134,7 +134,7 @@ $('bookBtn').onclick=()=>{
   const z=Season.view(a.d,a.lat,a.tilt)
   return '<button class="measure"><b>'+Season.dayName(a.d)+' · '+number(a.lat)+'° enlem · '+number(a.tilt)+'° eğiklik · '+number(a.pole??1)+' m çubuk</b>'+z.halves.slice(0,a.lat?2:1).map((s,i)=>'<span>'+(a.lat===0?'Ekvator':i?'Güney':'Kuzey')+' · '+times(s.hours)+' · '+angle(s.angle)+' · '+direction(s,a.pole??1)+'</span>').join('')+'</button>'
  }).join('')
- modal('Defterim','<button id="week">7 gün izle · '+Season.dayName(d)+'</button><p>'+(rows?'Gündüz süresi, öğle açısı ve gölge boyu. Bir kayda dokunarak o güne dön. Son 20 tarih saklanır.':'Haziran ve aralıkta “Ölçümü al” düğmesiyle iki gözlem kaydet.')+'</p><b>Aynı tarihte iki yarım küre nasıl farklı ışık alıyor? Eksen eğikliği sıfır olsaydı ne değişirdi?</b>'+rows)
+ modal('Defterim','<button id="week">7 gün izle · '+Season.dayName(d)+'</button><p>'+(rows?'Gündüz süresi, öğle açısı ve gölge boyu. Bir kayda dokunarak o güne dön. Son 20 ölçüm saklanır.':'Haziran ve aralıkta “Ölçümü al” düğmesiyle iki gözlem kaydet.')+'</p><b>İstasyonların aldığı ışık aynı mı, farklı mı? Ölçümlerini karşılaştır. Eksen eğikliği sıfır olsaydı ne değişirdi?</b>'+rows)
  $('week').onclick=weekTable
  const first=saved[0],other=first&&saved.find(a=>a.lat===first.lat&&a.tilt===first.tilt&&(a.pole??1)===(first.pole??1)&&a.d!==first.d)
  if(other){

@@ -30,7 +30,7 @@ function delivery(){
  if(!dest)return
  for(const m of slip)add('route','line',{x1:px(m.s.x),y1:py(m.s.y),x2:px(m.s.x+m.a),y2:py(m.s.y+m.b),stroke:'#76ffe1','stroke-width':5,'stroke-dasharray':'10 7'})
  const y=s.pull?0:dest[1],distance=slip.reduce((u,z)=>u+z.length,0)
- txt('status',s.x===dest[0]&&s.y===y?'Teslim edildi · Yol '+num(distance)+' m · '+(s.pull?'Çekiş':'Vinç')+' işi '+num(sum())+' J':'Hedef · '+dest[0]+' m konum, '+y+' m yükseklik · Yol '+num(distance)+' m')
+ txt('status',distance>0&&s.x===dest[0]&&s.y===y?'Teslim edildi · Yol '+num(distance)+' m · '+(s.pull?'Çekiş':'Vinç')+' işi '+num(sum())+' J':'Hedef · '+dest[0]+' m konum, '+y+' m yükseklik · Yol '+num(distance)+' m')
 }
 let slip=[];const sum=()=>slip.reduce((a,b)=>a+b.work,0)
 let s=Vinc.start(),moves=[],now=null,trace=null,elapsed=0,raf=0,drag=null,showOthers=false
@@ -57,8 +57,8 @@ function scene(m,t,preview=false){
  txt('force',Math.abs(m.fx||m.fy)+' N '+dir(m.fx,m.fy))
  txt('delta',num(f.length)+' m '+dir(f.dx,f.dy))
  txt('which',(preview?'Öngörü · ':'')+(o.pull?'Çekme kuvvetinin işi':'Vinç · Bu adımın işi'))
- txt('work',m.b<0||(!trace&&!now&&!preview)?'—':num(f.W)+' J')
- txt('detail',m.b<0?'Yük yerine dönüyor.':!f.length?'':!f.W?'Kuvvetle hareket hangi yönlerde?':t===1?Math.abs(m.fx||m.fy)+' N × '+num(f.length)+' m = '+num(f.W)+' J':'Hareketi izle.')
+ txt('work',(!trace&&!now&&!preview)?'—':num(f.W)+' J')
+ txt('detail',m.b<0?'Kuvvet yukarı, hareket aşağı.':!f.length?'':!f.W?'Kuvvetle hareket hangi yönlerde?':t===1?Math.abs(m.fx||m.fy)+' N × '+num(f.length)+' m = '+num(f.W)+' J':'Hareketi izle.')
 }
 function controls(){
  const busy=!!now||!!drag
@@ -68,17 +68,17 @@ function controls(){
  for(const id of ['ship','crane','winch','item0','item1','item2','hold','notes','help','receipt'])g(id).disabled=busy
  g('crane').setAttribute('aria-pressed',!s.pull);g('winch').setAttribute('aria-pressed',s.pull)
  for(let i=0;i<3;i++)g('item'+i).setAttribute('aria-pressed',s.id===i)
- g('set').hidden=!s.pull;txt('resist',s.force+' N direnç')
+ hall.setAttribute('aria-label',s.pull?'Yükü sağa veya sola çek.':'Yükü kaldır, sağa veya sola taşı, indir.');g('set').hidden=!s.pull;txt('resist',s.force+' N direnç')
  g('minus').disabled=busy||s.force===5;g('plus').disabled=busy||s.force===20
  g('up').disabled=busy||s.pull||s.y>=3;g('down').disabled=busy||s.pull||!s.y
  g('left').disabled=busy||(!s.pull&&!s.y)||s.x<=0;g('right').disabled=busy||(!s.pull&&!s.y)||s.x>=8
- g('undo').disabled=busy||!moves.length;g('take').disabled=busy||!trace||trace.b<0
+ g('undo').disabled=busy||!moves.length;g('take').disabled=busy||!trace
  txt('other',showOthers?'İşaretli kuvvete dön':'Diğer kuvvetlerin işi');txt('count',rows.length)
 }
 function ready(message){
  scene(trace||stay(),1);controls()
  txt('receipt','Sevk fişi · '+(slip.length?(trace.b<0?'İndirme · ':dir(trace.a,trace.b)+' '+num(trace.work)+' J · '):'')+(s.pull?'Çekiş':'Vinç')+' toplamı '+num(sum())+' J')
- g('receipt').onclick=()=>{if(now||drag)return;txt('history',Vinc.goods[s.id].name+' · '+(s.pull?'Yatay çekiş':'Vinç')+'\n'+slip.map((o,i)=>(i+1)+'. '+dir(o.a,o.b)+' '+o.kind+' · '+num(o.length)+' m · '+num(o.work)+' J').join('\n')+'\nSeçili kuvvetin toplam işi '+num(sum())+' J · Net iş 0 J');g('bill').showModal()}
+ g('receipt').onclick=()=>{if(now||drag)return;txt('history',Vinc.goods[s.id].name+' · '+(s.pull?'Yatay çekiş':'Vinç')+'\n'+slip.map((o,i)=>(i+1)+'. '+dir(o.a,o.b)+' '+o.kind+' · '+num(o.length)+' m · '+num(o.work)+' J · '+(o.s.pull?'Direnç':'Ağırlık')+' '+num(-o.work)+' J').join('\n')+'\nSeçili kuvvetin toplam işi '+num(sum())+' J · Net iş 0 J');g('bill').showModal()}
  g('pinBill').onclick=()=>txt('heldBill','Önceki fiş\n'+g('history').textContent)
  txt('status',message||(s.pull?'Yükü sağa ya da sola çek. Zemin direnci çekişi dengeliyor.':'Önce yükü kaldır. 1 m ve 2 m için ölçümleri karşılaştır.'));delivery()
 }
@@ -100,7 +100,7 @@ function begin(m){
   else{
    slip=[...slip,m];trace=m;s={...m.s,x:m.s.x+m.a,y:m.s.y+m.b};now=null
    const prev=slip.at(-2)
-   ready(m.b<0?'Yükü yerine bıraktın. Yeni bir ölçüm yap.':m.b===1&&s.y<=1?'1 m için '+num(m.work)+' J. Şimdi yükü 2 m daha kaldır.':m.b===2&&prev?.b===1&&prev.s.id===s.id?'Aynı yükle 1 m için '+num(prev.work)+' J, 2 m için '+num(m.work)+' J. İki ölçümü karşılaştır. Ne değişti?':m.kind+' · Ölçümü kaydet veya yükü sürükle.')
+   ready(m.b<0?'Yük indi. Ölçümü kaydet veya sevk fişini aç.':m.b===1&&s.y<=1?'1 m için '+num(m.work)+' J. Şimdi yükü 2 m daha kaldır.':m.b===2&&prev?.b===1&&prev.s.id===s.id?'Aynı yükle 1 m için '+num(prev.work)+' J, 2 m için '+num(m.work)+' J. İki ölçümü karşılaştır. Ne değişti?':m.kind+' · Ölçümü kaydet veya yükü sürükle.')
   }
  }
  raf=requestAnimationFrame(next)
@@ -128,7 +128,7 @@ hall.onpointercancel=hall.onlostpointercapture=e=>{if(drag?.id===e.pointerId){dr
 for(const [k,dx,dy] of [['left',-1,0],['right',1,0],['up',0,1],['down',0,-1],['hold',0,0]])g(k).onclick=()=>begin(Vinc.plan(s,s.x+dx,s.y+dy))
 g('shortLift').onclick=()=>begin(Vinc.plan(s,s.x,s.y+1))
 g('longLift').onclick=()=>begin(Vinc.plan(s,s.x,s.y+2))
-function config(o,msg){saveState();slip=[];s={...s,...o};trace=null;ready(msg)}
+function config(o,msg){if('pull' in o&&o.pull===s.pull&&!('id' in o))return;saveState();slip=[];s={...s,x:1,y:0,...o};trace=null;ready(msg)}
 for(let id=0;id<3;id++)g('item'+id).onclick=()=>config({id,x:1,y:0})
 g('crane').onclick=()=>config({pull:false})
 g('winch').onclick=()=>config({pull:true,y:0},'Yeni deneme zeminde. Direnci seç ve yükü yatay çek.')
@@ -138,13 +138,13 @@ g('reset').onclick=()=>{dest=null;stop();moves=[];slip=[];txt('heldBill','');tra
 g('other').onclick=()=>{showOthers=!showOthers;controls();if(!now&&!drag)scene(trace||stay(),1)}
 g('help').onclick=()=>g('guide').showModal()
 g('take').onclick=()=>{
- if(!trace||trace.b<0||now||drag)return
- rows.push(trace);store(key,rows);txt('count',rows.length);txt('status','Ölçüm defterde. Tek bir koşulu değiştirerek yeniden dene.')
+ if(!trace||now||drag)return
+ rows.push({...trace,s:{...trace.s}});store(key,rows);txt('count',rows.length);txt('status','Ölçüm defterde. Tek bir koşulu değiştirerek yeniden dene.')
 }
 function compare(){
  if(selected.length<2)return txt('comparison',selected.length?'Bir kayıt daha seç.':'')
  const [a,b]=selected
- const formula=o=>o.kind+' · '+num(Math.abs(o.fx||o.fy))+' N × '+num(Math.abs(o.fx?o.a:o.b))+' m = '+num(o.work)+' J'
+ const formula=o=>o.kind+' · '+num(Math.abs(o.fx||o.fy))+' N × '+num(o.fx?Math.abs(o.a):o.b)+' m = '+num(o.work)+' J'
  const output=formula(a)+' / '+formula(b)+'. '
  let explain='Birden fazla koşul değişti. Yalnızca birini değiştirip tekrar dene.'
  if([a,b].some(o=>o.fy&&o.a&&!o.b))explain='Yük yatay giderken yukarı yönlü kuvvet doğrultusunda kaç metre ilerledi?'
@@ -154,6 +154,7 @@ function compare(){
  txt('comparison',output+explain)
 }
 function table(){
+ txt('guideBook',rows.length>1?'İki kaydı seç. Yapılan işi karşılaştır.':rows.length?'Bir hareket daha yap ve ikinci ölçümü al.':'Yükü hareket ettir ve “Ölçümü al” düğmesine dokun.')
  const list=g('entries');list.replaceChildren()
  for(const o of [...rows].reverse()){
   const tr=el('tr')

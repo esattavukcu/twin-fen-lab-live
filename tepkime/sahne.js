@@ -6,7 +6,7 @@ const key='twin-atom-41'
 function get(k){try{return JSON.parse(localStorage.getItem(k))||[]}catch{return []}}
 function put(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{txt('pair','Kayıtlar yalnızca bu oturumda tutuluyor.')}}
 let mode=0,rows=get(key),memo=get(key+'-not'),white=2,red=1,tracking=true,chosen=[],groups=Boncuk.make(white,red),past=[]
-let bottle={vent:false,portion:1},done=false,animation=0
+let bottle={vent:false,portion:1},done=false,animation=0,paused=false,elapsed=0
 g('reason').value=typeof memo==='string'?memo:''
 g('reason').oninput=()=>put(key+'-not',g('reason').value)
 function status(){
@@ -14,7 +14,7 @@ function status(){
  for(const id of ['lab','scale','reagents'])g(id).hidden=!mode
  press('beads',!mode);press('mass',!!mode);txt('count',rows.length)
  g('save').disabled=!!mode&&!done
- txt('action',mode?animation?'Durdur':done?'Yeniden kur':'Karıştır':'Kendim kurayım')
+ txt('action',mode?animation?'Durdur':paused?'Sürdür':done?'Yeniden kur':'Karıştır':'Kendim kurayım')
 }
 function redraw(message){
  status();press('track',tracking)
@@ -74,7 +74,7 @@ function weigh(t){
  txt('end',done?massText(r.left):'—');txt('lost',done?massText(r.escaped):'—')
  for(const id of ['end','lost'])g(id).parentElement.hidden=!done
  g('gas').hidden=!done
- g('predict').hidden=!!(done||animation)
+ g('predict').hidden=!!(done||animation||paused)
  for(const b of g('predict').children)b.onclick=()=>{for(const v of g('predict').children)v.setAttribute('aria-pressed',v===b)}
  txt('gas',both?'Kap + gaz torbası':bottle.vent?'Gaz çıkışı açık':'Gaz içeride')
  g('port').hidden=bottle.vent
@@ -83,20 +83,23 @@ function weigh(t){
  txt('explain',done?both?'İkisini birlikte tarttın. İlk değerden farkı ne?':bottle.vent?'Gaz ayrı bir sanal torbada. Boş torbanın darası alındı.':'Gaz da terazinin üzerinde. Aynı miktarla çıkışı açıp dene.':animation?'Kabarcıkları ve göstergeyi izle.':'Karışınca kefedeki kütle nasıl değişir?')
  status()
 }
-function clear(){collected=false;predicted88='';
+function clear(){elapsed=0;paused=false;collected=false;predicted88='';
  cancelAnimationFrame(animation);animation=0;done=false;g('foam').replaceChildren()
 }
 function setup(fields){clear();for(const b of g('predict').children)b.setAttribute('aria-pressed','false');Object.assign(bottle,fields);weigh(0)}
 function mix(){
- if(done||animation)return setup({})
+ if(done)return setup({})
+ if(animation){cancelAnimationFrame(animation);animation=0;paused=true;txt('action','Sürdür');txt('explain','Tartım duraklatıldı. Devam etmek için Sürdür’e dokun.');return}
+ if(!paused)elapsed=0
+ paused=false
  predicted88=g('predict').querySelector('[aria-pressed=true]')?.textContent||''
  let start=null
- const foam=g('foam')
+ const foam=g('foam');foam.replaceChildren()
  for(let i=0;i<bottle.portion*8;i++){
   const dot=el('i');dot.style.left=(7+i*37%84)+'%';dot.style.width=(3+i%5)+'%';foam.append(dot)
  }
  function step(t){
-  if(start===null)start=t
+  if(start===null)start=t-elapsed;elapsed=t-start
   const u=Math.min(1,(t-start)/2950)
   Array.from(foam.children).forEach((dot,i)=>{
    const phase=(u*4+i*.336)%1
@@ -106,10 +109,10 @@ function mix(){
   else animation=requestAnimationFrame(step)
   weigh(u*u*(3-2*u))
  }
- animation=requestAnimationFrame(step);weigh(0)
+ animation=requestAnimationFrame(step);const part=elapsed/2950;weigh(part*part*(3-2*part))
 }
 g('mass').onclick=()=>{if(mode)return;mode=1;weigh(done?1:0)}
-g('beads').onclick=()=>{if(animation)clear();mode=0;redraw()}
+g('beads').onclick=()=>{if(animation||paused)clear();mode=0;redraw()}
 g('closed').onclick=()=>setup({vent:false});g('vent').onclick=()=>setup({vent:true})
 g('amount').onclick=()=>setup({portion:bottle.portion%3+1})
 g('reset').onclick=()=>{if(mode)setup({portion:1,vent:false});else{tracking=true;fresh(2,1);g('startSix').onclick()}}
@@ -140,7 +143,7 @@ function table(){
   const div=el('div'),restore=el('button'),del=el('button')
   div.className='entry';restore.textContent=summary(o)
   restore.onclick=()=>{
-   g('book').close();if(animation)clear();mode=o.mode
+   g('book').close();if(animation||paused)clear();mode=o.mode
    if(mode){bottle={...o.bottle};predicted88=o.predicted||'';collected=!!o.withBag;done=true;weigh(1)
     if(bottle.vent&&o.withBag==null)txt('explain','Eski kayıtta torbanın yeri bilinmiyor. Şimdi yalnız kap kefede.')}
    else{white=o.white;red=o.red;groups=o.groups;past=o.past.slice();chosen=[];redraw()}
@@ -148,7 +151,7 @@ function table(){
   del.textContent='Sil';del.onclick=()=>{rows=rows.filter(v=>v!==o);put(key,rows);status();table()}
   if(o.mode){
    const r=Boncuk.weigh(o.bottle),line=chart.tBodies[0].insertRow()
-   restore.textContent=(o.bottle.vent?'Açık':'Kapalı')+(o.withBag?' + torba':'')
+   restore.textContent=(o.bottle.vent?'Açık':'Kapalı')+(o.withBag?' + torba':'')+' · '+o.bottle.portion+' ölçek'
    line.insertCell().append(restore)
    line.insertCell().textContent=o.predicted||'—'
    for(const v of [r.start,r.left,r.escaped,o.display,r.left+r.escaped])line.insertCell().textContent=Number.isFinite(v)?massText(v):'—'

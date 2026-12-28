@@ -109,7 +109,7 @@ $('book').onclick=()=>{
   p.textContent=part.title+' · '+(part.force?part.force+' N · Teraziyle ölçüm bekliyor':part.mass+' kg · Dinamometreyle ölçüm bekliyor')
   $('rows').append(p)
  }
- if(!memo.rows.length)$('rows').append('Aynı yükü aynı yerde iki aletle ölç. Her ölçümden sonra Ölçümü al düğmesine dokun.')
+ if(!memo.rows.length)$('rows').append('Aynı yükü aynı yerde iki aletle ölç. İlk değer için Ölçümü al’a dokun. Diğer alete geçince Kütleyi kaydet veya Ağırlığı kaydet’i seç.')
  $('notebook').showModal()
 }
 $('close').onclick=()=>$('notebook').close()

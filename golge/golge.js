@@ -1,7 +1,8 @@
 const $=s=>document.getElementById(s),all=s=>[...document.querySelectorAll(s)]
 const names=['Tavşan','Dinozor','Kelebek','Kare','Daire'],photos=['tavsan','dino','kelebek','lamba']
 const gold='#ffde86',mint='#79f6df',ink='#0a1828',P=Math.PI,D=document.querySelector('dialog')
-const unit=n=>String(+n.toFixed(1)).replace('.',',')+' cm',art={},masks={}
+const tenth=n=>Math.round(n*10+1e-9)/10
+const unit=n=>String(tenth(n)).replace('.',',')+' cm',art={},masks={}
 let fixed=''
 for(const [id,who] of [['lock','lamp'],['lockB','object']])$(id).onclick=()=>{fixed=fixed===who?'':who;drag=null;render();flash(hintRay())}
 let s=Theatre.set(10,54,10),prop=0,rays=false,front=false,trace=null,drag=null,hit,toast
@@ -134,7 +135,7 @@ function drawScreen(){
  }
  const M=X+W-5*k
  for(const sign of [-1,1]){
-  const v=y+sign*dy;line(c,x+width*.51,v,M,v,'#513c31',1.3,[4,3]);line(c,M-k*1.5,v,M+k*1.5,v,'#46301c',2)
+  const v=y+sign*dy;line(c,x+Math.min(width*.51,W/2-9*k),v,M,v,'#513c31',1.3,[4,3]);line(c,M-k*1.5,v,M+k*1.5,v,'#46301c',2)
  }
  line(c,M,y-dy,M,y+dy,'#46301c',1.8)
  if(trace)text(c,'İz   '+unit(trace.projection),X+3*k,Y+5*k,f*.86,'#005c66','left')
@@ -153,11 +154,11 @@ function render(){
  $('bench').setAttribute('aria-pressed',!front);$('front').setAttribute('aria-pressed',front)
  $('raysBtn').setAttribute('aria-pressed',rays)
  $('compare').setAttribute('aria-pressed',!!trace);$('compare').querySelector('span').textContent=trace?'İzi sil':'İz bırak'
- $('lamp').max=120;$('lamp').value=s.lamp;$('lamp').setAttribute('aria-valuetext','Cisme '+unit(s.gap))
- $('object').min=0;$('object').max=120;$('object').value=s.object;$('object').setAttribute('aria-valuetext','Perdeye '+unit(s.behind))
+ $('lamp').max=Math.min(75,s.object-20);$('lamp').value=s.lamp;$('lamp').setAttribute('aria-valuetext','Cisme '+unit(s.gap))
+ $('object').min=s.lamp+20;$('object').max=110;$('object').value=s.object;$('object').setAttribute('aria-valuetext','Perdeye '+unit(s.behind))
  $('distance').textContent='Cisme '+unit(s.gap);$('behind').textContent='Perdeye '+unit(s.behind);$('size').textContent=unit(s.projection)
- const change=trace?s.projection-trace.projection:0
- const changeText=trace?(Math.abs(change)<.05?' · Aynı boy':' · '+(change>0?'+':'−')+unit(Math.abs(change))):''
+ const change=trace?tenth(s.projection)-tenth(trace.projection):0
+ const changeText=trace?(Math.abs(change)<.05?(Math.abs(s.projection-trace.projection)<1e-8?' · Aynı boy':' · Yaklaşık eşit'):' · '+(change>0?'+':'−')+unit(Math.abs(change))):''
  $('size').textContent=unit(s.projection)+changeText
  $('screen').setAttribute('aria-label',names[prop]+' gölgesi '+unit(s.projection)+changeText)
  all('#props button').forEach((b,i)=>b.setAttribute('aria-pressed',prop===i))
@@ -204,7 +205,7 @@ $('bookBtn').onclick=()=>{
   const a=Theatre.set(row.lamp,row.object,row.h??10)
   return '<button class="saved"><b>'+names[row.prop]+' '+unit(a.h)+' · Gölge '+unit(a.projection)+(row.sketch?' · Çizimim':'')+'</b><span>Kaynak – cisim '+unit(a.gap)+' · Cisim – perde '+unit(a.behind)+' · Işık – perde '+unit(120-a.lamp)+'</span></button>'
  }).join('')
- openBox('Defterim','<p>'+(rows?'Son 24 ölçüm saklanır. Bir kayda dokunarak aynı düzeni kur.':'Kuklanı iki farklı konumda ölçerek buraya kaydet.')+'</p><b>Hangi düzenekte gölge daha büyük? İki ışının izlediği yolla açıkla.</b>'+rows)
+ openBox('Defterim','<p>'+(rows?'Son 24 ölçüm saklanır. Bir kayda dokunarak aynı düzeni kur.':'Kuklanı iki farklı konumda ölçerek buraya kaydet.')+'</p><b>Gölge boylarını karşılaştır. Sonucunu ışınların izlediği yolla açıkla.</b>'+rows)
  if(saved.length>=2){const tip=document.createElement('p');tip.textContent='Son iki ölçüm · '+Theatre.compare(saved[1],saved[0]);D.querySelector('b').after(tip)}
 
  all('.saved').forEach((b,i)=>b.onclick=()=>{let row=saved[i];fixed='';s=Theatre.set(row.lamp,row.object,row.h??10);prop=row.prop;trace=null;D.close();render();if(row.sketch)sketch(row.sketch)})

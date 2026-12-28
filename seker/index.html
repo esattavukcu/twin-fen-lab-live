@@ -1,9 +1,9 @@
 <!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Şeker Mutfağı</title><link rel="stylesheet" href="mutfak.css?v=88"><style>@media(min-width:1100px) and (min-height:640px){.panel .choices{gap:8px;margin-block:8px 0}.panel .mix{margin-block:8px}}</style><link rel="stylesheet" href="../tahta.css?v=88"><style>#rows table{width:100%;border-collapse:collapse}#rows td,#rows th{padding:.6em;border-bottom:1px solid #566b7e}#pick87{margin:auto;padding:2em;border-radius:18px;background:#0f233a;color:white}footer #rate{width:auto;white-space:nowrap}</style></head>
+<title>Şeker Mutfağı</title><link rel="stylesheet" href="mutfak.css?v=111"><style>@media(min-width:1100px) and (min-height:640px){.panel .choices{gap:8px;margin-block:8px 0}.panel .mix{margin-block:8px}}</style><link rel="stylesheet" href="../tahta.css?v=111"><style>#rows table{width:100%;border-collapse:collapse}#rows td,#rows th{padding:.6em;border-bottom:1px solid #566b7e}#pick87{margin:auto;padding:2em;border-radius:18px;background:#0f233a;color:white}footer #rate{width:auto;white-space:nowrap}</style></head>
 <body data-key="seker">
 <header><h1><svg viewBox="0 0 32 32"><path d="M4 9h19v11a7 7 0 0 1-7 7h-5a7 7 0 0 1-7-7zM23 11h2a5 5 0 0 1 0 10h-2M10 2v3m7-3v3"/></svg>Şeker Mutfağı</h1>
 <button id="effect" aria-pressed="false">Ses kapalı</button><button id="lens">Tanecikleri göster</button>
-<button id="journal"><svg viewBox="0 0 24 24"><path d="M12 6Q7 2 2 5v15q5-3 10 0 5-3 10 0V5q-5-2-10 1v14"/></svg><span>Defterim</span><b id="count">0</b></button>
+<button id="journal" aria-label="Defterim"><svg viewBox="0 0 24 24"><path d="M12 6Q7 2 2 5v15q5-3 10 0 5-3 10 0V5q-5-2-10 1v14"/></svg><span>Defterim</span><b id="count">0</b></button>
 <button id="undo" aria-label="Geri al" title="Geri al">↶</button><button id="reset" aria-label="Sıfırla" title="Sıfırla">↻</button><button id="help" aria-label="Nasıl oynanır?">?</button>
 </header>
 <img hidden alt="" id="portion"><main id="work">
@@ -20,7 +20,7 @@
 <div class="choices"></div><button class="mix">Karıştır</button>
 <div class="meters"></div><div class="finish"></div>
 </template>
-<dialog id="pick87"><h2>Hangi bardakta şeker önce çözünür?</h2><button>A önce</button> <button>B önce</button> <button>Aynı anda</button> <button>Vazgeç</button></dialog><footer><div id="time">0 s</div><button id="rate">4×</button>
+<dialog id="verifyIdea" aria-labelledby="verifyTitle"><h2 id="verifyTitle">Bardakların koşulları değişti</h2><p id="currentPair"></p><p id="previousIdea"></p><button id="keepIdea">Tahminim aynı, başlat</button> <button id="changeIdea">Tahminimi değiştir</button> <button id="returnPair">Deneye dön</button></dialog><dialog id="pick87"><h2>Hangi bardakta şeker önce çözünür?</h2><button>A önce</button> <button>B önce</button> <button>Aynı anda</button> <button>Vazgeç</button></dialog><footer><div id="time">0 s</div><button id="rate">4×</button>
 <button id="predict87">Tahmin</button><button id="same">A’yı B’ye kopyala</button><button id="new">Yeni deneme</button><button id="save">Ölçümü al</button><button id="run">Şekeri ekle</button></footer>
 <dialog id="modal" aria-labelledby="head"><div class="bar"><h2 id="head">Deney defterim</h2><button id="close" aria-label="Kapat">×</button></div>
 <section id="guide">
@@ -36,7 +36,7 @@
 <p>Tanecikleri göster’e dokun. Suya dağılmış şeker moleküllerini temsilen küçük sarı noktalar göreceksin. Şeker çözündüğünde hâlâ bardaktadır. Bir sıvıda ne kadar şekerin çözünebileceği ayrı bir sorudur.</p>
 <details><summary>Modelin sınırları</summary><p>İki bardak da doygunluğun altındadır. Sıcaklıklar deney boyunca sabit kabul edilir. Suyun cinsi, miktarı ve şeker kütlesi değişmez. Süreler karşılaştırma için oluşturulmuş örnek değerlerdir. Gerçek mutfakta ölçülmüş süreler değildir. Şeker parçaları ve tanecikler büyütülerek gösterilir. Kaşık simgesi karıştırma hareketini temsil eder.</p></details>
 </section>
-<section id="book"><button id="resume">Deneye dön</button><p id="memory"></p><div id="rows"></div>
+<section id="book"><button id="resume">Deneye dön</button><label>Sınayacağım etki <select id="factor"><option value="">Seç</option><option value="0">Su sıcaklığı</option><option value="1">Temas yüzeyi</option><option value="2">Karıştırma</option></select></label> <label>Planım ve sabit tutacaklarım <textarea id="constants" maxlength="360"></textarea></label><p id="memory"></p><div id="rows"></div>
 </section></dialog>
-<script src="cozelti.js?v=88"></script><script src="mutfak.js?v=88"></script>
+<script src="cozelti.js?v=111"></script><script src="mutfak.js?v=111"></script>
 </body></html>

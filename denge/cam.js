@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id), el=$('lab'),ctx=el.getContext('2d')
 const {clamp,initial,plan,transfer,flow,temp}=Su,ink='#0b2137',mint='#74f2d6',gold='#ffdb8c',white='#f5fbff',names=['A','Orta kap','B'],acc=['#8ddcff',mint,'#ffb493']
 const fmt=x=>Number(x.toFixed(1)).toLocaleString('tr-TR',{maximumFractionDigits:1})
-const deg=x=>x==null?'—':fmt(x)+' °C',mass=x=>fmt(x)+' g',tau=Math.PI*2,lerp=(a,b,t)=>a+(b-a)*t
+const deg=x=>x==null?'—':([25,45].some(k=>x<k-1e-9&&+x.toFixed(1)===k)?'< '+fmt(x):fmt(x))+' °C',mass=x=>fmt(x)+' g',tau=Math.PI*2,lerp=(a,b,t)=>a+(b-a)*t
 const smooth=t=>clamp(t)**2*(3-2*clamp(t))
 const beaker=new Image(),probe=new Image()
 beaker.src='beher.webp';probe.src='prob.webp'

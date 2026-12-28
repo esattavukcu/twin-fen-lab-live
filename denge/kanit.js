@@ -3,7 +3,7 @@
 const Kanit = ((water)=>{
  const mixed=q=>q.m>0&&q.blue>1e-8&&q.m-q.blue>1e-8
  const source=q=>!q.m||mixed(q)?null:q.blue>q.m/2?0:2
- const art=t=>t==null?0:t<25?1:t<45?2:3
+ const art=t=>t==null?0:t<25-1e-9?1:t<45-1e-9?2:3
  function trace(r){
   let jars=water.initial(r.s),first=[null,null,null],known=[null,null,null],events=[],readings=[],last=null
   const byJar=[null,null,null]
@@ -20,6 +20,7 @@ const Kanit = ((water)=>{
      if(event){event.read=measurement;if(event===events[events.length-1])last=event}
     }
    }else if(o.kind==='pour'){
+    last=null
     const {i,j,n}=o,after=water.transfer(jars,i,j,n)
     if(jars[j].m && mixed(after[j])){
      const from=source(jars[i]),into=source(jars[j])

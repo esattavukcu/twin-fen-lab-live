@@ -158,7 +158,14 @@ function save(){
    const last=arr[arr.length-1]
    if(!last||last.far!==s.far||last.y!==s.y||last.index!==s.index){
      item.after=books.obs.length
-     if(arr.length>=2)arr[1]=item
+     if(arr.length>=2){
+       const note=books.notes[target+1],evidence=arr[0].evidence
+       if(note||evidence!=null&&evidence!==''){
+         const history=books.history||(books.history=[[],[]])
+         history[target].unshift({model:arr[1],note,evidence})
+       }
+       arr[1]=item;delete arr[0].evidence;books.notes[target+1]=''
+     }
      else arr.push(item)
    }
    s.test=true;showShadow=true;persist();update()
@@ -195,18 +202,21 @@ function openBook(page){
  bookPage=page
  const nav=['Gözlemler','Güneş modeli','Ay modeli'].map((word,i)=>'<button data-page="'+i+'" aria-pressed="'+(i===page)+'">'+word+'</button>').join('')
  const arr=page?books.models[page-1]:books.obs
+ const pair=page?null:evidencePair(arr)
+ const pairId=pair?pair.j+'-'+pair.i:''
+ const pairNotes=books.pairNotes||(books.pairNotes={})
  let body=''
  if(arr.length){
    const list=arr.map((entry,i)=>preview(entry,page?(i===0?'İlk model':'Son model'):'Gözlem '+(i+1),page?-1:i))
    if(!page)list.reverse()
    body='<div class="records">'+list.join('')+'</div>'
    if(!page&&arr.length>1){
-     const p=evidencePair(arr)
+     const p=pair
      body='<p>'+(p?'<b>'+p.phase+' · '+(p.j+1)+'. ve '+(p.i+1)+'. gözlem</b><br>Yalnızca '+p.changed+' değişti. Sabit kalan '+(p.changed==='gözlem noktası'?'hiza ve uzaklık':p.changed==='hiza'?'uzaklık':'hiza')+' · '+p.fixed+'<br>'+p.before+' → '+p.after+'<br>Bu iki gözlemden hangi sonucu çıkarabilirsin?':'Aynı evrede kal. Yalnız hizayı, uzaklığı veya Güneş tutulmasında gözlem noktasını değiştirip yeniden kaydet.')+'</p>'+body
    }
    if(page){
      const relevant=books.obs.map((o,i)=>({o,i})).filter(({o,i})=>i>=arr[0].after&&o.far===!!(page-1))
-     const options=relevant.map(({o,i})=>'<option value="'+i+'">'+(i+1)+'. gözlem · '+Eclipse.observe(o.far,o.y,o.index,o.site).result+' · '+positionOf(o.y)+' · '+Eclipse.km(Eclipse.distances[o.index])+'</option>').join('')
+     const options=relevant.filter(({i})=>arr.length===1||i<arr[1].after).map(({o,i})=>'<option value="'+i+'">'+(i+1)+'. gözlem · '+Eclipse.observe(o.far,o.y,o.index,o.site).result+' · '+positionOf(o.y)+' · '+Eclipse.km(Eclipse.distances[o.index])+(o.far?'':' · '+siteName(o.site))+'</option>').join('')
      body+='<h3>Modelimin kanıtı</h3>'
      if(!options)body+='<p>İlk modelinden sonra '+(page===1?'yeni ayda':'dolunayda')+' yeni bir gözlem kaydet. Bir koşulu değiştirip modelini tekrar sına.</p><div class="row"><button data-collect="1">Yeni gözlem al</button></div>'
      else body+='<label for="linkEvidence">Modelini değiştirirken hangi gözlemi kullandın?</label><select id="linkEvidence"><option value="">Kanıt seç</option>'+options+'</select>'
@@ -214,13 +224,41 @@ function openBook(page){
      if(arr.length===1&&options)body+='<p>Şimdi bir koşulu değiştirip modelini yeniden sına. Son denemeni ilk modelinle yan yana göreceksin.</p>'
    }
    if(page&&books.obs.length)body+='<details><summary>Gözlemlerimi de göster</summary><div class="records">'+books.obs.map((v,i)=>preview(v,'Gözlem '+(i+1))).join('')+'</div></details>'
-   body+='<h3><label for="note">'+(page?'Hangi gözlem modelini nasıl değiştirdi?':'Aynı evredeki iki gözlemden ne sonuç çıkardın?')+'</label></h3><textarea id="note" maxlength="400" rows="2" placeholder="Kanıtını sınıfa anlat veya buraya yaz."></textarea>'
+   if(!page&&!pair)body+='<p>Aynı evrede tek bir koşulu değiştirip ikinci bir gözlem kaydet. Ardından sonuçları karşılaştır.</p>'
+   else body+='<h3><label for="note">'+(page?'Hangi gözlem modelini nasıl değiştirdi?':'Aynı evredeki iki gözlemden ne sonuç çıkardın?')+'</label></h3><textarea id="note" maxlength="400" rows="2" placeholder="Kanıtını sınıfa anlat veya buraya yaz."></textarea>'
  }else body='<p>'+(page?'Hedef görüntüyü incele, cisimleri yerleştir ve modelini sına. İlk ve son denemeni burada karşılaştırabilirsin.':'Henüz bir gözlemin yok. Gözlem alanında Ay’ın yerini değiştirip iki farklı görüntü kaydet.')+'</p>'
  const extra=arr.length?'<p>Parantezdeki uzaklık Ay’ın merkezinin Güneş–Dünya doğrusundan sapmasıdır. Küçük çizimler deney görünümündedir. Boyut ve uzaklıklar temsilidir.</p>':''
  openSheet('Defterim','<div class="row">'+nav+'</div>'+body+'<div class="row"><button class="gold" data-back="1">'+(page?'Modele dön':'Gözleme dön')+'</button><button data-clear="1">Defteri temizle</button></div>'+extra)
  if($('content').querySelector('details'))$('content').querySelector('details').ontoggle=draw
- if($('linkEvidence')){const sel=$('linkEvidence');sel.value=arr[0].evidence??'';sel.onchange=()=>{arr[0].evidence=sel.value;persist()}}
- if($('note')){$('note').value=books.notes[page];$('note').oninput=e=>{books.notes[page]=e.target.value;persist()}}
+ if($('linkEvidence')){const sel=$('linkEvidence');sel.value=arr[0].evidence??'';if(sel.selectedIndex<0)sel.value='';sel.onchange=()=>{arr[0].evidence=sel.value;persist()}}
+ if(page&&$('note')&&books.history?.[page-1]?.length){
+   const archive=document.createElement('details'),title=document.createElement('summary')
+   title.textContent='Önceki modellerim ve gerekçelerim';archive.append(title)
+   for(const r of books.history[page-1]){
+     const p=document.createElement('p'),m=r.model
+     p.textContent='Hedef · '+nameOf(page===2)+' · '+orderOf(m.far)+' · '+Eclipse.observe(m.far,m.y,m.index,m.site||0).result+' · '+positionOf(m.y)+' · '+Eclipse.km(Eclipse.distances[m.index])+(r.evidence!=null&&r.evidence!==''?' · '+(+r.evidence+1)+'. gözlem':'')+' · '+(r.note||'Gerekçe yazılmadı.')
+     archive.append(p)
+   }
+   $('note').after(archive)
+ }
+ if($('note')){
+   const notes=page?books.notes:pairNotes,key=page||pairId
+   $('note').value=notes[key]||''
+   $('note').oninput=e=>{notes[key]=e.target.value;persist()}
+ }
+ if(!page&&arr.length){
+   const previous=Object.entries(pairNotes).filter(([key,v])=>v&&key!==pairId)
+   if(books.notes[0])previous.unshift(['',books.notes[0]])
+   if(previous.length){
+    const history=document.createElement('details'),summary=document.createElement('summary')
+    summary.textContent='Önceki gözlem notlarım';history.append(summary)
+    for(const [key,body] of previous){
+     const caption=key?key.split('-').map(i=>+i+1).join('. ve ')+'. gözlem':'Eski not · Gözlem çifti belirtilmemiş'
+     const text=document.createElement('p');text.textContent=caption+' · '+body;history.append(text)
+    }
+    $('content').append(history)
+   }
+ }
 }
 $('content').onclick=e=>{
  const b=e.target.closest('button')
@@ -237,7 +275,7 @@ $('content').onclick=e=>{
  if(d.back){$('sheet').close();if(bookPage)target=bookPage-1;go(!!bookPage)}
  if(d.clear)openSheet('Defteri temizle','<p>Bu oturumdaki gözlemler, modeller ve notlar silinsin mi?</p><div class="row"><button data-page="'+bookPage+'">Vazgeç</button><button data-remove="1">Evet, temizle</button></div>')
  if(d.remove){
-  books.obs=[];books.models=[[],[]];books.notes=['','','']
+  books.pairNotes={};books.history=[[],[]];books.obs=[];books.models=[[],[]];books.notes=['','','']
   designs.forEach(d=>d.test=false);persist();update();$('sheet').close();notify('Defter temizlendi.')
  }
 }

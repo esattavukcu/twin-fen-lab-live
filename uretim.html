@@ -1,0 +1,544 @@
+<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Twin · Simülasyon Üretim Kitabı</title>
+<style>
+*{box-sizing:border-box}html{scroll-padding-top:28px;background:#eef3f8;color:#14243a;font:17px/1.63 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}body{margin:0}a{color:#18528c;text-underline-offset:4px}nav,main{max-width:1170px;margin:auto}nav,.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{background:#0c172c;color:white;padding:16px 4%}nav strong{font-size:1.16rem;letter-spacing:-.04em}nav a{color:#ffd893;font-weight:600;text-decoration:none}button{cursor:pointer;font:inherit;font-size:.92rem;font-weight:600;border:0;padding:11px 18px;border-radius:10px;background:#ffda90;color:#13213a}main{display:grid;grid-template-columns:236px minmax(0,1fr);gap:32px;padding:38px 20px}aside{position:sticky;top:30px;align-self:start;display:grid;gap:4px}aside a{padding:9px;border-radius:8px;font-weight:500;text-decoration:none;color:#344461;font-size:.94rem}aside a:hover{background:white}aside a:last-child{color:#175189;font-weight:700}article{min-width:0}section{background:white;padding:clamp(22px,4vw,54px);border-radius:20px;margin-bottom:22px;border:1px solid #d7e2f0}section:first-child{background:linear-gradient(120deg,#0d1d37,#173b61);color:white}small{font-weight:700;font-size:.83rem;letter-spacing:.06em;color:#215a95}section:first-child small,section:first-child a{color:#ffda90}h1,h2,h3{line-height:1.17;letter-spacing:-.037em;margin:12px 0}h1{font-size:clamp(2.1rem,5vw,3.65rem)}h2{font-size:1.84rem}h3{font-size:1.17rem;margin-top:24px}p{margin:10px 0}ul,ol{padding-left:22px}li{margin-bottom:9px}blockquote{background:#eaf3fa;margin:20px 0 0;padding:18px 21px;border-left:4px solid #357ebc}table{border-collapse:collapse;width:100%;font-size:.95rem}td,th{padding:11px 9px;text-align:left;vertical-align:top;border-bottom:1px solid #dde6ed}th{background:#edf4fc}td:first-child{font-weight:600;width:27%}select,textarea{font:inherit;font-size:1rem;width:100%;padding:12px;border:1px solid #aabbd0;border-radius:10px;background:#f9fbff;color:#0b2239}label{display:block;font-weight:600;margin-top:18px}textarea{display:block;min-height:95px;resize:vertical;margin:7px 0;font-weight:400}#checks label{display:flex;align-items:flex-start;gap:10px;margin:0;border-bottom:1px solid #ddd;padding:12px 0;font-weight:400;cursor:pointer}input{width:22px;height:22px;accent-color:#166858;flex:none}#saved,#track{font-size:.91rem;color:#235079}.bar{margin-top:20px}.bar button+button{background:#122742;color:white}.print{display:none}a,td{overflow-wrap:anywhere}section p:last-child{margin-bottom:0}
+@media(max-width:800px){main{display:block;padding:14px}aside{position:static;display:flex;overflow:auto;margin:6px 0 20px}aside a{white-space:nowrap;background:white}table{font-size:.86rem}td,th{padding:7px 4px}}
+@media print{html{font-size:11pt;background:white;color:black}main{display:block;padding:0}nav,header,aside,button,textarea,select,#saved{display:none}section,section:first-child{background:white;color:black;padding:0;border:0;break-before:page}section:first-child{break-before:auto}section:first-child small,section:first-child a{color:#183e65}h1{font-size:28pt}h2,h3{break-after:avoid}label,tr,blockquote,li{break-inside:avoid}.print{display:block;white-space:pre-wrap;font-weight:400;border-bottom:1px solid #aaa;min-height:35px}a{color:black}@page{size:A4;margin:17mm}}
+#deneyim td:first-child{width:41%}#deneyim tr{break-inside:avoid}
+@media(max-width:550px){#deneyim thead{display:none}#deneyim tr,#deneyim td,#deneyim td:first-child{display:block;width:100%}#deneyim td:first-child{border:0;padding:14px 0 3px}#deneyim td+td{padding:0 0 12px}}
+#oyun td:first-child{width:28%;font-weight:600}#oyun tr{break-inside:avoid}
+@media(min-width:801px){aside{max-height:calc(100vh - 55px);overflow:auto}}
+@media(max-width:550px){#oyun thead{display:none}#oyun tr,#oyun td,#oyun td:first-child{display:block;width:100%}#oyun td:first-child{border:0;padding:14px 0 3px}#oyun td+td{padding:0 0 12px}}
+</style><body><header><nav><strong>twin &nbsp; / &nbsp; Fen Laboratuvarı</strong><a id="home" href="./#harita">Kazanım haritası</a><button onclick="window.print()">Kitabı yazdır</button></nav></header>
+<main><aside><a href="#ilke">Temel ilke</a><a href="#hedef">Kazanımı çözümle</a><a href="#deneyim">Deneyim tasarımı</a><a href="#oyun">Çocuğun gözünden</a><a href="#akis">Dersi tasarla</a><a href="#bilim">Modeli doğrula</a><a href="#olcek">Gerçek ölçek</a><a href="#tahta">Tahtada dene</a><a href="#ornek">Örnek üretim planı</a><a href="#yayin">Yayın kararı</a><a href="#form">Üretim formu ve kontrol</a></aside>
+<article><section id="ilke"><small>FEN BİLİMLERİ &nbsp; / &nbsp; SÜRÜM 1.3 &nbsp; / &nbsp; 18 ARALIK 2026</small>
+<h1>Simülasyon<br>Üretim Kitabı</h1><p style="font-size:1.22rem">Dersin sonunda öğrencinin ne yapabildiğini nasıl göreceğiz?</p>
+<p>Her tasarıma bu soruyla başlayın. Öğretmen konuyu anlattıktan sonra tahtayı öğrenciye bırakabilsin. Öğrenci bir seçim yapsın, sonucunu gözlesin ve yeni bir kararını o gözleme dayandırsın.</p><p><a href="#form">Yeni atölye için formu aç</a></p></section>
+<section id="hedef"><small>ÖĞRETİM TASARIMI</small><h2>Kazanımı öğrenci eylemine çevirin</h2>
+<p>Önce MEB’in ilgili ünite sayfasını açın. Program sürümü, öğrenme çıktısı kodu, süreç bileşenleri ve öğrenme yaşantılarını kaydedin. Kısa katalog başlığı seçim içindir. Kapsamı resmî metinden kontrol edin.</p>
+<p>Birincil kazanım seçin. Her alt bileşen için öğrencinin eylemini, ekranda ne değişeceğini ve öğretmenin hangi kanıtı göreceğini yazın. Yalnızca değinilen konuları destekleyici olarak kaydedin.</p>
+<table><thead><tr><th>Hedef</th><th>Öğrenci eylemi</th><th>Öğrenme kanıtı</th></tr></thead><tbody>
+<tr><td>Model kurma</td><td>Bir düzen önerir. Yeni gözleme göre değiştirir.</td><td>İlk ve son model ile değişiklik gerekçesi</td></tr>
+<tr><td>Hipotez sınama</td><td>Fikrini söyler, tek değişkeni değiştirir ve tekrar dener.</td><td>Hipotez, karşılaştırılabilir iki sonuç, yeni duruma ilişkin açıklama</td></tr>
+<tr><td>Tahmin etme</td><td>Deneyden önce konum veya değer işaretler.</td><td>Tahmin, ölçüm ve aradaki farkın yorumu</td></tr>
+<tr><td>Deney yapma</td><td>Düzeneği seçer, sabitleri korur ve veri toplar.</td><td>Birimli ölçüm kaydı ve ölçüme dayalı sonuç</td></tr>
+<tr><td>Sınıflandırma</td><td>Kendi ölçütünü belirler ve yeni örneği gruplar.</td><td>Ölçüt, örnekler ve sınırdaki bir örneğin gerekçesi</td></tr></tbody></table>
+<blockquote><b>Karar ölçütü</b><br>İstenen eylemi sınıfta daha iyi sağlayacak araç gerçek malzeme, saha gözlemi veya tartışma ise önce o etkinliği tasarlayın. Simülasyonun kattığı gözlemi açıkça yazın.</blockquote></section>
+<section id="deneyim"><small>ÖĞRENCİ TAHTADA</small><h2>Deneyim tasarımı</h2>
+<p>İlk deneme bittiğinde öğretmen kısa bir süre beklesin. Öğrenci neye uzanıyor? Kendi sorusunu sınamak için neyi değiştiriyor?</p>
+<blockquote><b>Yoğunluk Atölyesi’ni örnek alın.</b> Öğrenci bir bloğu suya bırakır. Sonra aynı bloğu yağa götürmek ister. İlk denemenin sonucu ikinci denemeye yol açar. Yeni bir atölye tasarlarken bu iki hareketi önceden düşünün. İkinci hareketi öğrenciye söylemeden gözleyin.</blockquote>
+<h3>Altı soruyu sınıfta sınayın</h3>
+<p>Önce serbest deneme için zaman verin. Öğretmen gerekirse tek bir ipucu versin. Yardım geldikten sonra yapılanları ayrıca kaydedin. Öğrencinin adı ve görüntüsü gerekmez.</p>
+<table><thead><tr><th>Soru</th><th>Gözlemde ne ararız?</th></tr></thead><tbody>
+<tr><td>Öğrenci hiçbir açıklama okumadan denemeye başlayabiliyor mu?</td><td>Sesi kapatın. İlk dokunduğu nesneyi ve ilk değişime kadar geçen süreyi yazın.</td></tr>
+<tr><td>Deney malzemelerine doğrudan dokunabiliyor mu?</td><td>Bir ölçeri suya indirirken sıcaklık elinin hareketiyle değişiyor mu? Aynı işlem klavyeyle de yapılabilsin.</td></tr>
+<tr><td>Kendi deney düzeneğini oluşturabiliyor mu?</td><td>İki öğrenci farklı birer düzenek kursun. Her biri neyi sabit tuttuğunu gösterebilsin.</td></tr>
+<tr><td>Yanlış tahmininin sonucunu fiziksel olarak gözlemleyebiliyor mu?</td><td>Tahmini isteğe bağlı bırakın. Öğrenci kendi işaretiyle gerçekleşen sonucu aynı sahnede karşılaştırsın. İz veya seviye çizgisi, açıklama açılmadan görülsün.</td></tr>
+<tr><td>Bizim önceden tarif etmediğimiz bir deneyi yapabiliyor mu?</td><td>Öğrencinin planda olmayan bir düzenini kaydedin. Sonucu modelden bağımsız hesaplayıp karşılaştırın. Modelin sınırını aşan istekleri de not edin.</td></tr>
+<tr><td>İlk deney bittiğinde başka bir şey denemek istiyor mu?</td><td>Yönlendirmeden bekleyin. Öğrencinin sorduğu yeni soruyu, değiştirdiği tek özelliği ve iki sonuçtan çıkardığı anlamı yazın. İkinci deneme olmadıysa bunu da kaydedin.</td></tr>
+</tbody></table>
+<h3>Deney nerede geçmeli?</h3>
+<p>Konuyu gerçek yerine taşıyın. Koşucunun dönüş noktası pistte, termometre gölün içinde, ayna akvaryumda olsun. Sahneyi ferah bırakın. Araçları ihtiyaç duyulduğunda gösterin. Gerçekçi ortam ve malzemeler için önce Higgsfield kullanın. Ölçüm çizgilerini, ışınları, kuvvetleri ve yörüngeleri doğrulanmış model çizsin. Büyütmeyi ve ölçek sınırını sahnede belirtin.</p>
+<h3>İkinci denemeye yer açın</h3>
+<p><b>Stadyum</b> · Koni yer değiştirince önceki koşunun sonucu kalsın. Aynı sürede ve aynı süratle farklı son konumlar mümkün. Öğretmen çözümü söylemeden öğrencinin iki izi nasıl açıkladığını dinlesin.</p>
+<p><b>Donan Göl</b> · Küpü suyun üstünden ve tamamen batmışken bırakmak iki farklı başlangıçtır. İlk konumun izi, hareket ve denge ayrı ayrı görülsün. Öğrenci kendi seçtiği derinliklerde sıcaklık ölçebilsin.</p>
+<p>PhET’teki serbest denemeyi ve Twin’deki Yoğunluk Atölyesi’ni etkileşim açısından karşılaştırın. Her konuya özgü eylemi koruyun. Defteri, soruları ve örnek düzeneği öğretmenin ihtiyaç duyduğu anda açın.</p>
+<blockquote><b>İnceleme kararı</b><br>Bilimsel doğruluk ilk koşuldur. Altı soruyu <a href="#form">üretim formunda</a> yalnızca gözlemle desteklendiğinde işaretleyin. Tarayıcı testini, uzman görüşünü ve öğrenci gözlemini ayrı kaydedin. Belirsiz kalan davranış için tasarımı yeniden deneyin.</blockquote>
+</section>
+<section id="oyun"><small>ÇOCUĞUN GÖZÜNDEN</small><h2>Bir de bunu denesem?</h2>
+<blockquote><b>Öğretmen konuyu anlatmayı bitirdiğinde çocuk hâlâ tahtada kalıp bir şeyler denemek istiyor mu?</b><br>Öğrencinin kendi kurduğu ikinci deneyi izleyin. Neyi değiştirdiğini ve sonucunu nereden okuduğunu kaydedin.</blockquote>
+<h3>Aynı sahnede üç deneyim</h3>
+<p><b>Öğretmenin deneyi.</b> Ana kazanım için hazır bir düzenek verin. Öğretmen tek bir şeyi değiştirip iki sonucu karşılaştırabilsin. Ek seçenekler ilk denemeyi geciktirmesin.</p>
+<p><b>Çocuğun oyun alanı.</b> Çocuk bir nesne seçsin, taşısın, yerine koysun ve isterse geri alsın. Önceki denemenin izi kalsın. Aynı hareketi dokunarak ve klavyeyle de yapabilsin. Seçimi sınav, puan veya sıra şartına bağlamayın.</p>
+<p><b>Sürpriz keşif.</b> Görünüşleri farklı iki nesnenin hangi koşulda aynı sonucu verebileceğini düşünün. Sonucu fiziksel model üretsin. Çocuğa önce kendi fikrini sınayacak zaman verin. İpucunu öğretmen gerekirse kullansın.</p>
+<h3>Kuvvet Pisti’nde deneyin</h3>
+<p>İki model araç da boşken 8 kg. A sağa 3 N, B sola 1 N olsun. Durgun başlayın. Yatay sürtünmenin ihmal edildiği bu modelde otomobil ve boş kamyonet 4 saniyede başlangıcın 2 m sağına ulaşır.</p>
+<p><b>“Bir sandık yerine iki kasa koyarsam?”</b> Kamyonete 4 kg’lık bir metal sandık yükleyin. Ardından onu indirip 2 kg’lık iki ahşap kasa koyun. İki durumda da toplam kütle 12 kg. Kuvvetler ve başlangıç hızı aynı kaldığında konum ve hız ölçümleri de aynı çıkar. Öğrenci bunu defterde iki kaydı yan yana getirerek doğrulasın.</p>
+<p><b>“Yükleri indirmeden eski çizgiye ulaşabilir miyim?”</b> Boş kamyoneti deneyin. Sonra iki metal sandık ekleyin. 16 kg’lık araç aynı başlangıç ve kuvvetlerle 4 saniyede 1 m ilerler. Çözümü araması için bekleyin. Öğretmen için bir olasılık, B’yi sağa çevirmektir. Bileşke sağa 4 N olur ve yüklü araç da 2 m’ye ulaşır.</p>
+<p>Kuvvetlerin etkisini incelerken yükü sabit tutun. Yükü incelerken kuvvetleri, süreyi ve başlangıç hızını koruyun. Dengedeki kuvvetlerle hareket eden yüklü bir aracın da sabit hızını koruduğunu sınayın.</p>
+<h3>Her atölye için bir merak sorusu</h3>
+<p>Bu sorular tasarım önerileridir. Önce çocuğun kendiliğinden ne denediğini gözleyin. Her atölyede yeni bir nesne eklemek gerekmez. Bazen bakış açısını veya ölçüm yerini seçebilmek yeterlidir.</p>
+<table><thead><tr><th>Atölye</th><th>Çocuğun sorusu</th></tr></thead><tbody>
+<tr><td>Yoğunluk</td><td>Aynı bloğu bir sıvıda yüzdürüp diğerinde batırabilir miyim?</td></tr>
+<tr><td>Işık</td><td>Feneri oynatmadan yalnız aynayı çevirip ışığı akvaryumun öbür kenarına gönderebilir miyim?</td></tr>
+<tr><td>Isı</td><td>İki evin yalnız camlarını değiştirirsem hangisi daha geç soğur?</td></tr>
+<tr><td>Ay Gözlemevi</td><td>Ay’ın yarısını aydınlık gördüğüm iki farklı konumu bulabilir miyim?</td></tr>
+<tr><td>Renk Stüdyosu</td><td>Aynı ışık altında iki farklı tişörtü aynı renkte gösterebilir miyim?</td></tr>
+<tr><td>Tutulma</td><td>Ay yine yeni ay evresindeyken gölgesinin Dünya’yı ıskalamasını sağlayabilir miyim?</td></tr>
+<tr><td>Kuvvet Pisti</td><td>Tek sandıkla iki kasanın aynı çizgiye ulaşması mümkün mü?</td></tr>
+<tr><td>Koşu Stadyumu</td><td>Koniyi iki farklı yere koyarak aynı sürede başlangıca dönebilir miyim?</td></tr>
+<tr><td>Donan Göl</td><td>Yüzey donduğunda aşağıdaki su da dondu mu? Termometreyi nereye indirsem anlarım?</td></tr>
+</tbody></table>
+<p><b>Bilimsel sınır.</b> Her seçeneğin modelde hangi büyüklüğü değiştirdiğini yazın. Yalnız görünüş değişiyorsa diğer koşullar aynı kaldığında ölçümler de aynı kalmalı. Balığın yaşayıp yaşayamayacağını yalnız sıcaklıktan hesaplamayın. Göldeki gözlem için farklı derinliklerde suyun hâlini ve sıcaklığını ölçmek yeterli. Yeni nesnelerin gerçekçi görsellerini Higgsfield’da üretin. Hareket, gölge geometrisi, ölçüm ve ölçeği sınanmış model belirlesin.</p>
+<p><a href="#form">Üretim formuna</a> çocuğun sorusunu, denediği iki düzeni ve farkı hangi gözlemden çıkardığını yazın. Beklediğiniz keşifle gözlediğinizi ayrı tutun.</p>
+</section>
+<section id="akis"><small>SINIFTA KULLANIM</small><h2>Öğretmenin kaldığı yerden başlayın</h2>
+<p>Öğretmen anlatımı bitirdiyse tek dokunuşla deney açılır. Video, yönerge turu, kullanıcı bilgisi toplama ve ön test deneye geçişi engellememeli.</p>
+<h3>Üç saniye kuralı</h3><p>Her sahneyi ses kapalıyken ve açıklama yapmadan gösterin. Öğrenci üç saniye içinde ilk dokunacağı nesneyi gösterebiliyor mu? Ardından neyi merak ettiğini kendi sözleriyle anlatsın. Süreyi ve ilk dokunduğu yeri pilot notlarına yazın.</p>
+<p>Deniz, sunum sırası yaklaşırken kalbinin hızlandığını hissediyor. İlk fotoğraftaki saati ışıkla vurgulayın ve “İlk nabız kaydını incele” düğmesini fotoğrafların yanına koyun. Dokununca değer grafikte belirsin. Sıradaki saat öne çıksın. Sınıf üç kaydı gördüğünde koşuyla karşılaştırmayı önerin.</p>
+<h3>İsteğe bağlı açılış</h3><p>Tanıdık bir sahnede şaşırtıcı bir ayrıntı bulun. İlk 20–30 saniyelik girişte tek bir merak sorusu bırakın. Ayrı bir 3–4 dakikalık konu videosu üretilecekse gözlem, açıklama ve sınıfta denenebilecek yeni durum sırasını kullanın. Sessizde anlaşılır kılın. Seslendirme varsa Türkçe altyazı ve döküm ekleyin.</p>
+<h3>Tahtada 5–8 dakika</h3>
+<ol><li><b>Keşfet · 1–2 dk.</b> İlk karede kullanılabilir bir düzenek gösterin. Öğrenci bir nesneyi hareket ettirsin. Sonuç, anlatım kutusu açılmadan görünür olsun.</li>
+<li><b>Karşılaştır · 2–3 dk.</b> İki grup farklı tahmin yapsın. Başlangıcı saklayın. Tek özelliği değiştirip aynı süre ve ölçekle karşılaştırın.</li>
+<li><b>Uygula · 2–3 dk.</b> Öğrenciye yeni bir sıvı, ortam veya tasarım verin. İlk bulgusunu kullanıp açıklamasını isteyin. Modelleme kazanımında son adımı modelin yenilenmesine ayırın.</li></ol>
+<h3>Fiziksel deney · 10–15 dakika</h3><p>Varsa Twin kitindeki doğrulanmış parçaları ve kolay bulunan eşdeğerlerini belirtin. Öğretmene kurulum, gözlem, toplama ve atık adımlarını verin. Dijital modelin sadeleştirdiği bir etkiyi gerçek ölçümle tartıştırın.</p>
+<blockquote>Tahtada bir öğrenci düzeneği değiştirir, bir grup gözlem yapar, diğer grup kanıtı kaydeder. İkinci turda rolleri değiştirin. Herkesin düşünmesine zaman bırakın.</blockquote></section>
+<section id="bilim"><small>BİLİMSEL İNCELEME</small><h2>Önce modeli, sonra görüntüyü sınayın</h2>
+<h3>Model kaydı</h3><p>Girdilerin aralıklarını, birimleri, bağımlı değişkeni ve sabitleri yazın. Hesap bağıntısını, kaynağını, geçerli olduğu koşulları ve sadeleştirmeleri ekleyin. Gösterilen ondalıklar ölçüm hassasiyetini aşmasın. Yuvarlamayı son adımda yapın.</p>
+<h3>Bağımsız kontrol</h3><p>Alan uzmanı, beklenen sonucu kodu yazan kişiden bağımsız hesaplasın. Bir normal durum, alt ve üst sınırlar, eşitlik, ters yön ve tekrarlı denemeyi inceleyin. Hata payını önceden belirleyin. Sayısal sonucun yanı sıra animasyonun yönünü ve görüntünün sonucu destekleyip desteklemediğini de kontrol edin.</p>
+<table><tr><th>Atölye</th><th>Kritik kontrol</th></tr>
+<tr><td>Ay</td><td>Güneş yönünü sabit tutun. İlk ve son dördünde aydınlık payları eşit, aydınlık taraflar zıt olmalı. Evreyi Dünya’nın gölgesine bağlayan görüntüyü düzeltin.</td></tr>
+<tr><td>Isı</td><td>İç ve dış sıcaklıkları eşitleyin. Başka enerji kaynağı yokken net ısı geçişi sıfır olmalı. Sıcaklık farkını tersine çevirince akış yönü değişmeli.</td></tr>
+<tr><td>Işık</td><td>Geliş açısını normale göre ölçün. Dik gelişte ışın sapmamalı. Eğik gelişte hava ve su için Snell bağıntısıyla karşılaştırın.</td></tr>
+<tr><td>Yoğunluk</td><td>Aynı homojen sıvının hacmini iki katına çıkarın. Aynı koşullarda kütle iki katına çıkar, yoğunluk sabit kalır.</td></tr></table>
+<p>Renk, ölçek, süre veya hareket temsilîyse bunu rehberde açıklayın. Ölçüm gibi görünen her gösterge model değerine bağlanmalı. Fotoğraf veya üretilmiş görsel ölçüm kaynağı olamaz.</p>
+<h3 id="olcek">Deney görünümünden gerçek ölçeğe</h3>
+<p>Öğrenciye önce hareket ettirebileceği büyüklükte cisimler gösterin. Boyutları veya uzaklıkları değiştirdiyseniz bunu sahnede belirtin. Örneğin Tutulma Atölyesi’nde Güneş küçültülür ve aradaki boşluklar kısaltılır. Dünya ile Ay’ın çap oranı korunur.</p>
+<p><b>Gerçek ölçek</b> düğmesiyle aynı düzeneği tek dokunuşta, kesintisiz bir animasyonla gerçek oranlarına getirin. Çapları ve merkezler arası uzaklıkları aynı ölçekle çizin. Kadrajın dışında kalan cismin yönünü gösterin. Bir pikselden küçük cisimleri büyütmeden yerlerini çizgiyle işaretleyin. Cihazda hareket azaltma açıksa geçişi anında tamamlayın.</p>
+<p><b>Denetim.</b> Görünüm değişirken deneyin zamanı ve fiziksel değerleri sabit kalsın. Öğrenci geri döndüğünde aynı düzeneği, sonucu ve defter kayıtlarını bulmalı. Geçiş sürerken ters yönde dokunmayı da sınayın.</p>
+<blockquote><b><a href="https://twin-fen-laboratuvari.workspace-309530.chatgpt.site/#deney/tutulma" target="_blank" rel="noopener">Tutulma Atölyesi</a> · Sınıfta deneyin</b><br>Yeni ayda 363.300 km’yi seçip <b>Hizala</b> düğmesine basın. <b>Gerçek ölçek</b> ile Dünya ve Ay’ı karşılaştırın. <b>Güneş’i göster</b> ile üç cismi aynı kadraja alın. “Ay ekranda küçüldü. Dünya’dan baktığımızda Güneş’i hâlâ tamamen örtüyor mu?” diye sorun. <b>Deneye dön</b> ile geri gelin. Şimdi yalnızca uzaklığı 405.500 km’ye çıkarın. Öğrenci, tam tutulmanın neden bu kez halkalı göründüğünü açıklasın.</blockquote>
+</section>
+<section id="tahta"><small>GÖRSEL VE TEKNİK STANDART</small><h2>Arka sıradan okunur, tek elle yönetilir</h2>
+<p>Gerçekçi bir ortam seçin. Öğrenci, etiketini kapattığınızda da nesneyi tanıyabilsin. Ayna metal bir çubuğa benziyorsa yansıtıcı yüzeyi ve çerçeveyi görünür kılın. Dekor ile ölçülebilen öğeleri ayırın.</p>
+<ul><li><b>Yerleşim.</b> Modlar üstte, deney merkezde, araçlar altta sabit kalsın. Ana deney sırasında sayfa kaydırmaya ihtiyaç duyulmasın. Ayarlar değişirken metinler düzeni zıplatmasın.</li>
+<li><b>Dokunma.</b> Ekip hedefi en az 48 × 48 CSS piksel ve 8 piksel aralık. Sürükleme için dokunarak seçme veya düğme alternatifi sunun. Parmak çekildiğinde hareket dursun.</li>
+<li><b>Okuma.</b> Kritik değerleri 1280 × 720’de en az 24 pikselden başlatın. Son sırada tekrar okuyun. Rengi metin veya simgeyle destekleyin. Türkçe karakter ve ondalık virgülü sınayın.</li>
+<li><b>Erişim.</b> Klavyeyle gezinmeyi, görünür odağı, sessiz kullanımı ve hareketi durdurmayı deneyin. Sonuçları yalnız sesle veya renkle vermeyin.</li>
+<li><b>Dayanıklılık.</b> 1280 × 720, 1366 × 768, 1920 × 1080 ve gerçek bir eski tahta üzerinde deneyin. Ekran döndürme, art arda on sıfırlama, tam ekran ve zayıf ağ koşulunu kaydedin.</li></ul>
+<blockquote>Gözlem denemesinde öğretmene sadece dersin hedefini verin. Deneyi nasıl başlattığını, öğrencinin ilk hangi nesneye dokunduğunu ve nerede yardım gerektiğini kaydedin. Takılma nedenine göre tasarımı değiştirin.</blockquote></section>
+<section id="ornek"><small>ÇALIŞILMIŞ ÖRNEK &nbsp; / &nbsp; FB.6.5.4</small><h2>Yoğunluk Atölyesi</h2>
+<p><b>Başlangıç.</b> Bir çocuk, “Kütlesi daha büyük olan sıvı altta kalır” diyor. Bu iddianın sınanabileceği bir sistem tasarlayın.</p>
+<h3>Birinci bileşen · Hipotezi sınama</h3><p>Önce 100 mL su ile 100 mL zeytinyağını karşılaştırın. Suyu sabit tutarak yağı 200 mL’ye çıkarın. İkinci ölçümde yağın net kütlesi 182 g, suyunki 100 g olur. Karışmayan sıvılar dengedeyken yağ yine üsttedir. Öğrenci kütle ile yoğunluğun rollerini ayırır.</p>
+<h3>İkinci bileşen · Yeni durumu açıklama</h3><p>Öğrenci aynı malzemeden iki özdeş bloğu ayrı kaplarda dener. Bu örneğin yoğunluğu 0,95 g/cm³, suyunki 1,00 ve yağınki 0,91 g/cm³ alınır. Blok suda yüzer, yağda batar. Her iki sıvı aynı kaptayken ara yüzde dengelenir.</p>
+<p>Tuzlu su için 200 mL ve 220 g ölçülür. Öğrenci 1,10 g/cm³ sonucuna ulaşır. Aynı yoğunlukta bir blok tasarlar. İdeal modelde tam batmış bu blok farklı derinliklerde askıda kalabilir. Sonra aynı blok 1,05 g/cm³ yoğunluktaki sıvıda dibe batar.</p>
+<h3>Geliştiricinin sayısal kontrolü</h3><p>16 cm³ plastik için kütle 15,20 g olmalı. İki tabaka yeterince kalınken bloğun sudaki hacim oranı (0,95 − 0,91) / (1,00 − 0,91) = 4/9 olur. Kalan 5/9 yağdadır. Bu oranların toplamı 1 olmalı. Bu hesap, öğretmen için doğrulama notudur.</p>
+<blockquote><b>Öğretmen neyi dinler?</b><br>“Çünkü ağır” diyen gruptan hangi iki büyüklüğü karşılaştırdığını göstermesini isteyin. Yeni sıvıdaki sonucu iki yoğunluğa dayanarak öngörüp kontrol edebiliyorsa aktarım için kanıt vardır.</blockquote>
+<p><a href="https://tymm.meb.gov.tr/fen-bilimleri-dersi/unite/413">MEB · 6. sınıf, 5. ünite</a> · <a href="https://openstax.org/books/college-physics/pages/11-7-archimedes-principle">OpenStax · Kaldırma ilkesi</a> · <a href="https://www.fao.org/4/y2774e/y2774e04.htm">FAO · Zeytinyağı verileri</a></p></section>
+<section id="yayin"><small>EKİP İŞ AKIŞI</small><h2>Yayın kararı nasıl alınır?</h2>
+<table><tr><th>Aşama</th><th>Sorumlu ve teslim</th></tr>
+<tr><td>Fikir</td><td>İçerik tasarımcısı birincil kodu, açık kalan bileşenleri, öğrenci ürününü ve gerçek yaşam sahnesini seçer.</td></tr>
+<tr><td>Prototip</td><td>Geliştirici en küçük çalışan deneyi ve sınır testlerini hazırlar. Tasarımcı, sahneye bakarak neyin değiştirileceğini öğrencinin bulabildiğini gözler.</td></tr>
+<tr><td>İnceleme</td><td>Alan uzmanı sayıları ve görüntüyü bağımsız sınar. Fen öğretmeni alt bileşenleri, öğrenci dilini ve ders süresini denetler.</td></tr>
+<tr><td>Pilot</td><td>Öğretmen gerçek tahtada dener. İlk eylemi, süreyi, gereken yardımı, öğrencinin kendiliğinden yaptığı ikinci denemeyi ve anonim öğrenci ürününü kaydeder. Altı deneyim sorusuna kanıt arar. Çocuğun seçtiği değişkeni, iki denemenin sonucunu ve kendi sorusunu forma ekler. Kişisel öğrenci verisi tutmaz.</td></tr>
+<tr><td>Yayın</td><td>Ürün sorumlusu giderilen bulguları tekrar sınar. Sürüm, onay, tarih, geri dönüş sürümü ve bilinen sınırlamaları kaydeder.</td></tr></table>
+<h3>Bilimsel doğruluk için öncelikli denetim</h3>
+<p><b>Hedef sıfır bilimsel hata.</b> Bilinen tek bir yanlış ya da yanıltıcı çizim bile açık bulgudur. Her büyüklük için güvenilir kaynak, birim ve varsayım yazın. Beklenen sonucu uygulama kodundan bağımsız hesaplayın. Sınırın iki yanını, işaret ve birim değişimlerini deneyin. Çizim, sayı, anlatım, video ve öğretmen planı aynı sonucu vermeli.</p>
+<p>Gerçek boyut ve uzaklıkların ölçeğini kontrol edin. Yakın plan, kesilmiş uzaklık ve sembol kullanıldıysa bunu doğrudan görselde belirtin. Gerçek oranla karşılaştırma sunun. Bir kavram yanılgısını bilinçli olarak sınayın. Her alt madde için bir öğrenci eylemi ve gözlenebilir ürün bulun.</p>
+<p>Örnek · Tutulma Atölyesi’nde aynı hizadaki yakın Ay ve uzak Ay, Güneş’i farklı örter. Aynı evredeki iki farklı hizalanmayı da sınayın. Modelin ilk ve son hâliyle birlikte değişimi açıklayan yeni gözlemi arayın.</p>
+<h3>Yayını durduran durumlar</h3><p>Bilimsel hata, yanıltıcı görsel, kanıtsız süreç bileşeni, erişilemeyen ana kontrol veya kişisel veri riski varsa sürümü incelemeye geri gönderin. Sayısal testlerin geçmesi uzman ve sınıf incelemesinin yerini tutmaz. Katalogdaki “hazır” ifadesi yalnızca açılabilir içerik bulunduğunu gösterir.</p>
+<h3>Öğrenci çalışmasının yorumu</h3><p><b>Başlangıç</b> düzeyinde öğrenci gördüğünü söyler. <b>Gelişiyor</b> düzeyinde iki koşulu karşılaştırır. <b>Hedefe ulaştı</b> kararı için ilgili kazanımın bütün bileşenlerine ait kanıt aranır. Örneğin modellemede ilk modeli yeni kanıtla gözden geçirmesi gerekir. Eksik kanıtı görmek için öğretmen tek bir yeni koşul önerir.</p>
+<h3>Bakım</h3><p>Her değişiklikte atölyenin kendi sürümünü ve laboratuvardaki kopyasını birlikte kontrol edin. Yeni dönem başında program bağlantılarını, içerik haklarını ve testleri yeniden inceleyin. Bu sürümdeki süreler ve ekran hedefleri Twin için önerilen ürün ölçütleridir.</p></section>
+<section id="form"><small>YENİ ATÖLYE</small><h2>Üretim formu</h2><p>Kazanımı seçin. Her kodun notları ve kontrol listesi bu tarayıcıda ayrı saklanır. Paylaşmak için formu indirin. Bu form kataloğu değiştirmez.</p><label for="code">Birincil kazanım</label><select id="code"></select><div id="label"></div><div id="fields"></div><h3>Yayın öncesi kontrol</h3><div id="checks"></div>
+<div id="track"></div><p id="saved" role="status"></p><div class="bar"><button id="export">Formu indir (.txt)</button><button onclick="window.print()">Kitabı yazdır</button></div></section>
+</article></main>
+<script>const units=[
+ {
+  "g": 5,
+  "i": 1,
+  "unit": "Gökyüzündeki Komşularımız ve Biz",
+  "id": "367",
+  "goals": [
+   "Güneş’in yapısı ve dönüşü hakkında bilgi toplama",
+   "Ay’ın hareketlerinden çıkarım yapma",
+   "Ay’ın evrelerini modelleme",
+   "Güneş, Dünya ve Ay’ın hareket ve büyüklüklerini modelleme"
+  ]
+ },
+ {
+  "g": 5,
+  "i": 2,
+  "unit": "Kuvveti Tanıyalım",
+  "id": "368",
+  "goals": [
+   "Kuvveti ölçümle tanımlama",
+   "Dinamometre tasarlama",
+   "Kütle ile ağırlığı karşılaştırma",
+   "Farklı ortamlarda sürtünmeden genelleme yapma"
+  ]
+ },
+ {
+  "g": 5,
+  "i": 3,
+  "unit": "Canlıların Yapısına Yolculuk",
+  "id": "388",
+  "goals": [
+   "Bitki ve hayvan hücrelerini karşılaştırma",
+   "Hücreden organizmaya yapı basamakları",
+   "Destek ve hareket yapılarını sınıflandırma",
+   "Kas ve iskelet sağlığını araştırma"
+  ]
+ },
+ {
+  "g": 5,
+  "i": 4,
+  "unit": "Işığın Dünyası",
+  "id": "399",
+  "goals": [
+   "Işığın doğrusal yayılımını gözleme",
+   "Işık geçirgenliğine göre gruplama",
+   "Tam gölge oluşumunu gözleme"
+  ]
+ },
+ {
+  "g": 5,
+  "i": 5,
+  "unit": "Maddenin Doğası",
+  "id": "404",
+  "goals": [
+   "Tanecik düzeni ve hareketine göre gruplama",
+   "Isı ile sıcaklığı karşılaştırma",
+   "Farklı sıcaklıktaki sıvılar arasında ısı aktarımı",
+   "Isının hâl değişimine etkisini tahmin etme",
+   "Isı iletkenlerini ve yalıtkanlarını ayırma",
+   "Isı yalıtımı için model geliştirme"
+  ]
+ },
+ {
+  "g": 5,
+  "i": 6,
+  "unit": "Yaşamımızdaki Elektrik",
+  "id": "407",
+  "goals": [
+   "Devre elemanları ve sembollerini gruplama",
+   "Şemadan devre kurup deneme",
+   "Ampul parlaklığını etkileyen değişkenler"
+  ]
+ },
+ {
+  "g": 5,
+  "i": 7,
+  "unit": "Sürdürülebilir Yaşam ve Geri Dönüşüm",
+  "id": "408",
+  "goals": [
+   "Atıkları geri dönüşüme uygunluğuna göre ayırma",
+   "Geri dönüşüm ve kaynak verimliliği",
+   "Çevredeki atık yönetimini değerlendirme"
+  ]
+ },
+ {
+  "g": 6,
+  "i": 1,
+  "unit": "Güneş Sistemi ve Tutulmalar",
+  "id": "409",
+  "goals": [
+   "Gezegenleri özelliklerine göre gruplama",
+   "Güneş sistemini modelleme",
+   "Güneş ve Ay tutulmalarını açıklama",
+   "Tutulma modeli geliştirme"
+  ]
+ },
+ {
+  "g": 6,
+  "i": 2,
+  "unit": "Kuvvetin Etkisinde Hareket",
+  "id": "410",
+  "goals": [
+   "Aynı doğrultudaki kuvvetlerin bileşkesi",
+   "Dengelenmiş ve dengelenmemiş kuvvetlerle hareket",
+   "Sürat ve hız arasındaki fark"
+  ]
+ },
+ {
+  "g": 6,
+  "i": 3,
+  "unit": "Canlılarda Sistemler",
+  "id": "411",
+  "goals": [
+   "Eşeyli ve eşeysiz üremeyi karşılaştırma",
+   "Bitkilerde yaşam döngüsünü yorumlama",
+   "Çimlenme koşulları için hipotez kurma",
+   "Hayvanlarda gelişimi yorumlama",
+   "İnsan üreme sisteminde yapı ve işlev",
+   "Sinir sistemini model üzerinde gözleme",
+   "Hormonların ve salgı bezlerinin rolü",
+   "Ergenlikte beden ve duygu değişimleri",
+   "Vücudun denetim sistemlerinin sağlığı"
+  ]
+ },
+ {
+  "g": 6,
+  "i": 4,
+  "unit": "Işığın Yansıması ve Renkler",
+  "id": "412",
+  "goals": [
+   "Yüzeylere göre yansımayı yorumlama",
+   "Gelme ve yansıma açıları ile normal",
+   "Ayna türlerini günlük yaşamdan tanıma",
+   "Işığın soğurulmasını gözleme",
+   "Beyaz ışığın bileşenleri",
+   "Nesnelerin renklerini açıklama",
+   "Güneş enerjisi uygulamalarını değerlendirme"
+  ]
+ },
+ {
+  "g": 6,
+  "i": 5,
+  "unit": "Maddenin Ayırt Edici Özellikleri",
+  "id": "413",
+  "goals": [
+   "Genleşme ve büzülmeyi tahmin etme",
+   "Hâl değişim sıcaklıklarını deneyle ölçme",
+   "Yoğunluğu hesaplayıp tahmin etme",
+   "Yoğunluk hipotezini sınama ve yeni duruma uygulama",
+   "Buzun yüzmesi ve su altındaki yaşam",
+   "Yoğunluk modeli tasarlama ve iyileştirme"
+  ]
+ },
+ {
+  "g": 6,
+  "i": 6,
+  "unit": "Elektriğin İletimi ve Direnç",
+  "id": "414",
+  "goals": [
+   "Elektrik iletkenliğini deneyle sınama",
+   "Parlaklığı etkileyen devre özellikleri",
+   "Ayarlanabilir direncin parlaklığa etkisi"
+  ]
+ },
+ {
+  "g": 6,
+  "i": 7,
+  "unit": "Sürdürülebilir Yaşam ve Etkileşim",
+  "id": "415",
+  "goals": [
+   "Biyoçeşitliliğin önemini sorgulama",
+   "Biyoçeşitliliğe yönelik tehditleri öngörme",
+   "Yakıtların çevreye ve insana etkisi",
+   "Yerel çevre sorununa çözüm geliştirme"
+  ]
+ },
+ {
+  "g": 7,
+  "i": 1,
+  "unit": "Uzay Çağı",
+  "id": "416",
+  "goals": [
+   "Uzay teknolojilerini karşılaştırma",
+   "Gözlem aracı modelleme",
+   "Uzay araştırmalarının getirdiği sorunlara çözüm",
+   "Yıldızlarda yaşam evreleri",
+   "Yıldızdan galaksiye ve evrene"
+  ]
+ },
+ {
+  "g": 7,
+  "i": 2,
+  "unit": "Kuvvet ve Enerjiyi Keşfedelim",
+  "id": "429",
+  "goals": [
+   "Fiziksel işin koşulları",
+   "Kinetik ve potansiyel enerjiyi karşılaştırma",
+   "Dönüşümlerden enerjinin korunumuna ulaşma"
+  ]
+ },
+ {
+  "g": 7,
+  "i": 3,
+  "unit": "Vücudumuzdaki Sistemler",
+  "id": "430",
+  "goals": [
+   "Sindirim organlarını modelde inceleme",
+   "Sindirim sağlığını araştırma",
+   "Dolaşım sistemini modelde inceleme",
+   "Kan bağışı ve dayanışma",
+   "Kalp ve damar sağlığını araştırma",
+   "Solunum organlarını modelde inceleme",
+   "Solunum sağlığını araştırma",
+   "Boşaltım sistemini modelde inceleme",
+   "Boşaltım sistemi sağlığını araştırma"
+  ]
+ },
+ {
+  "g": 7,
+  "i": 4,
+  "unit": "Işığın Kırılması ve Mercekler",
+  "id": "431",
+  "goals": [
+   "Işığın kırılmasını gözlemle açıklama",
+   "Mercek türlerini ayırt etme",
+   "Mercekleri kullanımlarına göre gruplama"
+  ]
+ },
+ {
+  "g": 7,
+  "i": 5,
+  "unit": "Maddenin Doğasına Yolculuk",
+  "id": "432",
+  "goals": [
+   "Atomun temel parçacıklarını inceleme",
+   "Atom modellerinin tarihsel gelişimi",
+   "Molekül tasarlama",
+   "Element ve bileşikleri ayırma",
+   "İlk 18 element ve sembolleri",
+   "Grup ve periyotları karşılaştırma",
+   "Formüller ile bileşik adlarını ilişkilendirme",
+   "Karışımları yapılarına göre ayırma",
+   "Çözünme hızına ilişkin hipotez kurma",
+   "Karışımları deneyle ayırma"
+  ]
+ },
+ {
+  "g": 7,
+  "i": 6,
+  "unit": "Elektriklenme",
+  "id": "433",
+  "goals": [
+   "Elektriklenmeyi araştırma",
+   "Elektriklenme türlerini deneyle belirleme",
+   "Elektrik yüklerini gruplama"
+  ]
+ },
+ {
+  "g": 7,
+  "i": 7,
+  "unit": "Sürdürülebilir Yaşam ve Enerji",
+  "id": "434",
+  "goals": [
+   "Besin zincirindeki ilişkiler",
+   "Kaynak tasarrufunu sorgulama"
+  ]
+ },
+ {
+  "g": 8,
+  "i": 1,
+  "unit": "Mevsimler ve İklim",
+  "id": "435",
+  "goals": [
+   "Eksen eğikliği ve Dünya’nın dolanma hareketi",
+   "İklim ile hava olaylarını karşılaştırma"
+  ]
+ },
+ {
+  "g": 8,
+  "i": 2,
+  "unit": "Yaşamı Kolaylaştıran Kuvvet",
+  "id": "436",
+  "goals": [
+   "Basit makineleri gruplama",
+   "İşi kolaylaştıran bir araç tasarlama"
+  ]
+ },
+ {
+  "g": 8,
+  "i": 3,
+  "unit": "Yaşamın Gizemi",
+  "id": "437",
+  "goals": [
+   "Nükleotidden kromozoma kalıtsal yapı",
+   "DNA modelini gözleme",
+   "Mitoz ve mayozu karşılaştırma",
+   "Kalıtım kavramlarını ilişkilendirme",
+   "Tek karakter çaprazlamalarını yorumlama",
+   "Akraba evlilikleri ve kalıtım",
+   "Mutasyonları araştırma",
+   "Çevreye uyumu açıklama"
+  ]
+ },
+ {
+  "g": 8,
+  "i": 4,
+  "unit": "Sesin Dünyası",
+  "id": "438",
+  "goals": [
+   "Sesin nasıl oluştuğunu açıklama",
+   "Sesin yayıldığı ortamları deneme",
+   "Frekans ve ses perdesi",
+   "İşitmeyi etkileyen etkenlere ilişkin hipotez",
+   "Ses iletimi, yansıması ve soğurulması",
+   "Gürültüyü azaltma yollarını inceleme"
+  ]
+ },
+ {
+  "g": 8,
+  "i": 5,
+  "unit": "Periyodik Tablo ve Maddenin Etkileşimi",
+  "id": "439",
+  "goals": [
+   "Elementleri türlerine göre ayırma",
+   "Fiziksel ve kimyasal değişimi öngörme",
+   "Kimyasal tepkimeleri açıklama",
+   "Günlük hayatta kimyasal süreçler",
+   "Asit ve bazları karşılaştırma",
+   "Ayıraçlarla asit ve bazları belirleme",
+   "pH verilerini yorumlama",
+   "Asit ve bazların maddelerle etkileşimini sınama"
+  ]
+ },
+ {
+  "g": 8,
+  "i": 6,
+  "unit": "Elektriğin Yolculuğu",
+  "id": "440",
+  "goals": [
+   "Seri ve paralel bağlantıda parlaklığı sınama",
+   "Akımı ölçümle tanımlama",
+   "Gerilimi ölçümle tanımlama",
+   "Akım ile gerilim ilişkisi",
+   "Aydınlatma aracı tasarlama",
+   "Elektrik enerjisi dönüşümlerini gruplama",
+   "Elektrikten ısı, ışık, ses ve harekete dönüşüm",
+   "Santral türlerini sınıflandırma",
+   "Elektrik üretim seçeneklerini tartışma",
+   "Elektrik tasarrufunu tartışma"
+  ]
+ },
+ {
+  "g": 8,
+  "i": 7,
+  "unit": "Sürdürülebilir Yaşam ve Madde Döngüleri",
+  "id": "441",
+  "goals": [
+   "Fotosentez ve besin üretimi",
+   "Fotosentez hızına ilişkin hipotez kurma",
+   "Solunumun canlılar için rolü",
+   "Madde döngülerini şemadan yorumlama",
+   "Döngülerin ekosistemdeki rolü",
+   "İklim değişikliğinin neden ve sonuçları",
+   "Türkiye’de iklim sorununa çözüm geliştirme"
+  ]
+ }
+];
+
+const $=id=>document.getElementById(id)
+if(location.protocol==='file:')$('home').hidden=true
+const all=units.flatMap(u=>u.goals.map((text,i)=>({text,u,code:'FB.'+u.g+'.'+u.i+'.'+(i+1)})))
+const fields=['Atölye adı, sorumlu, tarih ve sürüm','MEB metni, süreç bileşenleri ve kontrol tarihi','Her bileşen için öğrenci eylemi ve görülecek kanıt','Günlük olay, başlangıç sorusu ve kavram yanılgısı','Değişen, ölçülen ve sabit tutulan özellikler','Bilimsel bağıntı, birimler, varsayımlar ve kaynaklar','Ders akışı, süreler ve yeni uygulama durumu','Video, gerçek malzemeler ve sınıf etkinliği','Beklenen ve gözlenen sonuçlar, sınır durumları ve tolerans','Tahta modeli, tarayıcı, pilot bulguları ve düzeltmeler','Uzman ve öğretmen incelemesi, karar, tarih ve geri dönüş sürümü']
+const checks=['Resmî kod ve tüm alt bileşenler güncel kaynaktan kontrol edildi.','Her bileşen için öğrenci eylemi ve öğrenme kanıtı var.','Öğrenci doğrudan deneye giriyor ve sonucu değiştirebiliyor.','İki durum aynı koşullarda karşılaştırılabiliyor.','Öğrenci bulgusunu yeni bir duruma uyguluyor veya modelini yeniliyor.','Alan uzmanı görseli, birimleri, bağıntıları ve model sınırlarını onayladı.','Uç değerler, eşitlik, yön ve tekrar testleri geçti.','Öğretmen planı, video ve sınıf etkinliği ders akışıyla uyumlu.','Dokunma, klavye, sessiz kullanım, sıfırlama ve okunabilirlik sınandı.','Gerçek tahta pilotu yapıldı ve öğretmen geri bildirimi işlendi.','İçerik hakları, kaynaklar ve veri gizliliği kontrol edildi.','Yayını durduran açık bulgu kalmadı ve sürüm kararı kaydedildi.','Öğrenci her sahnede ilk dokunacağı nesneyi sessiz ve yardımsız üç saniye içinde gösterdi.']
+fields.push('Kaynak değer, bağımsız hesap, ölçülen sonuç, birim ve kabul edilen sapma','Gerçek ölçek karşılaştırması, görsel sınırlar ve kavram yanılgısı testi')
+checks.push('Kaynak değerler ve birimler bağımsız hesapla karşılaştırıldı.','Görsel ölçek, varsa kesikler ve büyütmeler doğrulandı.','Kavram yanılgısını ortaya çıkaran karşı örnek çalıştı. Bilinen bilimsel hata kalmadı.')
+checks.push('Ölçek değişiyorsa çaplar ve uzaklıklar aynı ölçekte doğrulandı. Geçişte ve dönüşte ayarlar, sonuç ve defter korundu.')
+const experience=[...document.querySelectorAll('#deneyim tbody tr')].map(row=>row.cells[0].textContent)
+fields.push('İlk dokunuş, süre ve gereken yardım. Öğrenci düzeneği kendi başına nasıl kurdu?', 'Tahmin, gözlenen fark ve kendiliğinden ikinci deneme. Öğrenci neyi değiştirdi, hangi sonuca vardı?')
+const experienceStart=checks.length
+checks.push(...experience)
+fields.push('Öğretmenin deneyi, çocuğun seçebildiği değişken ve olası sürpriz keşif. Çocuğun kendi sorusu, iki düzeni ve gözlediği sonuç neydi?')
+checks.push('Öğretmen anlatımı bitirdiğinde çocuk kendi sorusunu sınamak için tahtada kalmak istedi. Seçtiği değişkeni ve iki sonucu gözlemle kaydettik.')
+const opt=new URLSearchParams(location.search).get('kod')
+$('code').innerHTML=all.map(o=>'<option value="'+o.code+'">'+o.code+' · '+o.text+'</option>').join('')
+$('code').value=all.some(o=>o.code===opt)?opt:'FB.6.5.4'
+$('fields').innerHTML=fields.map((f,i)=>'<label>'+f+'<textarea id="f'+i+'"></textarea><span class="print" id="p'+i+'"></span></label>').join('')
+$('checks').innerHTML=checks.map((c,i)=>'<label><input type="checkbox" id="c'+i+'">'+c+'</label>').join('')
+function key(){return 'twin.book.v1.'+$('code').value}
+const pick=()=>all.find(o=>o.code===$('code').value)
+function snapshot(){return {fields:fields.map((_,i)=>$('f'+i).value),checks:checks.map((_,i)=>$('c'+i).checked)}}
+function update(){
+ const s=snapshot(),n=s.checks.filter(Boolean).length
+ s.fields.forEach((v,i)=>$('p'+i).textContent=v)
+ $('track').textContent=n+' / '+checks.length+' kontrol tamamlandı. Deneyim tasarımı · '+s.checks.slice(experienceStart,experienceStart+experience.length).filter(Boolean).length+' / '+experience.length+'. '+(n===checks.length&&s.fields.every(v=>v.trim())?'Bulgular ve imzalar doğrulandıktan sonra ürün sorumlusu karar verir.':'İnceleme sürüyor. Eksik kanıtları ve işaretlenmeyen maddeleri tamamlayın.')
+}
+function openForm(){
+ let data={}
+ try{data=JSON.parse(localStorage.getItem(key()))||{}}catch{}
+ const o=pick()
+ $('label').innerHTML='<p>'+o.code+' · '+o.u.unit+' · '+o.text+'</p><a href="https://tymm.meb.gov.tr/fen-bilimleri-dersi/unite/'+o.u.id+'" target="_blank" rel="noopener">MEB ünite kaynağı</a>'
+ fields.forEach((_,i)=>$('f'+i).value=data.fields?.[i]||'')
+ checks.forEach((_,i)=>$('c'+i).checked=data.checks?.[i]||false)
+ $('saved').textContent=data.fields?'Bu tarayıcıdaki taslak açıldı.':'';update()
+}
+function save(){update();try{localStorage.setItem(key(),JSON.stringify(snapshot()));$('saved').textContent='Bu tarayıcıda kaydedildi.'}catch{$('saved').textContent='Tarayıcı kaydetmeye izin vermedi. Ayrılmadan önce formu indirin.'}}
+$('fields').oninput=$('checks').onchange=save;$('code').onchange=openForm;openForm()
+$('export').onclick=()=>{
+ const o=pick(),s=snapshot()
+ const lines=['Twin · Atölye üretim formu v1.3',o.code+' · '+o.u.unit+' · '+o.text,'https://tymm.meb.gov.tr/fen-bilimleri-dersi/unite/'+o.u.id,'',...fields.map((f,i)=>f+'\n'+(s.fields[i]||'—')+'\n'),'Yayın öncesi kontrol',...checks.map((c,i)=>(s.checks[i]?'[x] ':'[ ] ')+c),$('track').textContent]
+ const a=document.createElement('a');a.download=o.code+'-Uretim.txt';a.href=URL.createObjectURL(new Blob(['\ufeff'+lines.join('\n')],{type:'text/plain;charset=utf-8'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+}
+</script></body></html>

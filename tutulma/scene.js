@@ -68,9 +68,17 @@ const Sky = (() => {
    if(eclipse){
      if(id==='moon')shadowOnMoon(c,x,y,r,eclipse)
      else {
-       const offset=eclipse.y*(eclipse.observer-eclipse.sun.x)/(eclipse.moon.x-eclipse.sun.x)
-       const rad=eclipse.outer.width(eclipse.observer)*r/eclipse.earth.r
-       glow(c,x-r,y-offset*r/eclipse.earth.r,rad,[[0,'#030513f5'],[.2,'#030719c9'],[.6,'#05071361'],[1,'#06081200']])
+       // Project each solar shadow interval onto the illuminated limb.
+       const R=eclipse.earth.r,step=Math.PI/240
+       c.lineWidth=Math.max(1.6,r*.058)
+       for(let j=0;j<240;j++){
+         const a=-Math.PI/2+j*step,mid=a+step/2,X=-R*Math.cos(mid),Y=R*Math.sin(mid)
+         const margin=eclipse.outer.clearance(X,Y)
+         if(margin<=0)continue
+         const depth=Math.min(1,margin/Math.max(1,eclipse.outer.width(X)))
+         c.strokeStyle='rgba(3,5,19,'+(.48+.5*depth)+')'
+         c.beginPath();c.arc(x,y,r-c.lineWidth*.47,Math.PI+a,Math.PI+a+step*1.08);c.stroke()
+       }
      }
    }
    glow(c,x,y,r,[[0,'#00000000'],[.85,'#01132a00'],[.98,id==='earth'?'#4dbaff42':'#c8ebff19'],[1,id==='earth'?'#a3e4ffb0':'#eaf6ff42']])
@@ -137,19 +145,26 @@ const Sky = (() => {
  function guideLight(c,g,cam,mini){
    const {sun,earth,moon,base,scale}=cam
    const a=g.far?earth:moon,b=g.far?moon:earth
-   const plane=g.far?g.moon.x:g.observer
+   const plane=g.far?g.moon.x:-g.earth.r
+   const endX=g.far?b.x:b.x-b.r
    for(const outer of [true,false]){
      const cone=outer?g.outer:g.inner
      const yTop=base-cone.up.at(plane)*scale,yBottom=base-cone.down.at(plane)*scale
      const A=a.y-a.r,B=a.y+a.r
      const edge=mini?.5:1.15
-     const grad=c.createLinearGradient(a.x,0,b.x,0)
+     const grad=c.createLinearGradient(a.x,0,endX,0)
      grad.addColorStop(0,outer?'#172341bb':'#02061ae8')
      grad.addColorStop(1,outer?'#263753bb':'#02051bec')
      c.fillStyle=grad;c.beginPath()
-     c.moveTo(a.x,A);c.lineTo(b.x,yTop);c.lineTo(b.x,yBottom);c.lineTo(a.x,B);c.closePath();c.fill()
-     line(c,a.x,A,b.x,yTop,outer?'#bedcf4b8':'#a5afd6',edge)
-     line(c,a.x,B,b.x,yBottom,outer?'#bedcf4b8':'#a5afd6',edge)
+     c.moveTo(a.x,A);c.lineTo(endX,yTop);c.lineTo(endX,yBottom);c.lineTo(a.x,B);c.closePath();c.fill()
+     line(c,a.x,A,endX,yTop,outer?'#bedcf4b8':'#a5afd6',edge)
+     line(c,a.x,B,endX,yBottom,outer?'#bedcf4b8':'#a5afd6',edge)
+     if(!g.far){
+       // Continue the cone to the edge for off-axis observers.
+       const farX=b.x+b.r,planeX=g.earth.r
+       line(c,endX,yTop,farX,base-cone.up.at(planeX)*scale,outer?'#bedcf4b8':'#a5afd6',edge)
+       line(c,endX,yBottom,farX,base-cone.down.at(planeX)*scale,outer?'#bedcf4b8':'#a5afd6',edge)
+     }
    }
    // A compressed Sun cannot define the actual shadow tangents. Use separate
    // direction arrows so incoming rays never appear to bend at the occulter.

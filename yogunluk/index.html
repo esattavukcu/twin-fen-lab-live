@@ -290,7 +290,7 @@ header #soundFx[aria-pressed=false]{background:#fbd69012;border-color:#fbd69048;
  @media(max-width:399px){header #full{display:none}}
  @media(max-width:359px){header .brand{font-size:1rem}header .tools button{min-width:39px}}
 #detail{border:1px solid #7adcd069;min-height:40px;border-radius:12px;background:#133444;padding:.25em .5em;color:#94faed;font:inherit;font-size:var(--s)}
-</style><style>@media(min-width:1100px) and (min-height:640px){header nav,header .tools{gap:8px}}</style><link rel="stylesheet" href="../tahta.css?v=88"></head>
+</style><style>@media(min-width:1100px) and (min-height:640px){header nav,header .tools{gap:8px}}</style><link rel="stylesheet" href="../tahta.css?v=111"></head>
 <body>
 <main id="app" data-mode="0">
 <header>
@@ -314,7 +314,7 @@ header #soundFx[aria-pressed=false]{background:#fbd69012;border-color:#fbd69048;
 <section id="control" class="unit">
 <div class="card" id="pairControl">
 <div class="toggle"><button id="same">Aynı blok</button><button id="different">Aynı sıvı</button></div>
-<p id="prompt"></p>
+<p id="prompt" role="status"></p>
 <div id="compareSetting" class="toggle"><button id="choiceA">A kabı</button><button id="choiceB">B kabı</button></div>
 <button id="swap" class="dark"></button>
 <button id="idea" class="dark" data-i="draft">Hipotez seç</button>
@@ -333,7 +333,7 @@ header #soundFx[aria-pressed=false]{background:#fbd69012;border-color:#fbd69048;
 <footer>
 <div id="materials" aria-label="Bloklar"></div>
 <div id="adjust">
-<div class="line"><div class="toolTitle"><span id="selectedName"></span><button id="detail" aria-label="Blok hacmini değiştir"></button></div><button id="table" class="smallBtn" data-i="table" aria-label="Yoğunluk tablosu" title="Yoğunluk tablosu"></button></div>
+<div class="line"><div class="toolTitle"><span id="selectedName"></span><button id="detail"></button></div><button id="table" class="smallBtn" data-i="table" aria-label="Yoğunluk tablosu" title="Yoğunluk tablosu"></button></div>
 <div class="line tune"><button id="minus" aria-label="Yoğunluğu 0,01 azalt" data-i="minus"></button><div class="rangeBox"><label for="density">Yoğunluk <b id="amount"></b></label><input id="density" type="range" min="10" max="300" step="1"></div><button id="plus" aria-label="Yoğunluğu 0,01 artır" data-i="plus"></button></div>
 </div>
 </footer>
@@ -380,9 +380,12 @@ function experiment(s,k=0){
 }
 function prediction(s,k){
  const a=s.marks[k],ex=experiment(s,k),H=ex.H;if(a===null)return '';
- if(a<3)return 'Dipte';
- if(a+H>ex.w+ex.o+.01)return 'Yüzeyde';
- if(ex.w&&ex.o&&a<ex.w&&a+H>ex.w)return 'İki sıvının arasında';
+ if(a<=1e-6)return 'Dipte';
+ // Single fluid: predict against the volume displaced at the marked position.
+ if(!s.dropped&&!(ex.w&&ex.o))return a+H>ex.w+ex.o+s.size+.01?'Yüzeyde':'Sıvının içinde';
+ if(a+H>ex.t+.01)return 'Yüzeyde';
+ if(ex.w&&ex.o&&a<ex.b&&a+H>ex.b)return 'İki sıvının arasında';
+ if(ex.w&&ex.o)return a>=ex.b?'Zeytinyağının içinde':'Suyun içinde';
  return 'Sıvının içinde'
 }
 
@@ -415,7 +418,11 @@ const paths={
 function icon(name){return '<svg class="ico" viewBox="0 0 24 24" fill="'+(['play','pause','left','right'].includes(name)?'currentColor':'none')+'" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+paths[name]+'"/></svg>'}
 document.querySelectorAll('[data-i]').forEach(el=>el.insertAdjacentHTML('afterbegin',icon(el.dataset.i)));
 let prior,timer;
-function tell(msg){clearTimeout(timer);$('notice').textContent=msg;$('notice').hidden=false;timer=setTimeout(()=>$('notice').hidden=true,2750)}
+function tell(msg){clearTimeout(timer);
+ if(state.mode===1&&$('pairControl').offsetWidth){
+  $('prompt').textContent=msg;$('notice').hidden=true
+  timer=setTimeout(()=>{if(state.mode===1&&$('prompt').textContent===msg)paint(false,true)},2750);return
+ }$('notice').textContent=msg;$('notice').hidden=false;timer=setTimeout(()=>$('notice').hidden=true,2750)}
 function dialog(title,html,narrow=false){
  stop();if($('shade').hidden)prior=document.activeElement;
  $('heading').textContent=title;$('body').innerHTML=html;$('panel').classList.toggle('narrow',narrow);
@@ -434,7 +441,7 @@ document.addEventListener('keydown',e=>{
  }else if(e.code==='Space'&&e.target===document.body){e.preventDefault();release()}
 });
 click('full',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await $('app').parentNode.requestFullscreen()}catch{tell('Tarayıcının tam ekran seçeneğini kullanabilirsin.')}});
-document.addEventListener('fullscreenchange',()=>{$('full').innerHTML=icon(document.fullscreenElement?'small':'full');$('full').setAttribute('aria-label',document.fullscreenElement?'Tam ekrandan çık':'Tam ekran')});
+document.addEventListener('fullscreenchange',()=>{$('full').innerHTML=icon(document.fullscreenElement?'small':'full');$('full').setAttribute('aria-label',$('full').title=document.fullscreenElement?'Tam ekrandan çık':'Tam ekran')});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
 
 
@@ -830,12 +837,17 @@ function draw(progress=1,from=null,fall=false,previous=0){
     const q=clamp((progress-contact)/(1-contact),0,1);
     z=progress<=contact?start.z-(start.z-surface)*(progress/contact)**2:surface+(dest.z-surface)*(1-(1-q)**2.4);
     amp=q===0?0:Math.sin(q*Math.PI)*(1-q)*1.8;
-    liquidT=Math.min(1,q*2);
+    liquidT=q;
   }else{
     liquidT=progress*progress*(3-2*progress);
     z=start.z+(dest.z-start.z)*liquidT
   }
   let s=drawings[k]={b:start.b+(dest.b-start.b)*liquidT,t:start.t+(dest.t-start.t)*liquidT,z};
+  if(ex.t>0){
+   // Each surface encloses its liquid volume plus the part of the block below it.
+   const V=state.size,surfaceAt=v=>v?v+V*clamp((v-z)/(ex.H-V),0,1):0;
+   s.b=surfaceAt(ex.w);s.t=surfaceAt(ex.w+ex.o)
+  }
   drawTank($(k?'glassB':'glassA'),ex,s,z,state.marks[k],k,amp)
  }
 }
@@ -916,7 +928,7 @@ function build(){
    floaty.remove();floaty=null;under?.classList.remove('over');
    if(under&&e.type==='pointerup'){
     if(state.mode===1&&state.pair)state.active=under===$('tankB')?1:0;
-    state.dropped=false;select(i);release()
+    if(state.dropped)state.marks=[null,null];state.dropped=false;select(i);release()
    }
    under=null;justDragged=true
   }
@@ -929,27 +941,40 @@ function mark(i,z){
 }
 function volume(i,v){
  const n=clamp(v,100,200);if(state.vol[i]===n)return;
- state.vol[i]=n;if(state.used[i]||state.mode===2)state.marks=[null,null];paint(false,true)
+ state.vol[i]=n;if(state.used[i]||state.mode===2)adjustScene();else paint(false,true)
 }
 function changeMode(i){
  stop();state=[lab,pair,project][i];$('app').dataset.mode=i;
  clearTimeout(timer);$('notice').hidden=true;
  ['explore','compare','apply'].forEach((name,j)=>press(name,i===j));paint(false,true)
 }
-function adjustScene(){state.marks=[null,null];paint()}
+function adjustScene(){
+ const start=state.mode===2&&state.dropped&&state.applyStart
+ if(start&&start.size===state.size&&start.brine===state.brine&&start.rho===state.rhos[0]&&start.volume===state.vol[0]){
+   state.marks=[start.z,null];state.firstMarks=[start.label,''];delete state.twin;paint();return
+ }
+ if(state.mode===0&&state.dropped&&state.initialFluid){
+  const cur=fluidLabel(state)
+  if(cur!==(state.lastFluid||state.initialFluid)){state.beforeFluid=state.hypothesis||'Seçilmedi';state.lastFluid=cur}
+ }
+ state.marks=[null,null];delete state.twin;delete state.firstMarks;paint()}
 function select(i){
- const k=state.active;if(state.items[k]!==i){state.items[k]=i;state.rhos[k]=i===4?(state.custom||1):solids[i][1];state.marks=[null,null]}
- if(state.mode===1)state.dropped=false;
+ const k=state.active;if(state.items[k]===i)return;if(state.items[k]!==i){state.savedRhos??={};if(state.items[k]===4)state.savedRhos[k]=state.rhos[k];state.items[k]=i;state.rhos[k]=i===4?(state.savedRhos[k]||1):solids[i][1];state.marks=[null,null]}
+ state.dropped=false;delete state.initialIdea;delete state.firstMarks;delete state.twin;
  paint(false,true)
 }
 function setDensity(v){
  const d=clamp(v,10,300)/100,k=state.active;
- if(state.mode===2&&state.rhos[k]!==d){state.dropped=false;state.marks=[null,null]}state.items[k]=4;state.rhos[k]=state.custom=d;adjustScene()
+ if(state.rhos[k]===d&&state.items[k]===4)return
+ state.dropped=false;state.marks=[null,null];delete state.initialIdea;delete state.firstMarks;delete state.twin;
+ state.items[k]=4;state.rhos[k]=state.custom=d;adjustScene()
 }
+let releaseNumber=0
+function fluidLabel(s){const a=experiment(s);return a.fluid+' ('+a.w+' mL su, '+a.o+' mL yağ)'}
 function release(){
  if(!experiment(state).t)return tell('Önce bir sıvı ekle.');
- if(state.dropped){state.dropped=false;state.marks=[null,null];paint();return}
- state.dropped=true;paint(true)
+ if(state.dropped){state.dropped=false;state.marks=[null,null];delete state.twin;delete state.firstMarks;paint();return}
+ state.releaseId=++releaseNumber;state.initialFluid=state.mode===0?fluidLabel(state):null;delete state.beforeFluid;delete state.lastFluid;state.initialIdea=state.hypothesis;state.firstMarks=state.marks.map((m,i)=>m==null?'':prediction(state,i));state.applyStart=state.mode===2&&state.firstMarks[0]?{z:state.marks[0],label:state.firstMarks[0],volume:state.vol[0],brine:state.brine,rho:state.rhos[0],size:state.size}:null;state.initialPosition=state.mode===0&&state.firstMarks[0]?{label:state.firstMarks[0],size:state.size}:null;state.dropped=true;paint(true)
 }
 function arrangement(){
  for(let i=0;i<2;i++){
@@ -965,7 +990,7 @@ function status(){
  for(let k=0;k<(s.mode===1?2:1);k++){
   const ex=experiment(s,k),el=$(k?'glassB':'glassA');
   el.setAttribute('aria-valuemax',Math.max(0,ex.w+ex.o-1));
-  el.setAttribute('aria-valuenow',Math.round(s.marks[k]||0));el.setAttribute('aria-valuetext',prediction(s,k)||'Konum seçilmedi');
+  el.setAttribute('aria-valuenow',Math.round(s.marks[k]||0));el.setAttribute('aria-valuetext',(s.dropped&&s.marks[k]!=null&&s.firstMarks?.[k]?'İlk tahmin · '+s.firstMarks[k]+' · Deney sonunda işaret · '+prediction(s,k):prediction(s,k))||'Konum seçilmedi');
   el.setAttribute('aria-disabled',s.dropped||!ex.t);
   el.style.cursor=s.dropped||!ex.t?'default':'crosshair';
  }
@@ -1005,7 +1030,7 @@ function paint(fall=false,instant=false){
    if(s.dropped&&!s.pair){
     const before=twinOf(s,ex,0)
     if(before&&before!==s.size)$('prompt').textContent=before+' → '+s.size+' cm³ · '+num(before*rho,2)+' → '+num(s.size*rho,2)+' g. Aynı malzemede yüzme durumu değişti mi?'
-    else $('prompt').textContent='“Boyunu değiştir”e dokun. Aynı malzemeden daha büyük bir blok denersek ne olur?'
+    else $('prompt').textContent='Hacmi değiştir. Aynı malzemeden daha '+(s.size===32?'küçük':'büyük')+' bir blok denersen ne olur?'
    }
    $('swap').hidden=!s.pair;
    $('swap').innerHTML=icon('explore')+(s.liquid?'İkisinde de su kullan':'İkisinde de yağ kullan');
@@ -1014,7 +1039,7 @@ function paint(fall=false,instant=false){
  $('release').innerHTML=icon(s.dropped?'reset':'play')+(s.mode===1?(s.dropped?'Blokları al':'İkisini bırak'):(s.dropped?'Bloğu al':actions[item]+' bırak'));
  $('release').disabled=!ex.t;$('save').disabled=!ex.t;
  $('selectedName').textContent=(s.mode===1&&s.pair?(active?'B · ':'A · '):'')+solids[item][0];
- $('detail').textContent='Boyunu değiştir · '+s.size+' cm³ · '+num(rho*s.size,2)+' g ▾';
+ $('detail').textContent='Hacmi değiştir · '+s.size+' cm³ · '+num(rho*s.size,2)+' g ▾';
  $('amount').textContent=num(rho,2)+' g/cm³';
  $('density').value=Math.round(rho*100);$('density').style.setProperty('--v',((rho-.1)/2.9*100)+'%');
  $('density').setAttribute('aria-valuetext',$('amount').textContent);
@@ -1029,21 +1054,22 @@ function sameMassOptions(){
 click('detail',()=>{
  const equal=sameMassOptions(),m=state.size*state.rhos[state.active];
  dialog('Blok tasarla','<h3>Aynı malzeme, farklı boy</h3><p>Yoğunluğu sabit tut. Bloğun kütlesi ve sıvıya batan oranı nasıl değişir?</p>'+[8,16,24,32].map(v=>'<button class="choice" id="size'+v+'">'+v+' cm³ · '+num(v*state.rhos[state.active],2)+' g</button>').join('')+'<p>Karşılaştırmada iki bloğa da aynı hacim uygulanır.</p>'+
- (state.mode===1&&state.pair?'':'<h3>Aynı kütle, farklı hacim</h3><p>'+num(m,2)+' g kütleyi koru. Hacmi farklı bir özel blok tasarla. Suya bıraktığında nerede duracak?</p>'+
+ (state.mode===1&&state.pair?'':'<h3>Aynı kütle, farklı hacim</h3><p>'+num(m,2)+' g kütleyi koru. Hacmi farklı bir özel blok tasarla. '+(state.mode===1?'Su ve zeytinyağı kaplarında blok nerede duracak?':experiment(state).fluid==='Boş kap'?'Sıvı eklediğinde blok nerede duracak?':'Kaptaki sıvı · '+experiment(state).fluid+'. Blok nerede duracak?')+'</p>'+
  (equal.length?equal.map(v=>'<button class="choice" id="mass'+v+'">'+v+' cm³ · '+num(m,2)+' g</button>').join(''):'<p>Bu kütle diğer boylarda yoğunluk ayarına tam uymuyor. 16 cm³ plastikle dene.</p>')),true)
  for(const v of equal)if($('mass'+v))click('mass'+v,()=>{
   dismiss();const k=state.active;state.items[k]=4;state.rhos[k]=state.custom=Math.round(m*100/v)/100;
   state.size=v;state.marks=[null,null];state.dropped=false;delete state.twin;paint(false,true);
   tell('Kütle hâlâ '+num(m,2)+' g. Önce tahmin et, sonra bırak.')
  })
- for(const v of [8,16,24,32])click('size'+v,()=>{dismiss();if(v!==state.size&&state.dropped){state.twin={size:state.size,keys:[0,1].map(k=>sameTank(experiment(state,k)))}}state.size=v;state.marks=[null,null];paint(false,true)})
+ for(const v of [8,16,24,32])click('size'+v,()=>{dismiss();if(v===state.size)return;if(state.dropped){state.twin={size:state.size,first:state.firstMarks?.slice(),keys:[0,1].map(k=>sameTank(experiment(state,k)))}}state.size=v;state.marks=[null,null];delete state.firstMarks;paint(false,true)})
 })
 click('explore',()=>changeMode(0));click('compare',()=>changeMode(1));click('apply',()=>changeMode(2));
 click('release',release);click('minus',()=>setDensity(+$('density').value-1));click('plus',()=>setDensity(+$('density').value+1));
 $('density').oninput=e=>setDensity(+e.target.value);
 function switchPair(type){
+ if(state.pair===type)return
  state.pair=type;state.active=0;state.dropped=false;state.liquid=0;
- if(type&&state.items[0]===state.items[1]){const i=state.items[0]===3?0:3;state.items[1]=i;state.rhos[1]=solids[i][1]}
+ 
  adjustScene()
 }
 click('same',()=>switchPair(0));click('different',()=>switchPair(1));
@@ -1071,16 +1097,23 @@ function recordText(s){
 }
 function details(s){
  let html='';
- if(s.mode===0)html+='<p>Su '+s.vol[0]+' mL · '+num(s.vol[0])+' g<br>Zeytinyağı '+s.vol[1]+' mL · '+num(s.vol[1]*oil)+' g</p>';
+ if(s.mode===0)html+='<p>'+[s.used[0]?'Su '+s.vol[0]+' mL · '+num(s.vol[0])+' g':'',s.used[1]?'Zeytinyağı '+s.vol[1]+' mL · '+num(s.vol[1]*oil)+' g':''].filter(Boolean).join('<br>')+'</p>';
  if(s.mode===2)html+='<p>Tuzlu su '+s.vol[0]+' mL · '+num(s.vol[0]*brines[s.brine])+' g</p>';
- if(s.hypothesis)html+='<p><span>Hipotezimiz</span> · '+escapeText(s.hypothesis)+'</p>';
+ if(s.dropped){
+   html+='<p><span>İlk hipotez</span> · '+escapeText(s.initialIdea||'Seçilmedi')+'</p>'
+   if(s.mode===2&&s.applyStart&&!s.firstMarks?.[0])html+='<p>İlk tahmin · '+num(s.applyStart.volume)+' mL tuzlu su · '+num(s.applyStart.size)+' cm³ blok · '+escapeText(s.applyStart.label)+'</p>'
+   if(s.beforeFluid)html+='<p>İlk düzenek · '+escapeText(s.initialFluid)+'</p>'+
+    (s.initialPosition?'<p>İlk düzenekteki tahmin ('+num(s.initialPosition.size)+' cm³) · '+escapeText(s.initialPosition.label)+'</p>':'')+
+    '<p>Son sıvı değişiminden önce · '+escapeText(s.beforeFluid)+'</p>'
+   if(s.hypothesis&&s.hypothesis!==(s.beforeFluid||s.initialIdea))html+='<p>Gözlem sonrası · '+escapeText(s.hypothesis)+'</p>'
+ }else if(s.hypothesis)html+='<p>Hipotez · '+escapeText(s.hypothesis)+'</p>';
  for(let i=0;i<(s.mode===1?2:1);i++){
   const ex=experiment(s,i),pred=prediction(s,i);
   html+='<p><span>'+(s.mode===1?(i?'B':'A')+' · ':'')+ex.fluid+(s.mode===1?' · 200 mL':'')+'</span>';
   if(s.dropped)html+=' · '+solids[ex.item][0]+' '+num(ex.rho,2)+' g/cm³ · '+s.size+' cm³ · '+num(s.size*ex.rho,2)+' g';
   const v=twinOf(s,ex,i)
-  if(v)html+=' · Yoğunluk sabit · Önce '+v+' cm³, '+num(v*ex.rho,2)+' g · '+equilibrium(ex.w,ex.o,ex.rho,ex.dense,v).description
-  html+='</p>'+(pred?'<p>Tahmin · '+pred+'</p>':'')+'<b>'+(s.dropped?ex.description:recordText(s))+'</b>'
+  if(v)html+=' · Yoğunluk sabit · Önce '+v+' cm³, '+num(v*ex.rho,2)+' g · '+equilibrium(ex.w,ex.o,ex.rho,ex.dense,v).description+(s.twin?.first?.[i]?' · İlk işaret ('+v+' cm³) · '+s.twin.first[i]:'')
+  html+='</p>'+(pred?(s.firstMarks?.[i]?'<p>İlk tahmin · '+s.firstMarks[i]+'</p><p>Deney sonunda işaret · '+pred+'</p>':'<p>İşaretin konumu · '+pred+'</p>'):'')+'<b>'+(s.dropped?ex.description:recordText(s))+'</b>'
  }
  return html
 }
@@ -1088,11 +1121,12 @@ function count(){ $('count').hidden=!journal.length;$('count').textContent=journ
 function notebook(){
  dialog('Deney defteri','<div class="line"><button id="draft" class="subtle">'+icon('draft')+(state.hypothesis?'Hipotezimi aç':'Hipotez seç')+'</button><button class="subtle" id="lookup">'+icon('table')+'Yoğunluk tablosu</button></div><p style="margin-top:1em">'+(journal.length?'Deneyler ve notlar bu sayfa açıkken saklanır.':'Tahminini belirtmek için kapta bir noktaya dokun. Bloğu bırakıp kamera düğmesiyle sonucu kaydet.')+'</p><div id="entries"></div>');
  click('draft',hypothesis);click('lookup',table);
- journal.forEach(({data:s,note},j)=>{
+ journal.forEach(({data:s,note,ideas},j)=>{
    const row=document.createElement('div');row.className='results';
-   row.innerHTML='<h3>'+titles[s.mode]+' · '+(j+1)+'. deney</h3>'+details(s)+'<div class="line"><button class="subtle">Düzeneği aç</button><button class="subtle">'+(s.mode===0?'Karşılaştır':s.mode===1?'Uygula':'Başka karışım')+'</button></div>';
+   row.innerHTML='<h3>'+titles[s.mode]+' · '+(j+1)+'. deney</h3>'+details(s)+(ideas?.length>1?'<p>Görüş geçmişi · '+ideas.map((v,i)=>(i+1)+'. '+escapeText(v||'Seçilmedi')).join(' → ')+'</p>':'')+'<div class="line"><button class="subtle">Düzeneği aç</button><button class="subtle">'+(s.mode===0?'Karşılaştır':s.mode===1?(s.pair?(s.active?'B':'A')+' kabındaki bloğu uygula':'Uygula'):'Başka karışım')+'</button></div>';
 
    const [open,transfer]=row.querySelectorAll('button');
+   const entry=document.createElement('textarea');entry.setAttribute('aria-label',(j+1)+'. deneyin açıklaması');entry.placeholder='Gözlemim hipotezimi nasıl destekliyor veya çürütüyor?';entry.value=note||'';entry.rows=2;entry.oninput=()=>journal[j].note=entry.value;row.append(entry);
    open.onclick=()=>{dismiss();if(!s.mode)lab=clone(s);else if(s.mode===1)pair=clone(s);else project=clone(s);changeMode(s.mode)};
    transfer.onclick=()=>{
      dismiss();
@@ -1100,8 +1134,8 @@ function notebook(){
       pair={...fresh(),mode:1,size:s.size,items:s.items.slice(),rhos:s.rhos.slice(),hypothesis:s.hypothesis,custom:s.custom};
       changeMode(1)
      }else{
-      let k=s.active;
-      project={...fresh(),mode:2,size:s.size,items:[4,3],rhos:[s.rhos[k],2.7],custom:s.rhos[k],vol:[200,150],hypothesis:s.hypothesis,brine:s.mode===2?(s.brine+1)%brines.length:0};
+      let k=s.mode===1&&s.pair?s.active:0;
+      project={...fresh(),mode:2,size:s.size,items:[4,3],rhos:[s.rhos[k],2.7],custom:s.rhos[k],vol:[s.mode===2?s.vol[0]:200,150],hypothesis:s.hypothesis,brine:s.mode===2?(s.brine+1)%brines.length:0};
       changeMode(2)
      }
    };
@@ -1111,6 +1145,18 @@ function notebook(){
 function save(){
  if(!experiment(state).t)return;
  if(!state.dropped&&(state.marks.some(v=>v!==null)||state.mode!==0))return tell('Önce bloğu bırakıp sonucu gözlemle.');
+ const sameRun=o=>o.dropped&&o.releaseId===state.releaseId&&o.mode===state.mode&&o.size===state.size&&[0,1].every(k=>sameTank(experiment(o,k))===sameTank(experiment(state,k)))
+ const context=s=>JSON.stringify([s.twin?.size||0,s.twin?.first||null,s.initialFluid||'',s.beforeFluid||''])
+ const existing=state.dropped&&state.releaseId&&journal.find(x=>sameRun(x.data)&&context(x.data)===context(state))
+ if(existing){
+   const changed=existing.data.hypothesis!==state.hypothesis
+   if(changed){
+     existing.ideas??=[existing.data.hypothesis]
+     existing.ideas.push(state.hypothesis)
+     existing.data.hypothesis=state.hypothesis
+   }
+   notebook();tell(changed?'Yeni görüşün aynı deneye eklendi.':'Bu bırakış zaten defterinde.');return
+ }
  journal.push({data:clone(state),note:''});count();notebook()
 }
 function hypothesis(){
@@ -1120,7 +1166,10 @@ function hypothesis(){
 }
 function table(){
  const rows=[...solids.slice(0,4),['Saf su',water],['Zeytinyağı',oil],['Özel blok',state.rhos[state.active]]];
- if(state.items[state.active]!==4)rows.pop();
+ if(state.mode===1&&state.pair){
+  rows.pop()
+  state.items.forEach((m,i)=>{if(m===4)rows.push(['Özel blok '+('AB'[i]),state.rhos[i]])})
+ }else if(state.items[state.active]!==4)rows.pop();
  dialog('Yoğunluk tablosu','<p>Örnekler yaklaşık oda sıcaklığında. 1 mL = 1 cm³.</p><table><thead><tr><th>Örnek</th><th>Yoğunluk (g/cm³)</th></tr></thead><tbody>'+rows.sort((a,b)=>a[1]-b[1]).map(([a,d])=>'<tr><td>'+a+'</td><td>'+num(d,2)+'</td></tr>').join('')+'</tbody></table><p>Saf su ve alüminyum için yuvarlatılmış değerler kullanılır. Ahşap, mantar, plastik ve zeytinyağının yoğunluğu örnekten örneğe değişebilir.</p><p>Yoğunluk = kütle / hacim</p>'+(state.mode===2?'<button class="subtle" id="calculate">Tuzlu su ölçümü</button>':''));
  if($('calculate'))click('calculate',showMath)
 }
@@ -1144,7 +1193,7 @@ function science(){
  dialog('Deney ve model',`
  <h3>Teraziler ve kap</h3><p>Teraziler sıvının net kütlesini gösterir. Deney kabına aynı miktarda ayrı bir örnek eklenir. Hacmi değiştirmek için beheri yukarı veya aşağı sürükle ya da − ve + düğmelerine dokun. Kapta bulunan örnek de güncellenir.</p>
  <h3>Bloklar</h3><p>Bir bloğu seçip bırakabilir ya da kaba sürükleyebilirsin. Alt çubukta hacme dokunarak 8, 16, 24 veya 32 cm³ seçebilirsin. Yoğunluk ayarını değiştirince aynı hacimde özel bir blok oluşur. Bloklar sıvıyı emmez ve çözünmez.</p>
- <h3>Modelin sınırları</h3><p>Su ve zeytinyağı karışmaz. Blokların denge konumu ve sıvı seviyeleri hesaplanır. Renkler, nesne boyutları ve dengeye geçiş hareketi temsilîdir. Sıvı ve blok eşit yoğunluktaysa blok sıvının içinde farklı derinliklerde askıda kalabilir. Burada ortada gösterilir. Tuzlu su karışımlarının yoğunlukları deney için seçilmiştir.</p>
+ <h3>Modelin sınırları</h3><p>Su ve zeytinyağı karışmaz. Blokların denge konumu ve sıvı seviyeleri hesaplanır. Tek sıvıdaki tahminde, blok işaretlenen konuma geldiğinde sıvının ne kadar yükseleceği hesaba katılır. İki sıvıda işaretin ilk ve son konumu, o andaki su ve yağ sınırına göre okunur. Renkler, nesne boyutları ve dengeye geçiş hareketi temsilîdir. Sıvı ve blok eşit yoğunluktaysa blok sıvının içinde farklı derinliklerde askıda kalabilir. Burada ortada gösterilir. Tuzlu su karışımlarının yoğunlukları deney için seçilmiştir.</p>
  <details><summary>Kaynaklar</summary><p><a href="https://tymm.meb.gov.tr/fen-bilimleri-dersi/unite/413" target="_blank" rel="noopener">MEB · Fen Bilimleri</a> · <a href="https://www.fao.org/4/y2774e/y2774e04.htm" target="_blank" rel="noopener">FAO · Zeytinyağı</a> · <a href="https://openstax.org/books/college-physics/pages/11-7-archimedes-principle" target="_blank" rel="noopener">OpenStax · Sıvılarda denge</a> · <a href="OFL.txt" target="_blank" rel="noopener">Yazı tipi lisansı</a></p></details>`)
 }
 click('hint',()=>dialog('İpucu','<p>Önce sıvının yoğunluğunu bul. Suda yüzen plastik yağda neden battı? Bloğun yoğunluğunu sıvınınkine yaklaştır ve ne olduğunu izle.</p><button id="weigh" class="subtle">Ölçümü incele</button>')||click('weigh',showMath));

@@ -12,7 +12,7 @@ try{
 }catch{durable=false}
 function persist(){try{localStorage.setItem(key,JSON.stringify({rows,comments}))}catch{durable=false}}
 function stop(){cancelAnimationFrame(raf);running=false;last=null}
-function remember(){archives.push({d:{...d},path:path.slice(),review,docked,connected});if(archives.length>60)archives.shift()}
+function remember(){archives.push({plan:$('plan').value,d:{...d},path:path.slice(),review,docked,connected});if(archives.length>60)archives.shift()}
 function writePoint(){
  if(path[path.length-1].t===d.t)path.pop()
  path.push({...d})
@@ -51,7 +51,7 @@ function advance(now){
   }
   const display=!running||now-lastDisplay>=220||now<lastDisplay||step.points.length>0
   if(display)lastDisplay=now
-  paint(display)
+  paint(true)
  }
  if(running){last=now;raf=requestAnimationFrame(advance)}
 }
@@ -132,7 +132,7 @@ function paint(display=true){
  $('holdCurve').disabled=!installed()||!d.t
  $('dropCurve').hidden=!retained
  $('holdCurve').textContent=retained?'İzi değiştir':'Eğriyi tut'
- $('oldCurve').textContent=retained?'Kesikli · '+Faz.sample(retained.m).name+' · '+retained.g+' g · '+[...new Set(retained.points.map(p=>p.w))].join(' / ')+' W · '+fmt(retained.points.at(-1).t)+' s':''
+ $('oldCurve').textContent=retained?'Kesikli · '+Faz.sample(retained.m).name+' · '+retained.g+' g · '+[...new Set(retained.points.filter((p,i,a)=>a[i+1]?.t>p.t).map(p=>p.w))].join(' / ')+' W · '+fmt(retained.points.at(-1).t)+' s':''
  const f=Faz.observation(d),scale=30+d.g*.25
  $('capture').disabled=f.pending||!installed()
  $('mass').value=d.g;$('rate').value=d.w
@@ -176,7 +176,7 @@ $('heat').onclick=()=>edit('sign',1);$('cool').onclick=()=>edit('sign',-1)
 $('auto').onclick=()=>{halt=!halt;paint();note( halt?'İki hâl bir aradayken ölçüm için duracağız.':'Duraklamadan ilerleyeceğiz.')}
 $('speed').onclick=()=>{speed=speed===2?20:speed===20?100:speed===100?1:2;$('speed').textContent='Hız '+speed+'×'}
 $('reset').onclick=()=>{retained=null;choose(d.m,d.g);setKit(false,false)}
-$('undo').onclick=()=>{if(!archives.length)return;pinA=null;stop();({d,path,review,docked,connected}=archives.pop());setKit(docked,connected);note('Önceki düzeneğe döndün.')}
+$('undo').onclick=()=>{if(!archives.length)return;pinA=null;stop();const old=archives.pop();({d,path,review,docked,connected}=old);$('plan').value=old.plan;setKit(docked,connected);note('Önceki düzeneğe döndün.')}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&running)pause()})
 window.addEventListener('resize',plot)
 if(typeof ResizeObserver!=='undefined')new ResizeObserver(plot).observe($('plot'))
@@ -188,7 +188,14 @@ $('capture').onclick=()=>{
  selection=rows.slice(0,2).map((r,i)=>i);persistNote();paint()
  note(durable?'Ölçüm kaydedildi. İkinci bir an seç veya deneye devam et.':'Ölçüm bu oturum için kaydedildi.')
 }
+const pairDrafts=new Map()
+let lastPair=null
 function list(){
+ const keyPair=selection.map(i=>rows.length-i).join('/')
+ const field=$('reason')
+ if(lastPair!==null)pairDrafts.set(lastPair,field.value)
+ field.value=pairDrafts.get(keyPair)||''
+ lastPair=keyPair
  const matrix=$('matrix');matrix.replaceChildren()
  for(const k of ['Madde','Erime','Donma','Kaynama'])matrix.append(el('span',k))
  for(const m of [0,1]){
@@ -251,7 +258,8 @@ $('clips').onclick=()=>{
    if(!installed()||pin.disabled)return
    if(!pinA||sample.t<=pinA.t){pinA=sample;draw();return}
    baseLine.textContent+=' · Ölçülen aralık '+fmt(sample.t-pinA.t)+' s'
-   const lo=Math.min(pinA.h,sample.h),hi=Math.max(pinA.h,sample.h)
+   const range=[pinA.h,sample.h,...full().filter(x=>x.t>pinA.t&&x.t<sample.t).map(x=>x.h)]
+   const lo=range.reduce((a,b)=>Math.min(a,b)),hi=range.reduce((a,b)=>Math.max(a,b))
    const crossed=[1,3].filter(j=>lo<q[j+1]&&hi>q[j])
    result.textContent=crossed.length?'Kuramsal tam geçiş · Sabit '+d.w+' W · '+crossed.map(j=>fmt(temp[j])+' °C’de '+[50,100].map(g=>g+' g için '+fmt((q[j+1]-q[j])*g/d.w)+' s').join(' · ')).join(' / '):'Aralıkta hâl değişimi yok. Grafikte yatay bölümü ara.'
    pin.textContent='Yeni ölçüm';pin.onclick=()=>{pinA=null;draw()}

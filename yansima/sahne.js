@@ -44,7 +44,7 @@ $('pulse').onclick=()=>{
   if(key!==JSON.stringify(s)||!s.reveal)return
   const t=(ms-origin)/1050
   if(t>=2)return
-  const outward=t>=1,z=A.ray(s),p=D.point(outward?z.out:s.a,.468*Math.abs(1-t))
+  const outward=t>=1,z=A.ray(s),p=D.point(outward?z.out:s.a,(outward&&s.mode===2&&z.hit?.548:.468)*Math.abs(1-t))
   g.save();g.beginPath();g.arc(p[0],p[1],9,0,Math.PI*2);g.fillStyle=outward?mint:gold;g.fill();g.lineWidth=3;g.strokeStyle='#061222';g.stroke();g.restore()
   pulseFrame=requestAnimationFrame(next)
  }
@@ -125,11 +125,11 @@ function paint(){
  $('special').textContent=aim?(s.reveal?'Işığı gizle':'Işığı gönder'):s.reveal?'Tekrar çiz':'Tahminimi sına'
  $('angle').max=aim?-15:60;$('angle').value=s.a;$('mirror').value=s.r;$('guess').value=s.guess??0;$('star').value=s.star
  $('undo').disabled=!prior.length;$('count').textContent=rows.length+old.length;$('save').disabled=!s.reveal
- $('message').textContent=draw&&!s.reveal?(s.guess===null?'Yansıyan ışının geçeceğini düşündüğün noktaya dokun.':'Mor çizgi senin. “Tahminimi sına”ya dokun.'):aim&&!s.reveal?'Feneri ayarla ve ışığı gönder.':aim?(s.reveal&&z.hit?'Yıldız yandı! Aynı hedef için başka bir düzenek kurmayı dene.':'Yıldızı taşı. Feneri veya aynayı döndürerek ışını merkez halkasına getir.'):!z.inc?'Dik gelişte iki yol çakışır. Oklar karşıt yönleri gösterir.':draw?(s.guess===z.out?'Tahminin ve yansıyan ışın çakıştı.':((s.guess-s.r)*(s.a-s.r)>0?'Mor çizgi gelen ışınla normalin aynı tarafında. Normalin iki yanını karşılaştır.':'İki ışın arasındaki fark '+Math.abs(s.guess-z.out)+'°. Normalden başlayıp tekrar ölç.')):'Feneri veya aynanın uçlarını sürükle. Ayna dönerken normal nasıl değişiyor?'
+ $('message').textContent=draw&&!s.reveal?(s.guess===null?'Yansıyan ışının geçeceğini düşündüğün noktaya dokun.':'Mor çizgi senin. “Tahminimi sına”ya dokun.'):aim&&!s.reveal?'Feneri ayarla ve ışığı gönder.':aim?(s.reveal&&z.hit?'Yıldız yandı! Aynı hedef için başka bir düzenek kurmayı dene.':'Yıldızı taşı. Feneri veya aynayı döndürerek ışını merkez halkasına getir.'):!z.inc&&!draw?'Dik gelişte iki yol çakışır. Oklar karşıt yönleri gösterir.':draw?(s.guess===z.out?'Tahminin ve yansıyan ışın çakıştı.':((s.guess-s.r)*(s.a-s.r)>0?'Mor çizgi gelen ışınla normalin aynı tarafında. Normalin iki yanını karşılaştır.':'İki ışın arasındaki fark '+Math.abs(s.guess-z.out)+'°. Normalden başlayıp tekrar ölç.')):'Feneri veya aynanın uçlarını sürükle. Ayna dönerken normal nasıl değişiyor?'
  if(aim&&s.fixed){
    if(s.reveal&&z.hit&&!s.trace)s.trace={a:s.a,r:s.r,star:s.star,mode:2}
    const first=s.trace
-   $('message').textContent=!first?'Hedef kilitli. Şimdi fener ve aynayla yıldızı yak.':s.reveal&&z.hit&&Math.abs(s.a-first.a)>=6&&Math.abs(s.r-first.r)>=3?'İki ayrı düzenekle aynı hedefi aydınlattın.':'İlk isabetin izini tuttuk. Fener ve aynayı çevirip başka bir yoldan ulaş.'
+   $('message').textContent=!first?'Hedef kilitli. Şimdi fener ve aynayla yıldızı yak.':s.reveal&&z.hit&&(s.a!==first.a||s.r!==first.r)?'İki ayrı düzenekle aynı hedefi aydınlattın.':'İlk isabetin izini tuttuk. Fener ve aynayı çevirip başka bir yoldan ulaş.'
  }else if(visible){
   const old=A.ray(before)
   $('message').textContent=(before.a===s.a?'Fener sabit. ':before.r===s.r?'Ayna sabit. ':'İki ayar değişti. ')+(s.scale?'Gelme açısı '+old.inc+'° → '+z.inc+'°. Yansıyan ışının yönü '+Math.abs(z.out-old.out)+'° değişti.':'Kesikli çizgiler ilk konumu gösteriyor.')

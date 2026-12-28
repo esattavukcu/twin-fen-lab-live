@@ -33,7 +33,7 @@ function plate(){
  g('imprint').replaceChildren()
  g('targetRing').replaceChildren()
  if(s.goal&&!mystery){
-  add('targetRing','circle',{cx:X+s.goal*K,cy:Y,r:13,fill:'none',stroke:s.screen===s.goal&&s.f===s.goal&&s.type===1?'#8effcf':'#ff98d2','stroke-width':4})
+  add('targetRing','circle',{cx:X+s.goal*K,cy:Y,r:13,fill:'none',stroke:s.show&&s.screen===s.goal&&s.f===s.goal&&s.type===1?'#8effcf':'#ff98d2','stroke-width':4})
  }
  const prev=!mystery&&s.show&&[...rows].reverse().find(o=>matches(o)&&o.screen!==s.screen)
  if(prev)for(const {y} of Lens.rays(prev))add('imprint','circle',{cx:X+prev.screen*K-3,cy:Y+y*K,r:8,fill:'none',stroke:'#a4fff0','stroke-width':3})
@@ -58,7 +58,7 @@ function paint(msg){
  const isLight=!!s.mode
  if(mystery)visited.add(isLight)
  for(const id of ['convex','concave'])g(id).disabled=mystery&&visited.size<2
- visible('light',isLight);visible('samples',!isLight)
+ visible('light',isLight);g('light').style.display=isLight?'':'none';visible('samples',!isLight)
  g('study').hidden=isLight;g('beam').hidden=!isLight
  g('stage').style.background=isLight?'#102439':'#f5eede'
  if(isLight)plate()
@@ -88,7 +88,7 @@ function paint(msg){
  if(s.goal&&isLight&&!mystery)txt('hint',!s.show?'Perdeyi aç.':s.screen!==s.goal?'Perdeyi pembe halkaya götür · '+s.goal+' cm':s.type===1&&s.f===s.goal?'Işınlar hedefte birleşti. Demeti genişletirsen ne olur?':'Tüm ışınları halkanın merkezinde birleştir. Merceği ve eğriliğini dene.')
  txt('count',rows.length);g('undo').disabled=!history.length;g('record').disabled=mystery
 }
-function save(){history.push({s:{...s},mystery});if(history.length>100)history.shift()}
+function save(){history.push({s:{...s},mystery,marker});if(history.length>100)history.shift()}
 function set(o,feedback){save();Object.assign(s,o);paint(feedback)}
 g('closeup').onclick=()=>set({mode:0});g('rays').onclick=()=>set({mode:1})
 for(let i=0;i<3;i++)g('target'+i).onclick=()=>set({x:targets[i][0],y:targets[i][1]})
@@ -118,7 +118,7 @@ for(const id of ['depth','power']){
 g('extensions').onclick=()=>set({extensions:!s.extensions})
 g('show').onclick=()=>set({show:!s.show});g('raysN').onclick=()=>set({n:s.n===3?5:3},mystery||s.type!==1?undefined:'Sayı değişti. Işınların birleştiği yere bak. Şimdi yalnız eğriliği değiştir.')
 g('spread').onclick=()=>set({width:s.width===3?1.5:3},mystery||s.type!==1?undefined:'Demetin genişliğini sabit tut. Eğriliği değiştirip perdeyi odağa taşı.')
-g('undo').onclick=()=>{const prev=history.pop();drag=null;s=prev.s;mystery=prev.mystery;paint()}
+g('undo').onclick=()=>{const prev=history.pop();drag=null;s=prev.s;mystery=prev.mystery;marker=prev.marker;paint()}
 g('reset').onclick=()=>{save();s=Lens.fresh();marker=null;drag=null;mystery=false;paint()}
 const field=g('field')
 function position(e){

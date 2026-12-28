@@ -79,7 +79,7 @@ function render(msg){
  txt('coincide',base+'–'+s.minute+' dk · A düz, B kesikli · Son fark '+fmt(gap))
  g('coincide').title='Aralığı değiştirmek için grafikte sürükle.'
  txt('tip',msg||('A · '+coat(s,0)+'    /    B · '+coat(s,1)+'    /    Ortam 20 °C'))
- txt('observation',challenge?mission(series):Teras.analysis(series))
+ txt('observation',challenge?mission(series):series.length>1&&!Teras.equalSetup(s,series.at(-2))?'Koşul değişti. Yeni ayarı gözlemek için süreyi ilerlet.':Teras.analysis(series))
  g('rays').hidden=s.minute<10;txt('rays',rays?'Işığı gizle':'Işığı göster');g('trade').disabled=end||challenge;g('weather').disabled=challenge;g('back').disabled=!s.minute;g('skip').disabled=g('step').disabled=end;g('save').disabled=!s.minute
  txt('play',end?'Tekrar dene':timer?'Duraklat':s.minute?'Devam et':'Başlat')
  g('challenge').setAttribute('aria-pressed',challenge);txt('count',rows.length);graph()
@@ -122,7 +122,7 @@ g('restart').onclick=restart
 g('challenge').onclick=()=>{stop();challenge=!challenge;if(challenge){priorSeries=series;series=[{...Teras.initial(),coat:[0,0]}]}else series=priorSeries;pinTime=null;rays=false;render()}
 g('reset').onclick=()=>{stop();series=[Teras.initial()];challenge=false;render()}
 g('info').onclick=()=>{stop();render();g('guide').showModal()}
-g('save').onclick=()=>{stop();rows.push(series.map(Teras.clone));render('Dakika dakika kaydedildi. Defterimden tekrar açabilirsin.');write(key,rows)}
+g('save').onclick=()=>{stop();rows.push(series.map(v=>({...Teras.clone(v),missionMode:challenge})));render('Dakika dakika kaydedildi. Defterimden tekrar açabilirsin.');write(key,rows)}
 function swatch(s,i,prev){
  const span=el('span'),dot=el('i')
  const change=prev&&(s.sky!==prev.sky||s.coat[i]!==prev.coat[i]||s.shade[i]!==prev.shade[i])
@@ -146,13 +146,13 @@ function records(){
  for(const data of [...rows].reverse()){
   const end=data.at(-1),start=data[0],item=el('div'),loadRun=el('button'),del=el('button')
   item.className='row'
-  loadRun.textContent=end.minute+' dk · İlk kılıflar '+coat(start,0)+' / '+coat(start,1)+' · Son '+fmt(end.temp[0])+' / '+fmt(end.temp[1])
+  loadRun.textContent=(start.missionMode?'Serin tut · ':'')+end.minute+' dk · İlk kılıflar '+coat(start,0)+' / '+coat(start,1)+' · Son '+fmt(end.temp[0])+' / '+fmt(end.temp[1])
   loadRun.setAttribute('aria-label',loadRun.textContent+' · Deneyi aç')
   for(const i of [0,1]){
    const entry=el('span');entry.className='condition';entry.textContent='AB'[i]+' · Başlangıç '
    entry.append(swatch(start,i));loadRun.append(entry)
   }
-  loadRun.onclick=()=>{challenge=false;series=data.map(Teras.clone);render();records();g('book').close()}
+  loadRun.onclick=()=>{stop();if(!challenge)priorSeries=series;challenge=!!data[0].missionMode;pinTime=null;rays=false;series=data.map(Teras.clone);render();records();g('book').close()}
   del.textContent='Sil';del.onclick=()=>{rows=rows.filter(r=>r!==data);write(key,rows);records();render()}
   item.append(loadRun,del);list.append(item)
  }

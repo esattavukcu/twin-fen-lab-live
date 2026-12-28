@@ -101,15 +101,15 @@ function prepare(start=0){
  }
  $('equal').onclick=()=>{s.y=s.x;s.fb=s.fa;update()}
  $('swap').onclick=()=>{[s.x,s.y]=[s.y,s.x];[s.fa,s.fb]=[s.fb,s.fa];update()}
- $('warmCup').onclick=()=>{
+ $('warmCup').onclick=()=>guardDraft(()=>{
   closeSheet()
   restart({a:300,b:300,x:20,y:60,fa:2,fb:4,goal:30},true)
   if(trial.s.goal===30&&!cupPhoto?.first){
    dose=50;trial.cup=true
-   speak('30 °C hedefle. Önce iki mataranın sıcaklığını ölç. Her döküş 50 g.')
+   speak('30 °C hedefle. Önce iki mataranın sıcaklığını ölç. Başlangıçta 50 g seçili.')
   }
- }
- $('fill').onclick=()=>{closeSheet();delete s.goal;restart(s,true)}
+ },true)
+ $('fill').onclick=()=>guardDraft(()=>{closeSheet();delete s.goal;restart(s,true)},true)
  update()
 }
 function flipCup(){
@@ -118,9 +118,9 @@ function flipCup(){
  speak(trial.cup?'Kupa sıcaklığa göre desen değiştirir.':'Cam kapta su seviyesini izle. Suyun sıcaklığı değişmedi.')
 }
 function firstIdea(){
- const mix=evidence.last
+ const mix=evidence.last||evidence.events.at(-1)
  if(!mix)return false
- dialog('İlk tahminim','<article><h3>'+(trial.guess==null?'İlk karışımdan önce tahmin yok.':'Karıştırmadan önce '+deg(trial.guess)+' demiştin.')+'</h3><p>'+(mix.read?'Son karışımda '+deg(mix.read.temperature)+' ölçtün.':'Karışımın sıcaklığını termometreyle ölçebilirsin.')+'</p></article><p>Yeni bir tahmin için aynı sularla tekrar deneyebilirsin.</p><div class="row"><button id="stay">Deneye dön</button><button id="repeat" class="primary">Tekrar dene</button></div>')
+ dialog('İlk tahminim','<article><h3>'+(trial.guess==null?'Bu karışım için tahmin yok.':'Karıştırmadan önce '+deg(trial.guess)+' demiştin.')+'</h3><p>'+(mix.read?'Son karışımda '+deg(mix.read.temperature)+' ölçtün.':'Karışımın sıcaklığını termometreyle ölçebilirsin.')+'</p></article><p>Yeni bir tahmin için aynı sularla tekrar deneyebilirsin.</p><div class="row"><button id="stay">Deneye dön</button><button id="repeat" class="primary">Tekrar dene</button></div>')
  $('stay').onclick=closeSheet
  $('repeat').onclick=()=>{closeSheet();restart(trial.s);predict()}
  return true
@@ -152,7 +152,7 @@ function glasses(){
   const v=side?e.seen2:e.seen1
   return '<section class="gauge"><h3>'+(side?'Kapta olan':'Eklenen')+'</h3><b>'+(side?b:a)+' · '+mass(side?e.m:e.n)+'</b><div class="well"><i></i><small></small></div><strong></strong><span>İlk ölçüm · '+(v==null?'Yok':deg(v))+'</span></section>'
  }
- const caption='İlk sıcaklıklar farklı mıydı? Sence ısı alışverişi oldu mu?'
+ const caption='Son temasta iki suyun sıcaklıkları farklı mıydı? Net ısı aktarımı oldu mu?'
  dialog('Bilim gözlüğü','<div id="optics"><p class="question">'+caption+'</p>'+
  '<div class="heat">'+gauge(0)+'<section class="transfer"><span>Son ölçüm</span><b>'+deg(e.read.temperature)+'</b><div id="flow" aria-hidden="true"><svg viewBox="0 0 140 40"><path d="M6 20h122m-17-15 18 15-18 15"/><path class="motion" d="M6 20h113"/></svg></div><strong id="flowLabel">Net ısı aktarımı?</strong></section>'+gauge(1)+'</div>'+
  (!full?'<p class="muted">İlk ölçümlerin eksik. Modelde ölçmediğin sıcaklıkların sayısal değerleri gizli.</p>':'')+
@@ -182,6 +182,7 @@ function glasses(){
   slider.value=Math.round(f*100)
   label.textContent=sign?'Net ısı aktarımı':'Net aktarım yok'
   if(same)line.textContent='İki su da aynı sıcaklıkta. Aralarında net ısı aktarımı olmadı.'
+  else if(full&&sign&&deg(x)===deg(y))line.textContent='Sıcaklıklar yuvarlandığı için eşit görünüyor. Küçük bir fark var ve ısı aktarımı sürüyor.'
   else if(f===1)line.textContent='Isı, sıcak sudan soğuk suya aktarıldı. İki su '+deg(e.read.temperature)+' sıcaklığa ulaşınca net aktarım durdu.'
   else line.textContent=direction+' ısı aktarılıyor. Hangi su ısınıyor?'
  }
@@ -215,11 +216,16 @@ function observation(o){
  return o.kind==='probe'?(o.cup?'Kupa':names[o.i])+' · '+mass(o.m)+' · '+deg(o.temperature):
  names[o.i]+' → '+names[o.j]+' · '+mass(o.n)+' su ekledim.'
 }
+function partMass(x){return Number(x.toFixed(3)).toLocaleString('tr-TR',{maximumFractionDigits:3})+' g'}
 function notebook(){
  const rows=[trial,...records].filter(ready87)
- dialog('Defterim',rows.length?'<table class="results"><thead><tr><th>A ilk</th><th>B ilk</th><th>Son</th><th>Isı alışverişi oldu mu?</th></tr></thead><tbody>'+rows.map((r,i)=>{
- const {first,result}=Kanit.trace(r)
- return '<tr><td>'+mass(r.s.a)+' · '+deg(first[0])+'</td><td>'+mass(r.s.b)+' · '+deg(first[2])+'</td><td>'+mass(result.m)+' · '+deg(result.temperature)+'</td><td>'+['Evet','Hayır'].map(t=>'<button data-heat="'+i+'" aria-pressed="'+(r.exchange===t)+'">'+t+'</button>').join(' ')+'</td></tr>'
- }).join('')+'</tbody></table>':'Önce iki suyu ölç. Karıştırıp son sıcaklığı ölçünce tabloya eklenecek.')
+ dialog('Defterim','<label>Planım · Neyi sabit tutacağım? <textarea id="mixPlan" maxlength="500"></textarea></label>'+(rows.length?'<table class="results"><thead><tr><th>A payı ve ilk sıcaklığı</th><th>B payı ve ilk sıcaklığı</th><th>Son</th><th>Son temasta net ısı aktarımı oldu mu?</th></tr></thead><tbody>'+rows.map((r,i)=>{
+ const {first,result,last}=Kanit.trace(r)
+ const contact=[last.seen1,last.seen2].map(t=>t==null?'Ölçülmedi':deg(t)).join(' ve ')
+ const label=result.i===1?(result.cup?'Kupa':'Orta kap'):names[result.i]+' kabı'
+ return '<tr><td>'+partMass(result.blue)+' · '+deg(first[0])+'</td><td>'+partMass(result.m-result.blue)+' · '+deg(first[2])+'</td><td>'+label+' · '+mass(result.m)+' · '+deg(result.temperature)+'<br>Son temas · '+contact+(Number.isFinite(r.guess)?'<br>İlk tahmin '+deg(r.guess):'')+'</td><td>'+['Evet','Hayır'].map(t=>'<button data-heat="'+i+'" aria-pressed="'+(r.exchange===t)+'">'+t+'</button>').join(' ')+'<label>Gerekçem <textarea maxlength="500" data-why="'+i+'"></textarea></label><small data-plan="'+i+'"></small></td></tr>'
+ }).join('')+'</tbody></table>':'Önce iki suyu ölç. Karıştırıp son sıcaklığı ölçünce tabloya eklenecek.'))
+ const mp=document.getElementById('mixPlan');mp.value=trial.plan||'';mp.oninput=()=>{trial.plan=mp.value;saveTable()}
+ document.querySelectorAll('[data-why]').forEach(b=>{const i=b.dataset.why,r=rows[i];b.value=r.note||'';b.oninput=()=>{r.note=b.value;save()};document.querySelector('[data-plan="'+i+'"]').textContent=r.plan?'Planım · '+r.plan:''})
  document.querySelectorAll('[data-heat]').forEach(b=>b.onclick=()=>{rows[b.dataset.heat].exchange=b.textContent;b.parentElement.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));save();controls()})
 }

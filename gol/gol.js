@@ -350,7 +350,8 @@ $('log').onclick=()=>{
  '<label>Suyun ve buzun hangi özellikleri farklı? Hangi ölçüm bunu gösteriyor?</label>'+
  (b.length?'<h3>Hazır evreler</h3>'+table(['Evre','Sol ölçer','Sağ ölçer'],b):climateRows.length?'':'<p>Göl kesitinde ölçerleri yerleştirip bir ölçüm kaydet.</p>')+
  (c.length?'<h3>Yüzen buz</h3>'+table(['Kütle','Bıraktığımda','Dengede su altında'],c):'')+
- '<label>Buzun yüzeyde kalması göldeki canlılar için neden önemli? İki ölçümünü kullan.</label><p>Kayda dönmek için hâle veya evreye dokun. Her bölümde son 20 ölçüm ve notların bu sekmedeki oturumda saklanır.</p>')
+ '<label>Buzun yüzeyde kalması göldeki canlılar için neden önemli? İki ölçümünü kullan.</label><p>Kayda dönmek için hâle veya evreye dokun. Ölçüm masası ve iskele ayrı ayrı son 20 kaydı tutar. Hava, evre ve yüzen buz ölçümleri birlikte son 20 kaydı paylaşır. Notlar bu sekmede saklanır.</p><label>Su ve buz için kanıtım<textarea id="traitsNote" rows="2" style="display:block;width:100%;font:inherit"></textarea></label><label>Canlılar için çıkarımım<textarea id="lifeNote" rows="2" style="display:block;width:100%;font:inherit"></textarea></label>')
+ for(const k of ['traits','life']){const el=$(k+'Note');el.value=journal[k]||'';el.oninput=()=>{journal[k]=el.value;store()}}
  if(last){
   const slider=$('pastHours')
   function showAt(at){

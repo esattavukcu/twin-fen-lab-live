@@ -108,7 +108,7 @@ function sync(){
  $('drawPanel').hidden=!mode;$('measure').hidden=mode
  assign('netLabel',mode&&!checked?'Çizimin':'Bileşke kuvvet')
  assign('net',!mode&&t<4?'?':N(mode&&!checked?guess:net))
- assign('status',!mode&&t<4?'Hangi yönde?':mode&&!checked?'A ve B birlikte':net?'Dengelenmemiş':'Dengelenmiş')
+ assign('status',!mode&&t<4?(net?'Hangi yönde?':s.start?'Hız değişir mi?':'Harekete geçer mi?'):mode&&!checked?'A ve B birlikte':net?'Dengelenmemiş':'Dengelenmiş')
  assign('guessValue',Math.abs(guess)+' N')
  if(mode){
   document.querySelectorAll('[data-step]').forEach(b=>b.disabled=guess*Number(b.dataset.step)>=8)
@@ -133,11 +133,11 @@ $('coast').onclick=()=>{
  if(t>0)trialLine={...s}
  s.start=s.start?0:1;resetTime();sync()
 }
-let prior=null
+let prior=null,baselineId=0
 function refreshReference(){
  const k=finished?1:0
- const o=data.runs[k],prev=data.runs[k+1]
- const target=o&&sameCar(o,s)&&prev&&prev.start===o.start&&prev.a===o.a&&prev.b===o.b&&prev.balanced===o.balanced?prev:o
+ const o=data.runs.slice(k).find(r=>r.id>baselineId&&r.start===s.start&&!sameCar(r,s))
+ const target=prior&&prior.id>baselineId&&prior.start===s.start&&!sameCar(prior,s)?prior:o
  prior=target&&target.start===s.start&&!sameCar(target,s)?target:null
  const ref=$('reference')
  ref.hidden=!prior
@@ -196,7 +196,7 @@ function tick(now){
  t=Math.min(4,Math.max(0,Math.floor((now-startTime)/10)/100))
  if(t>=4){
   stop()
-  data.runs.unshift({...s,id:++data.serial,draw:checked?guess:null})
+  data.runs.unshift({...s,signs:{...signs},id:++data.serial,draw:checked?guess:null})
   data.runs.length=Math.min(20,data.runs.length)
   pick=[0,1];finished=true;saveData();sync()
  }else{updateFrame();raf=requestAnimationFrame(tick)}
@@ -230,7 +230,7 @@ $('zeroV').onclick=()=>{
 $('time').oninput=e=>{stop();t=Number(e.target.value)/100;sync()}
 $('rewind').onclick=()=>{resetTime();sync()}
 $('v0').onchange=e=>{s.start=Number(e.target.value);resetTime();sync()}
-$('reset').onclick=()=>{trialLine=null;resetTime();s=fresh();signs={a:1,b:-1};guess=0;checked=mode=false;sync()}
+$('reset').onclick=()=>{prior=null;baselineId=data.serial||0;trialLine=null;resetTime();s=fresh();signs={a:1,b:-1};guess=0;checked=mode=false;sync()}
 document.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>setValue('c',guess+Number(b.dataset.step)))
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing){stop();sync()}})
 function sheet(title,html){
@@ -289,7 +289,7 @@ function bindDesign(){
   const balanced=Number(!Track.forces(setup('one')).net)+Number(!Track.forces(setup('two')).net)
   assign('trialNote',same?'İki deneme aynı. Bir değeri değiştir.':
    !balanced?'Her iki denemede de bileşke sıfırdan farklı. Dengeyi de sınamak için bir denemede eşit ve zıt kuvvetler seç.':
-   both?'İki ölçüm de hazır. Aşağıdaki tabloda aynı saniyeleri karşılaştır.':'Her düzeni kurduktan sonra Başlat’a dokun. İkinci deneme için Defterim’e dön.')
+   both&&(pick[0]!==ids[0]||pick[1]!==ids[1])?'Planındaki iki deneyi tabloya almak için aşağıdaki düğmeye dokun.':both?'İki ölçüm de hazır. Aşağıdaki tabloda aynı saniyeleri karşılaştır.':'Her düzeni kurduktan sonra Başlat’a dokun. İkinci deneme için Defterim’e dön.')
   if(!same&&both&&(pick[0]!==ids[0]||pick[1]!==ids[1])){
    const btn=document.createElement('button');btn.textContent='Planımdaki ölçümleri karşılaştır'
    btn.onclick=()=>{pick=ids;data.designOpen=false;saveData();notebook()}
@@ -308,7 +308,7 @@ function bindDesign(){
 
 function notebook(){
  const r=pick.map(i=>data.runs[i]).filter(Boolean)
- let html=planning()+'<label for="plan">Tahminim ve sabit tutacağım koşullar</label><textarea id="plan" maxlength="500" placeholder="Kuvvetleri dengelersem…"></textarea>'
+ let html=planning()+'<label for="plan">Oturum planım · Tahminim ve sabit tutacağım koşullar</label><textarea id="plan" maxlength="500" placeholder="Kuvvetleri dengelersem…"></textarea>'
  if(!r.length)html+='<h3>İlk ölçümünü al</h3><p>Başlat’a dokun. Dört saniye sonunda ölçümlerin buraya gelir. Sonra tek bir değişkeni değiştirip tekrar dene.</p>'
  else {
   html+='<div class="records">'+r.map(record).join('')+(r.length<2?'<p>Aynı başlangıç hareketiyle bir kuvveti değiştir ve yeniden dene.</p>':'')+'</div>'
@@ -324,12 +324,18 @@ function notebook(){
  html+='<label for="note">Hangi ölçüm tahminini destekledi veya değiştirdi?</label><textarea id="note" maxlength="650" placeholder="Her saniye alınan yollara baktığımda…"></textarea><p>Son 20 deneme ve notlar bu sekmedeki oturumda tutulur.</p>'
  sheet('Deney defterim',html)
  bindDesign()
- for(const id of ['plan','note']){$(id).value=data[id];$(id).oninput=()=>{data[id]=$(id).value;saveData()}}
+ const pairKey=r.map(x=>x.id).sort((a,b)=>a-b).join('-')||'draft'
+ data.notesByPair??={}
+ $('plan').value=data.plan
+ $('plan').oninput=()=>{data.plan=$('plan').value;saveData()}
+ $('note').value=data.notesByPair[pairKey]||''
+ $('note').oninput=()=>{data.notesByPair[pairKey]=$('note').value;saveData()}
+ if(data.note){const prior=document.createElement('p');prior.textContent='Önceki oturum notu · '+data.note;$('note').after(prior)}
  $('inner').querySelectorAll('[data-pick]').forEach(b=>b.onchange=()=>{pick[+b.dataset.pick]=+b.value;notebook()})
  $('inner').querySelectorAll('[data-apply],[data-stop]').forEach(b=>b.onclick=()=>{
   const index=Number(b.dataset.apply??b.dataset.stop)
   const {a,b:v,balanced,start}=r[index]
-  s={...chassis(r[index]),a,b:v,balanced,start};signs={a:Math.sign(a)||1,b:Math.sign(v)||-1};mode=checked=false;guess=0;resetTime();if(b.dataset.stop!==undefined)t=Track.motion(s).stop;$('sheet').close();sync()
+  s={...chassis(r[index]),a,b:v,balanced,start};signs={a:Math.sign(a)||r[index].signs?.a||1,b:Math.sign(v)||r[index].signs?.b||-1};mode=checked=false;guess=0;resetTime();if(b.dataset.stop!==undefined)t=Track.motion(s).stop;$('sheet').close();sync()
  })
 }
 $('garage').onclick=$('cart').onclick=openGarage

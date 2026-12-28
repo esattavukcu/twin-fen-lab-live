@@ -34,6 +34,9 @@ const Iz=(()=>{
   if(vars.filter(Boolean).length>1)return 'Birden fazla koşul değişti. Birini seç ve kalanları eşitle.'
   if(!vars.some(Boolean))return 'Koşullar aynı. Yeni bir koşul dene.'
   const change=[dry?'zemin':'ortam','ilk sürat','ön alan',a.pad==null||b.pad==null?'matın varlığı':'matın yeri','matın uzunluğu'][vars.indexOf(true)]
+  const pos=c=>read(c,duration(c)).x
+  if(Math.abs(pos(a)-pos(b))<1e-8)return 'İki yol eşit. '+(dry&&change.startsWith('mat')?([a,b].some(c=>c.pad!=null&&pos(c)>c.pad+1e-8)?'İki denemede mat üzerinde kaçar metre yol alındı?':'Kızak matın üzerinde yol aldı mı?'):'Hangi değişikliği yaptın? Sonuç neden aynı olabilir?')
+  if(pos(a).toFixed(2)===pos(b).toFixed(2))return 'İki ölçüm de aynı değere yuvarlandı. Farkı görebilmek için değişkeni biraz daha değiştir.'
   return 'Yalnız '+change+' değişti. '+(dry?'Durma yollarından':'Beş saniyede alınan yollardan')+' hangisi daha kısa?'
  }
  const describe=c=>media[c.m]+(c.pad==null?'':' · mat '+c.pad+'–'+(c.pad+(c.span??6))+' m')+(c.m<3?'':c.w===1?' · dar':' · geniş')+' · '+String(c.v).replace('.',',')+' m/s'

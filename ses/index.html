@@ -1,5 +1,5 @@
 <!doctype html><html lang="tr"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>Ses Stüdyosu</title><link rel="stylesheet" href="studyo.css?v=88"/><link rel="stylesheet" href="../tahta.css?v=88"></head>
-<body data-key="ses"><header><h1>Ses Stüdyosu</h1><button id="test">Serbest dene</button><button id="design">Oda tasarla</button><button id="venue" hidden>Konuşma odası</button><button id="notes">Defterim <b id="count"></b></button><button id="mute" aria-label="Sesi aç veya kapat">Ses açık</button><button id="reset" aria-label="Baştan başla">⟲</button><button id="info" aria-label="Stüdyo rehberi">ⓘ</button></header>
+<body data-key="ses"><header><h1>Ses Stüdyosu</h1><button id="test">Serbest dene</button><button id="design">Oda tasarla</button><button id="venue" hidden>Konuşma odası</button><button id="notes">Defterim <b id="count"></b></button><button id="mute">Ses açık</button><button id="reset" aria-label="Baştan başla">⟲</button><button id="info" aria-label="Stüdyo rehberi">ⓘ</button></header>
 <main><section>
 <div class="rig"><button id="speaker" aria-label="Hoparlörden ses gönder"><img src="../set/hoparlor.webp" alt="Hoparlör"/></button>
 <div id="wall"><button id="part1" aria-label="Birinci yüzeyi seç"><img id="sample1" alt=""/><span id="west"></span></button><button id="part2" aria-label="İkinci yüzeyi seç"><img id="sample2" alt=""/><span id="east"></span></button></div>
@@ -18,16 +18,16 @@
 <div id="mix"><label for="ratio" id="mixTitle">Birinci yüzey</label><input type="range" id="ratio" min="10" max="90" step="10" value="50"/></div>
 <button id="send">Ses gönder</button></footer>
 <dialog id="book"><form method="dialog"><button aria-label="Kapat">×</button></form><h2>Akustik defterim</h2>
-<p>İki kaydı A ve B olarak seç. Denk koşullarda hangi yüzey daha fazla ses enerjisi yansıttı? Bir kayıt odası için neyi değiştirirdin?</p><p id="comparison"></p>
+<p id="guideBook">İki kaydı A ve B olarak seç. Denk koşullarda hangi yüzey daha fazla ses enerjisi yansıttı? Bir kayıt odası için neyi değiştirirdin?</p><p id="comparison"></p>
 <input type="hidden" id="note">
 <input type="hidden" id="adjacent"><div class="scroll"><table><thead><tr><th>Seç</th><th>Yüzey</th><th>Gelen</th><th>Yansıyan</th><th>Soğurulan</th><th>İletilen</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
-<p>Yüzeye dokunarak tekrar kur. Değerler örnek enerji paylarıdır. Ondalıklı oranlar tek basamakla gösterilir.</p><div id="old"></div></dialog>
+<p id="guideOpen">Yüzeye dokunarak tekrar kur. Değerler örnek enerji paylarıdır. Ondalıklı oranlar tek basamakla gösterilir.</p><div id="old"></div></dialog>
 <dialog id="guide"><form method="dialog"><button aria-label="Kapat">×</button></form><h2>Banyo ile salon aynı mı duyulur?</h2><p>Oda tasarla’yı seç. Oda adına dokunarak konuşma odası, yankı galerisi ve sesli geçit arasında geçiş yap. Yüzeyleri değiştirmeden hedefi değiştirirsen ne olur? Bu eşikler yalnızca bu oyundaki tasarım hedefleridir.</p>
 <p>Bir yüzey seçip hoparlöre dokun. Kaynağı değiştirmeden sırayla düz taşı, pürüzlü taşı, süngeri ve kumaşı dene. Her denemeyi deftere al. Hangi ikisinde daha az ses geri dönüyor? Geri dönmeyen enerjinin hepsi aynı yere mi gidiyor?</p>
 <p><b>Yansıma</b> ses enerjisinin geldiği ortama geri dönmesidir. Sert, pürüzlü bir yüzey sesin bir kısmını farklı yönlere de yansıtabilir. Pürüzlü olmak tek başına güçlü soğurma demek değildir.</p>
 <p><b>Soğurulma</b> ses enerjisinin bir bölümünün maddede başta ısıl enerji olmak üzere başka enerji biçimlerine dönüşmesidir. Bu kısmı ayrı bir ses olarak dinleyemezsin.</p>
 <p><b>İletim</b> enerjinin yüzeyin öbür tarafına geçmesidir. Yansıyan ve iletilen sesleri tek tek dinle. Ses ayarın düşükken başla. Dinleme düğmeleri farklı payları karşılaştırmak için aynı kısa tonu kullanır.</p>
-<p><b>Akustik</b> sesi inceleyen bilim dalıdır. Oda tasarlarken yüzeylerin kapladığı alanı değiştir. Konuşma kaydı yapılan bir odada neden hem yansıyan hem de karşıya geçen sesi kontrol etmek istersin?</p>
+<p><b>Akustik</b> sesi inceleyen bilim dalıdır. Oda tasarlarken ön ve arka katmanda farklı malzemeler dene. Sesin ne kadarı karşıya geçiyor? Konuşma kaydı yapılan bir odada neden hem yansıyan hem de karşıya geçen sesi kontrol etmek istersin?</p>
 <p>Ses önce ön katmana ulaşır. Arkadaki katmandan dönen enerji ön katmanla tekrar etkileşir. Hedefler bu oyuna aittir. İki farklı tasarımı kaydedip sınıfça hangi tasarımı tercih edeceğinizi gerekçelendirin.</p>
 <p>Tek frekanslı ses, iki yönde aynı malzeme özellikleri ve katmanlar arası çoklu yansıma varsayılır. Buradaki sayılar düşünmek için seçilmiş örneklerdir. Gerçek ürün verisi, desibel veya duyulan ses yüksekliği yüzdesi değildir. Animasyon yavaşlatılmıştır. Bir odadaki tüm ses yolları hesaplanmaz.</p></dialog>
 <script src="akustik.js?v=88"></script><script src="studyo.js?v=88"></script></body></html>

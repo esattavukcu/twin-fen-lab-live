@@ -71,7 +71,7 @@ function draw(){
  $('back').disabled=!historyList.length;$('count').textContent=rows.length
  $('less').disabled=s.n===1;$('more').disabled=s.n===2
  $('minusLamp').disabled=r.m===1||storm();$('plusLamp').disabled=r.m===4||storm()
- $('cells').textContent=s.n+' pil';$('lamps').textContent=r.m+' ampul';$('clear').disabled=!s.w.length
+ $('cells').textContent=s.n+' pil';$('lamps').textContent=r.m+' duy, '+s.inPlace.filter(Boolean).length+' takılı ampul';$('clear').disabled=!s.w.length
  $('toggleKey').querySelector('span').textContent=s.on?'Anahtarı aç':'Anahtarı kapat'
  $('save').disabled=(dual()?state.sides:[circuit()]).some(c=>!read(c).ok)&&!(storm()&&state.broken>=0&&circuit().on&&read(circuit()).complete)
  $('save').querySelector('span').textContent=dual()?'İkisini kaydet':'Kaydet'
@@ -96,10 +96,11 @@ function cancelPin(){
 }
 function change(fn,sound){
  const before=state.sides.map(x=>JSON.stringify(x))
- historyList.push(clone(state));if(historyList.length>72)historyList.shift()
+ historyList.push(clone({state,samples}));if(historyList.length>72)historyList.shift()
  cancelPin();fn()
  if(read(circuit()).blocked)circuit().on=false
- state.sides.forEach((s,i)=>{if(JSON.stringify(s)!==before[i])samples[i]={}})
+ if(!storm()&&state.oldSamples){samples=state.oldSamples;delete state.oldSamples}
+ else state.sides.forEach((s,i)=>{if(JSON.stringify(s)!==before[i])samples[i]={}})
  if(sensor&&(picked>=circuit().inPlace.length||picked>=0&&!circuit().inPlace[picked]))picked=-1
  if(sensor&&picked>=0)takeReading(picked)
  draw();explain();if(sound)play(sound)
@@ -112,7 +113,7 @@ function changeMode(m){
  change(()=>{
   if(m==='storm'){
    // A separate two-beacon drill. Keep both pupil-built desks intact.
-   state.experiment=state.sides;state.previous=state.idx
+   state.oldSamples=clone(samples);state.experiment=state.sides;state.previous=state.idx
    const s=clone(circuit()),r=read(s)
    state.sides=[r.m===2&&r.complete?s:build(r.type===1?1:0,2,s.n),null]
    state.idx=0;state.sides[0].on=true;state.sides[0].inPlace=[true,true];state.scheme=false
@@ -255,9 +256,9 @@ $('strike').onclick=()=>{
 }
 $('back').onclick=()=>{
  if(!historyList.length)return
- dropTools();samples=[{},{}];state=historyList.pop();draw();explain();play('lift')
+ dropTools();({state,samples}=historyList.pop());draw();explain();play('lift')
 }
-$('again').onclick=()=>{dropTools();samples=[{},{}];change(()=>{state=initial()},'lift')}
+$('again').onclick=()=>{dropTools();change(()=>{state=initial();samples=[{},{}]},'lift')}
 document.addEventListener('keydown',e=>{
  if($('modal').open)return
  if(e.key==='Escape'&&(selected!==null||sensor)){e.preventDefault();leaveMeter()}

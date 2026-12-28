@@ -111,12 +111,14 @@ footer:before{left:.7%}footer:after{right:.7%}
 @media(max-width:780px) and (max-height:700px){footer{position:relative}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
-<style>@media(min-width:1100px) and (min-height:640px){.actions{gap:8px}}</style><link rel="stylesheet" href="../tahta.css?v=88"><style>#dyeGame{color:#95ffe2;border:1px dashed #61dbc0;padding-inline:.65em;font-size:.89em}@media(max-width:1160px){header:has(#dyeGame){flex-wrap:wrap}header #prompt{order:4;width:100%;font-size:.99em}header .actions{margin-left:auto}}@media(max-width:680px){header .actions{flex-wrap:wrap;justify-content:center}#dyeGame{min-height:42px}}</style><style>#toast{position:fixed;top:1vh;bottom:auto;left:auto;right:clamp(140px,20vw,420px);transform:none;max-width:50vw;pointer-events:none;z-index:90;padding:.5em .8em}#setup87{margin:auto;inset:0;padding:1.3em;height:fit-content;width:fit-content;background:#0e2136;color:white;border:1px solid #54707c;border-radius:20px}#setup87 button{background:#204462;font-size:1.1em;min-height:52px;padding:.6em}</style></head>
+<style>@media(min-width:1100px) and (min-height:640px){.actions{gap:8px}}</style><link rel="stylesheet" href="../tahta.css?v=88"><style>#dyeGame{color:#95ffe2;border:1px dashed #61dbc0;padding-inline:.65em;font-size:.89em}@media(max-width:1160px){header:has(#dyeGame){flex-wrap:wrap}header #prompt{order:4;width:100%;font-size:.99em}header .actions{margin-left:auto}}@media(max-width:680px){header .actions{flex-wrap:wrap;justify-content:center}#dyeGame{min-height:42px}}</style><style>#toast{position:fixed;top:1vh;bottom:auto;left:auto;right:clamp(140px,20vw,420px);transform:none;max-width:50vw;pointer-events:none;z-index:90;padding:.5em .8em}#setup87{margin:auto;inset:0;padding:1.3em;height:fit-content;width:fit-content;background:#0e2136;color:white;border:1px solid #54707c;border-radius:20px}#setup87 button{background:#204462;font-size:1.1em;min-height:52px;padding:.6em}</style><style>header #toast{position:static;transform:none;max-width:100%;min-width:0;order:0;background:none;border:0;font-weight:600;color:var(--gold);padding:.2em;text-align:center;font-size:clamp(15px,1.3vw,26px);overflow-wrap:anywhere}
+ header #toast:not([hidden])+#prompt{display:none}
+ @media(max-width:900px){header #toast{order:3;width:100%}}</style></head>
 <body>
 <div id="app">
 <header>
 <h1 data-icon="shirt">Renk Stüdyosu</h1>
-<p id="prompt" aria-live="polite">Işığı değiştir. A ve B’yi aynı renkte göster.</p>
+<p id="toast" role="status" hidden></p><p id="prompt" aria-live="polite">Işığı değiştir. A ve B’yi aynı renkte göster.</p>
 <div class="actions">
 <button id="mystery">Siyahı bul</button><dialog id="setup87"><h2>Siyahı bul</h2><button id="play87">Hazır düzenek</button> <button id="dyeGame">Sınıfa hazırla</button> <button id="cancel87">Vazgeç</button></dialog><button id="book" data-icon="book">Defter <span id="count">0</span></button>
 <button id="undo" title="Geri al" aria-label="Geri al" data-icon="undo" disabled></button>
@@ -138,7 +140,7 @@ footer:before{left:.7%}footer:after{right:.7%}
 <div id="material"><strong>Kumaşı değiştir · Beyaz ışıkta</strong><div id="fabrics" class="fabrics" role="group" aria-label="Kumaş rengi"></div></div>
 </aside>
 <p id="loading">Vitrin hazırlanıyor…</p>
-<div id="toast" role="status" hidden></div>
+
 </main>
 <footer>
 <div class="hintbox"><svg viewBox="0 0 32 34" aria-hidden="true"><path d="M14 16V7a2.5 2.5 0 0 1 5 0v9-3a2.5 2.5 0 0 1 5 0v4a2.5 2.5 0 0 1 5 1v5c0 5-2 7-4 9H13c-2-5-7-8-9-11-2-3 1-6 4-4l6 5V12M9 12a8 8 0 1 1 15-4"/></svg>
@@ -162,17 +164,17 @@ footer:before{left:.7%}footer:after{right:.7%}
 <h3>6. sınıf · FB.6.4.6 · 5–6 dakika</h3>
 <p>Yansıma ve soğurulmayı işledikten sonra vitrini sınıfa gösterin. “Mağazada aynı görünen iki tişörtü eve götürünce farklı görebilir miyiz?” diye sorun. Işığın rengini öğrenci seçsin. Alttaki cam tuşlar rengi doğrudan seçer. Üstteki spotlardan birine dokunmak üç spotu birlikte sıradaki renge geçirir.</p>
 <ol>
-<li><b>Bir eşleşme bul.</b> Önce beyaz ışıkta üç tişörtü tarif etsin. İsterse bu ilk gözlemi kaydetsin. Kumaşları sabit tutarak A ile B’yi aynı renkte gösterecek ışığı arasın. C’ye de dikkat etsin.</li>
+<li><b>Bir eşleşme bul.</b> Önce beyaz ışıkta üç tişörtü tarif etsin. Ders için bu ilk gözlemi kaydetsin. Kumaşları sabit tutarak A ile B’yi aynı renkte gösterecek ışığı arasın. C’ye de dikkat etsin.</li>
 <li><b>Farkı göster.</b> Öğrenci başka bir ışık seçsin. İki görünümü karşılaştırmak için Yan yana düğmesine dokunsun. İkisini kaydedip defterde karşılaştırsın. “Beyaz tişört hangisiydi? Hangi iki gözlemden biliyorsun?”</li>
 <li><b>Işığı takip et.</b> Tişörte dokunup her iki kumaştan göze ulaşan ışığı karşılaştırsın. Kesik ok az miktarda ışığı gösterir. B, mavi ışıkta C’ye neden benziyor? Açıklamasını iki gözleme, yansımaya ve soğurulmaya dayandırsın.</li>
 </ol>
-<p>Gerçek siyah kumaş da az miktarda ışık yansıtır. <b>Siyahı bul</b> oyununda B ve C’den biri siyahtır. Öğrenci iki kumaşı ayırt edecek ışığı seçip siyah tişörte dokunsun. İkisi de koyu görünürse Geri al ile başka bir spot deneyebilir. Sınıfa hazırla ile arkadaşına farklı renkli bir çift hazırlayabilir.</p><p><b>Yeni deneme</b> · B’ye dokunup sarı kumaşı seçin. Hangi iki renkli ışıkta A ile aynı görünür? Mavi ışıkta ne olacağını tahmin edip deneyin. Kumaş seçimi yeni bir karşılaştırma başlatır. Önceki defter kayıtları korunur.</p>
+<p>Gerçek siyah kumaş da az miktarda ışık yansıtır. <b>Siyahı bul</b> oyununda B ve C’den biri siyahtır. Oyunda üst spotlar yön gösterir. Öğrenci alttaki renklerden iki kumaşı ayırt edecek ışığı seçip siyah tişörte dokunsun. İkisi de koyu görünürse Geri al ile başka bir spot deneyebilir. Sınıfa hazırla ile arkadaşına farklı renkli bir çift hazırlayabilir.</p><p><b>Yeni deneme</b> · B’ye dokunup sarı kumaşı seçin. Hangi iki renkli ışıkta A ile aynı görünür? Mavi ışıkta ne olacağını tahmin edip deneyin. Kumaş seçimi yeni bir karşılaştırma başlatır. Önceki defter kayıtları korunur.</p>
 <details><summary>Beklenen gözlem ve modelin sınırları</summary>
 <p>Beyaz kumaş üzerine düşen görünür ışığın büyük bölümünü yansıtır. Kırmızı kumaş kırmızı ışığı güçlü, mavi ve yeşil ışığı çok az yansıtır. Siyah kumaş çoğunu soğurur. Kırmızı ışıkta A ve B kırmızı görünür. Mavi ışıkta A mavi görünür, B ile C çok az ışık yansıtır.</p>
 <p>Yüzeyler mat ve opaktır. Basitleştirilmiş renk modelinde aynı görünen gerçek boyalar farklı miktarda ışık yansıtabilir. Renk ve parlaklık temsilîdir. Beyaz ışık görünür tayfı içerir. Burada üç ekran kanalıyla gösterilir. Dış ortam ışığı, çevresel yansımalar ve gözün uyumu hesaba katılmaz.</p>
 <p>Şema, kumaştan birçok yöne saçılan ışığın göze ulaşan bir bölümünü gösterir. Işınlar ve renk adları açıklama katmanıdır. Kumaş örnekleri beyaz ışıkta sunulur. Renklendirme yalnızca vitrin içine uygulanır.</p>
 </details>
-<p>Klavye ile 1–4 ışığı, A–C incelenecek tişörtü seçer. Esc ile vitrine dönülür. Başa dön düğmesi defteri korur.</p>
+<p>Klavye ile 1–4 ışığı, A–C incelenecek tişörtü seçer. Siyahı bul oyununda ışığı seçtikten sonra B veya C tuşu yanıt verir. Esc ile vitrine dönülür. Başa dön düğmesi defteri korur.</p>
 <p>Dayanak · MEB Fen Bilimleri, 6. sınıf 4. ünite ve Science Learning Hub, Colours of light.</p>
 </section>
 </dialog>
@@ -209,6 +211,7 @@ const Vitrin=(()=>{
    // Lamp selection must never change the layout.
    if(!s.compare)next.reference=old
    else if(next.reference===value||s.side===0)next.reference=s.lamp===value?old:s.lamp
+   if(!s.secret&&next.solved&&next.match!=null&&!same(next)&&!s.compare)next.reference=next.match
    return next
   }
   if(action==='cloth'&&s.focus!==null&&s.shirts[s.focus]!==value){
@@ -225,11 +228,12 @@ const Vitrin=(()=>{
    if(s.focus!==null)return 'Işığı değiştir. Göze hangi ışık ulaşıyor?'
    if(s.shirts[0]===s.shirts[1])return 'A ve B aynı kumaş. Birine dokunup kumaşını değiştir.'
    if(!canMatch(s))return 'A ile B hangi ışıkta birbirinden en kolay ayırt ediliyor?'
+   if(s.compare&&s.reference!=null&&same(s)!==same({...s,lamp:s.reference}))return 'Neden farklı göründüler? Bir tişörte dokun, ışığın yolunu izle.'
    if(!s.solved&&s.match!==null)return 'Şimdi başka bir ışıkla A ve B’yi farklı göster.'
-   if(!s.solved&&s.lamp&&s.shirts[0]===0&&s.shirts[1]===1&&s.shirts[2]===5&&[2,3].includes(s.lamp))return 'B ve C koyulaştı. A ve B’yi aynı renkte göster.'
+   if(!s.solved&&s.lamp&&s.shirts[0]===0&&s.shirts[1]===1&&s.shirts[2]===5&&[2,3].includes(s.lamp))return 'B ve C şimdi koyu görünüyor. A ve B’yi aynı renkte göster.'
    if(!s.solved)return 'Işığı değiştir. A ve B’yi aynı renkte göster.'
    if(same(s))return 'A ve B yine aynı görünüyor. Hangi ışık farkı gösterir?'
-   return s.compare?'Neden farklı göründüler? Bir tişörte dokun, ışığın yolunu izle.':'Önceki ışıkla karşılaştırmak için Yan yana’ya dokun.'
+   return s.compare?'İki vitrinde A ile B’yi karşılaştır. Neler değişti, neler aynı kaldı?':'İki ışığı karşılaştırmak için Yan yana’ya dokun.'
  }
  return {names,lower,init,inspect,observe,change,key,summary,visible,same,canMatch,prompt}
 })()
@@ -356,7 +360,7 @@ const Studio=(()=>{
      if(!opts.clean){
        if(pair){
          rect(x,y,u,banner,'#0d1726')
-         text((side?'Şimdi':'Önce')+'  ·  '+V.names[q.lamp]+' ışık',x+u/2,y+banner*.51,m*1.06,side?mint:ink,u*.97)
+         text(V.names[q.lamp]+' ışık',x+u/2,y+banner*.51,m*1.06,side?mint:ink,u*.97)
        }
        const base=Math.min(y+v-m*1.13,top+height*.966)
        shade(x,base-m*1.87,u,y+v-base+m*1.87,[[0,'#05101c00'],[.5,'#050b14ce'],[1,'#050b14']])
@@ -471,7 +475,7 @@ function apply(next,remember=true){
    if(i!==1&&i!==2)return toast('A örnek tişört. B ile C arasından siyah kumaşı bul.')
    if(s.lamp!==(s.hunt||1))return toast('İkisi de koyu görünüyor. Geri al ve başka bir spot seç.')
    if(s.shirts[i]!==5)return toast('Bu tişört '+V.lower(s.lamp)+' ışığı güçlü yansıtıyor. Hangisinden gözüne daha az ışık geliyor?')
-   for(const lamp of [s.reference,s.lamp])if(Number.isInteger(lamp))keepObservation({...s,lamp})
+   for(const lamp of [s.reference,s.lamp])if(Number.isInteger(lamp))keepObservation({...s,lamp,reference:lamp===s.lamp?s.reference:s.lamp})
    $('count').textContent=records.length
    for(const r of records)if(r.round===s.round)r.revealed=true
    next={...s,secret:0,solved:true,free:true,found:i};toast('Buldun! Siyah kumaş çok az ışık yansıttı. İki gözlem defterinde.')
@@ -503,10 +507,10 @@ function render(){
  drawing.lamps.forEach(({x,y,w,h,i})=>{
    let b=rail.children[i]
    if(!b){b=element('button');rail.append(b)}
-   b.setAttribute('aria-label','ABC'[i]+' üzerindeki spot · Tüm spotların rengini değiştir')
-   b.title='Üç spotun rengini birlikte değiştir'
+   b.setAttribute('aria-label','ABC'[i]+' üzerindeki spot · '+(s.secret===2?'Başka bir renk için önce Geri al’a dokun':s.secret?'Alttaki renklerden seç':'Tüm spotların rengini değiştir'))
+   b.title=s.secret===2?'Başka bir renk için önce Geri al’a dokun':s.secret?'Alttaki renklerden seç':'Üç spotun rengini birlikte değiştir'
    Object.assign(b.style,{left:100*x/W+'%',top:100*y/H+'%',width:100*w/W+'%',height:100*h/H+'%'})
-   b.onclick=()=>s.secret?toast('Alttaki renklerden seç.'):apply(V.change(s,'lamp',(s.lamp+1)%4))
+   b.onclick=()=>s.secret?toast(s.secret===2?'Başka bir renk için önce Geri al’a dokun.':'Alttaki renklerden seç.'):apply(V.change(s,'lamp',(s.lamp+1)%4))
  })
  const p=$('photon')
  if(pulse)pulse.cancel()
@@ -524,7 +528,7 @@ function render(){
  targets.forEach(({x,y,w,h,i,lamp,side},index)=>{
    let b=host.children[index]
    if(!b){b=element('button');host.append(b)}
-   const name=V.names[lamp]+' ışıkta '+('ABC'[i])+(s.secret&&i?' tişörtünü seç':' tişörtünü incele')
+   const name=s.secret&&!i?'A · Örnek tişört':V.names[lamp]+' ışıkta '+('ABC'[i])+(s.secret&&i?' tişörtünü seç':' tişörtünü incele')
    b.setAttribute('aria-label',name);b.title=name
    Object.assign(b.style,{left:100*x/W+'%',top:100*y/H+'%',width:100*w/W+'%',height:100*h/H+'%'})
    b.onclick=()=>focus(i,side)
@@ -554,7 +558,7 @@ function sync(animate=false){
  $('dyeGame').hidden=!!s.secret
  $('mystery').textContent=s.secret?'Oyundan çık':'Siyahı bul'
  $('prompt').textContent=s.secret===1?'B ve C’den biri siyah, diğeri '+V.lower(s.hunt||1)+'. Bir spotla siyahı bul.':
-   s.secret===2?s.lamp!==(s.hunt||1)?'İkisi de koyu. Geri al ve başka bir spot seç.':'B ve C’den siyah kumaşlı olana dokun.':
+   s.secret===2?s.lamp!==(s.hunt||1)?'İkisi de koyu. Geri al ve başka bir spot seç.':'Siyaha dokun ya da B veya C tuşuyla yanıt ver.':
    s.found?'Siyah tişört '+('ABC'[s.found])+'. Defterde iki ışığı karşılaştır.':V.prompt(s)
  if(s.secret)$('compare').disabled=true
  if(!s.secret&&s.found&&Number.isInteger(s.reference))$('prompt').textContent=V.names[s.reference]+' ışıkta B ve C koyuydu. '+V.names[s.lamp]+' ışıkta hangisi değişti?'
@@ -579,38 +583,53 @@ $('reset').onclick=()=>{
  toast(records.length?'Vitrin sıfırlandı. Defterin korundu.':'Vitrin ilk hâline döndü.')
 }
 function keepObservation(q){
- const round=q.round||0
- if(records.some(k=>(k.round||0)===round&&V.key(k)===V.key(q)))return false
- records.push({...V.init(),lamp:q.lamp,shirts:q.shirts.slice(),free:q.free,round,revealed:!q.secret})
+ const round=q.secret?q.round||0:0
+ if(round){
+   const saved=records.find(k=>k.round===round&&V.key(k)===V.key(q))
+   if(saved){
+     if(q.secret&&q.reference!=null){saved.reference=q.reference;return false}
+     if(q.reference===saved.reference)return false
+   }
+ }
+ const prior=records.find(k=>(k.round||0)===round&&V.key(k)===V.key(q)&&k.reference===q.reference)
+ if(prior){if(q.compare&&q.reference!=null)prior.compare=true;return false}
+ records.push({...V.init(),lamp:q.lamp,reference:q.reference,shirts:q.shirts.slice(),free:q.free,compare:!!q.compare&&q.reference!=null,round,revealed:!q.secret})
  return true
 }
 $('save').onclick=()=>{
  if(!ready||s.focus!==null)return
- const pending=s.compare?[{...s,lamp:s.reference},s]:[s]
- let added=0
+ const pending=s.compare?[{...s,lamp:s.reference,reference:s.lamp},s]:[s]
+ let added=0,updated=false
  for(const q of pending){
+   if(q.compare&&records.some(k=>!k.compare&&!k.round&&V.key(k)===V.key(q)&&k.reference===q.reference))updated=true
+   if(!q.secret&&q.round){
+     const pair=records.find(k=>k.round===q.round&&V.key(k)===V.key(q)&&k.reference===q.reference)
+     if(pair){if(q.compare&&!pair.compare){pair.compare=true;updated=true}continue}
+   }
    if(keepObservation(q))added++
  }
  $('count').textContent=records.length
- toast(!added?'Bu gözlem zaten defterinde.':added===2?'İki gözlem defterine eklendi.':'Gözlem defterine eklendi.')
+ toast(!added?(updated?'Defterdeki iki ışığı birlikte açabilirsin.':'Bu gözlem zaten defterinde.'):added===2?'İki gözlem defterine eklendi.':'Gözlem defterine eklendi.')
 }
 function book(){
  $('rows').innerHTML='';$('log').hidden=!records.length
- $('memo').textContent=s.secret?'Kumaş renkleri ve kayıtları açma düğmesi çözümden sonra açılır. Şimdi göze gelen ışığı karşılaştır.':records.some(q=>!q.revealed)?'Çözülmemiş denemelerde yalnızca görünüm ve göze gelen ışık gösterilir.':records.length?'Her tişörtte görünümü, beyaz ışık altındaki kumaş rengini ve göze ulaşan ışığı karşılaştır.':'Vitrinde Kaydet’e dokun. İki ışığı birlikte kaydetmek için Yan yana’yı kullanabilirsin.'
+ $('memo').textContent=s.secret?'Bu turu çözünce bu turun kayıtlarını açabilirsin. Önceki çözülmemiş turlar gizli kalır.':records.some(q=>!q.revealed)?'Çözülmemiş denemelerde yalnızca görünüm ve göze gelen ışık gösterilir.':records.length?'“Yan yana” yazan satırlar iki vitrinle açılır. Tek ışığı kaydettiysen “Aç” o vitrini gösterir.':'Vitrinde Kaydet’e dokun. İki ışığı birlikte kaydetmek için Yan yana’yı kullanabilirsin.'
  for(const q of records){
   const locked=!!s.secret||!q.revealed
   const row=element('tr','')
-  row.append(element('td',V.names[q.lamp]))
+  const light=element('td',V.names[q.lamp])
+  if(!locked&&q.reference!=null)light.append(element('small',(q.compare?'Yan yana · ':'Karşılaştırma ışığı · ')+V.names[q.reference]))
+  row.append(light)
   for(const m of V.observe(q)){
    const cell=element('td',m.label)
    if(!locked)cell.append(element('small',V.names[m.cloth]+' kumaş'))
    cell.append(element('small','Göze gelen · '+m.reflectedText));row.append(cell)
   }
   const cell=element('td',''),open=element('button','Aç')
-  open.setAttribute('aria-label',V.names[q.lamp]+' ışık kaydını aç')
+  open.setAttribute('aria-label',locked?'Gizli kayıt · Kumaşlar gösterilmiyor':V.names[q.lamp]+' ışık kaydını aç'+(q.reference!=null?(q.compare?' · Yan yana · ':' · Karşılaştırma ışığı ')+V.lower(q.reference):''))
   open.disabled=locked
   if(locked)open.textContent='Gizli'
-  open.onclick=()=>{if(locked)return;$('panel').close();apply({...q,round:0,match:V.same(q)&&q.shirts[0]!==q.shirts[1]?q.lamp:null,reference:q.lamp?0:null})}
+  open.onclick=()=>{if(locked)return;$('panel').close();apply({...q,round:q.round||0,solved:q.reference!=null&&V.same(q)!==V.same({...q,lamp:q.reference}),match:V.same(q)&&q.shirts[0]!==q.shirts[1]?q.lamp:null,reference:q.reference??null})}
   cell.append(open);row.append(cell);$('rows').append(row)
  }
 }
@@ -622,9 +641,9 @@ function panel(notebook){
 }
 $('guide').onclick=()=>panel(false);$('book').onclick=()=>panel(true);$('close').onclick=()=>$('panel').close()
 $('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{toast('Tarayıcının tam ekran düğmesini kullanabilirsin.')}}
-document.addEventListener('fullscreenchange',()=>$('full').setAttribute('aria-label',document.fullscreenElement?'Tam ekrandan çık':'Tam ekran'))
+document.addEventListener('fullscreenchange',()=>$('full').setAttribute('aria-label',$('full').title=document.fullscreenElement?'Tam ekrandan çık':'Tam ekran'))
 document.addEventListener('keydown',e=>{
- if($('panel').open||e.altKey||e.metaKey||e.ctrlKey||e.repeat)return
+ if($('panel').open||$('setup87').open||e.altKey||e.metaKey||e.ctrlKey||e.repeat)return
  if(/^[1-4]$/.test(e.key))apply(V.change(s,'lamp',Number(e.key)-1))
  if(/^[a-c]$/i.test(e.key))focus('abc'.indexOf(e.key.toLowerCase()),s.side)
  if(e.key==='Escape'&&s.focus!==null)$('back').onclick()

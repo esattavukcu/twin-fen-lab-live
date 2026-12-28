@@ -26,7 +26,7 @@ const Ses=(()=>{
   if(s.power!==u.power)return 'Hem yüzey hem kaynak değişti. Kaynağı sabit tutup tekrar karşılaştır.'
   const a=read(s).parts,b=read(u).parts
   const labels=['yansıma','soğurulma','iletim']
-  return 'A → B · '+labels.map((l,i)=>l+' '+(a[i]===b[i]?'aynı':a[i]<b[i]?'arttı':'azaldı')).join(' · ')
+  return 'A → B · '+labels.map((l,i)=>l+' '+(a[i]===b[i]?'aynı':a[i]<b[i]?'arttı':'azaldı')+(a[i]!==b[i]&&a[i].toFixed(1)===b[i].toFixed(1)?' (bir ondalıkta iki değer de %'+a[i].toFixed(1).replace('.',',')+' görünür)':'')).join(' · ')
  }
  return {surfaces,start,read,amplitude,same,compare}
 })()
