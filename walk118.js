@@ -1,0 +1,31 @@
+// The clock belongs to the demonstration. Each row is [time in seconds, control, optional new value].
+// These steps only run inside the isolated demonstration copy.
+window.twinWalk118={
+ ay:[[2,'#p2'],[6,'#holdMoon'],[10,'#p6']],
+ isi:[[2,'#choices button:nth-child(4)'],[5,'#start'],[9,'#end'],[12,'#chart']],
+ optik:[[2,'#pin'],[5,'#material'],[8,'[data-liquid="gly"]']],
+ renk:[[2,'#lamp1'],[6,'#lamp0'],[10,'#compare']],
+ stadyum:[[2,'.forecast',55],[5,'#run'],[12,'#time',150],[15,'#time',200]],
+ gol:[[2,'#estimate',220],[5,'#play'],[12,'#drop']],
+ enerji:[[2,'#go'],[8,'[data-seek="2"]'],[11,'[data-seek="3"]']],
+ mevsim:[[2,'.frames button:nth-child(2)'],[7,'.frames button:nth-child(4)'],[11,'#calendar',92]],
+ golge:[[2,'#compare'],[5,'#object',32],[9,'#object',98],[13,'#raysBtn']],
+ denge:[[2,'[data-jar="0"]'],[5,'[data-jar="2"]'],[9,'#pour87']],
+ kollar:[[2,'[data-tab="bench"]'],[5,'[data-way="1"]'],[9,'#toggleKey'],[12,'#toggleKey']],
+ surtunme:[[2,'#time',1000],[6,'#choices button:nth-child(2)'],[9,'#go']],
+ direnc:[[2,'#ticks [aria-label="1 metre"]'],[5,'#record'],[9,'#ticks [aria-label="12 metre"]'],[12,'#record']],
+ bezelye:[[2,'#pod'],[5,'#tray button:nth-child(1)'],[8,'#tray button:nth-child(2)'],[11,'#next'],[14,'#pod']],
+ yansima:[[2,'#guess',38],[6,'#special']],
+ seker:[[2,'.panel.a .choices button:nth-child(3)'],[5,'#rate'],[8,'#run']],
+ akim:[[2,'#lever'],[5,'#log'],[8,'#plus'],[11,'#minus']],
+ is:[[2,'#shortLift'],[6,'#longLift'],[10,'#receipt']],
+ mercek:[[2,'#target0'],[5,'#concave'],[9,'#none'],[12,'#convex']],
+ ses:[[2,'#send'],[6,'#s2'],[9,'#send']],
+ tepkime:[[2,'#action'],[6,'#pool .red'],[9,'#beds [data-slot="1"]']],
+ sogurma:[[2,'#skip'],[6,'#skip'],[10,'#rays']],
+ genlesme:[[2,'#run'],[6,'#temp',120],[10,'#run']],
+ buz:[[2,'#stop'],[6,'#stop'],[10,'#stop'],[13,'#save']],
+ kutle:[[2,'#dyn'],[6,'#rememberForce'],[10,'#p2']],
+ isin:[[2,'#show'],[6,'#scene','B'],[11,'#b1']],
+ ayirac:[[2,'[data-drag="tool"][data-idx="0"]'],[4,'[data-drag="slot"][data-idx="0"]'],[8,'[data-drag="tool"][data-idx="0"]'],[10,'[data-drag="slot"][data-idx="2"]']]
+}

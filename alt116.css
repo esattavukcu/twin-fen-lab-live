@@ -1,0 +1,216 @@
+/* Deney araçları düzeneğin dışında, malzeme sırasının hemen üstünde. */
+html[data-lesson] body #labBar{display:flex;justify-content:space-between;align-items:center;flex-wrap:nowrap;min-height:0;padding-block:5px;--button:clamp(44px,5.2vh,54px)}
+html[data-lesson] #labBar .labTools{margin-left:auto}
+#altLab{
+ --target:clamp(48px,5.36vh,58px);--accent:#ffdc93;--railink:#edf6ff;
+ display:flex;flex:0 0 auto;align-items:center;justify-content:space-between;flex-wrap:wrap;
+ gap:6px clamp(6px,.64vw,14px);padding:7px 1.35vw;box-sizing:border-box;
+ position:relative;z-index:5;min-width:0;width:100%;
+ color:var(--railink);background:#0d1d32;border-top:1px solid #354864;
+ font-size:clamp(14px,1.03vw,19px);font-weight:600;line-height:1.2
+}
+#altLab :is(.labModes,.labActions,.halRight,.kitTools,.graphTools,#boardsPick,#actions,#pairDock,#saltDock,.amountBox){
+ display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;
+ position:static;margin:0;width:auto;min-height:0;height:auto;padding:0;flex:0 1 auto;
+ background:none;box-shadow:none;border:0;transform:none;line-height:1.2
+}
+#altLab [hidden],#altLab [hidden] *{display:none!important}
+#altLab :is(button,select),#altLab #actions button{
+ display:inline-flex;align-items:center;justify-content:center;gap:.43em;
+ position:relative;min-width:var(--target);width:auto;height:auto;min-height:var(--target);
+ border:1px solid #405872;border-radius:12px;box-sizing:border-box;
+ padding:4px .72em;background:#182f4a;color:var(--railink);font:inherit;
+ white-space:nowrap;cursor:pointer;line-height:1.18;margin:0;box-shadow:none;
+ text-shadow:none;pointer-events:auto;transform:none;max-width:100%;touch-action:manipulation
+}
+#altLab select{color-scheme:dark;appearance:auto;padding-right:.35em}
+#altLab svg{width:1.47em;height:1.47em;display:block;flex:none;stroke:currentColor;stroke-width:1.85;fill:none;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+#altLab .labModes{gap:3px;border-radius:14px;background:#061429;padding:3px}
+#altLab .labModes button{border-color:transparent;background:none;flex:none;font-size:inherit}
+#altLab .labModes button:after{display:none}
+#altLab :is(button:enabled,select):hover,#altLab #actions button:hover{box-shadow:inset 0 0 0 2px #85dbde}
+#altLab :focus-visible{outline:3px solid #80eae5;outline-offset:2px}
+#altLab :disabled{opacity:.47;cursor:default}
+#altLab button[aria-pressed=true]{background:#153f4c;color:#a0ffed;border-color:#61ccbc}
+#altLab .labModes button[aria-pressed=true],#altLab #boardsPick button[aria-pressed=true],#altLab #actions .primary{background:var(--accent);color:#102139;border-color:transparent}
+#altLab .labActions button:not(.results),#altLab #rewind,#altLab #toggle,#altLab #dismiss,#altLab #boardsPick button{padding:0;width:var(--target)}
+#altLab .results #count{display:block;font-weight:600;font-size:.9em;color:#a5fdeb;background:#265267;border-radius:30px;padding:3px 6px;line-height:1.15;min-width:1.45em}
+#altLab :is(.labActions,.halRight){margin-left:auto}
+#altLab .results span{display:inline}
+#altLab :is(.labActions,.halRight,.kitTools){flex-wrap:nowrap}
+#altLab #actions:empty,#altLab #volExtra:empty{display:none}
+/* Tutulma */
+#altLab #orbit{display:flex;gap:.55em;align-items:center;padding:0;border:0;white-space:nowrap;background:none;font:inherit}
+#altLab #orbit:after{display:none}
+#altLab #distance{padding-left:8px;color:var(--accent);font-variant-numeric:tabular-nums}
+#altLab #rim{color:#98f4e5;border:1px dashed #70b5b9}
+#altLab #observer{color:#c5f4f6}
+#altLab #scale{color:#b3e9ff;border-color:#557e9c}
+#altLab #scale[aria-pressed=true]{background:#8fe2fb;color:#071932}
+#space .scaleNote#scaleNote{top:3%;padding-inline:8px}
+#sky header{justify-content:space-between}
+#sky #filter{margin-left:auto}
+html[data-lesson=tutulma] footer{padding-block:clamp(7px,1.4vh,17px)}
+@media(min-width:1000px) and (max-width:1499px){
+ #altLab[data-activity=tutulma]{gap:5px;padding-inline:1vw}
+ #altLab[data-activity=tutulma] button{padding-inline:8px}
+ #altLab[data-activity=tutulma] .labModes svg{display:none}
+}
+/* Pist */
+html[data-lesson=kuvvet] body{grid-template-rows:auto minmax(0,1fr) auto var(--foot)}
+html[data-lesson=kuvvet] body main{grid-template-rows:minmax(0,1fr)}
+#altLab :is(#timeline,#drawPanel){flex:1 1 240px;min-width:0;margin:0;padding:0;background:none;gap:8px}
+#altLab #drawPanel{flex-basis:355px;gap:14px}
+.drawing #altLab #timeline{display:none}
+#altLab #coast{position:static;max-width:min(233px,100%);white-space:normal;color:#98f4e5;border-color:#5abcaf}
+#altLab #time{margin-inline:5px;min-width:54px}
+#altLab #instructions{font-size:clamp(13px,1.08vw,17px);line-height:1.27}
+#altLab #guessBtns button{font-size:22px;padding:0}
+#altLab #clock{font-size:1.25em}
+@media(max-width:730px){
+ html[data-lesson=kuvvet] body main{grid-template-rows:minmax(240px,1fr) auto}
+ #altLab :is(#timeline,#drawPanel){flex-basis:100%;order:4}
+ #altLab #drawPanel{flex-wrap:wrap;gap:5px}
+}
+@media(max-width:540px){
+ html[data-lesson=kuvvet] body,html[data-lesson=kuvvet] body.drawing{min-height:1040px}
+ #altLab #coast{order:5;width:100%;max-width:none}
+}
+/* Isı */
+html[data-lesson=hal] body{grid-template-rows:auto minmax(350px,1fr) auto auto}
+#desk .kitObject{position:absolute;padding:0;background:none;border:0;display:block;transform:translateX(-50%);transition:left .4s,bottom .4s;touch-action:none;cursor:grab}
+#desk .kitObject *{pointer-events:none;-webkit-user-drag:none}
+#desk .kitObject.carried{z-index:9;cursor:grabbing;transition:none;opacity:.9}
+#altLab .kitTools img{height:32px;width:31px;object-fit:contain;pointer-events:none}
+#altLab .kitTools button[data-kit=probe] img{transform:rotate(22deg)}
+#altLab[data-activity=hal]{justify-content:flex-start}
+#altLab[data-activity=hal] :is(#undo,#reset,#dismiss){font-size:22px;line-height:1}
+#altLab[data-activity=hal] #notebook{width:var(--target);padding:0;overflow:visible}
+#altLab[data-activity=hal] #notebook #count{position:absolute;top:-5px;right:-4px;background:#98f6e0;color:#0a2336;font-size:13px;box-shadow:0 0 0 2px #0d1d32}
+#altLab[data-activity=hal] #toggle[aria-pressed=true]{color:#102139;background:var(--accent)}
+#altLab[data-activity=hal] #measureName{display:none}
+html[data-lesson=hal] main:not(.split) + #altLab .graphTools{display:none}
+@media(max-width:840px){
+ html[data-lesson=hal] body{height:auto;min-height:100dvh;grid-template-rows:auto minmax(405px,1fr) auto auto}
+ html[data-lesson=hal] main.split{min-height:676px}
+ #altLab .kitTools{flex:1 0 100%}
+ #altLab .graphTools{order:3;flex-basis:100%}
+}
+@media(max-width:479px){
+ #altLab .kitTools button{flex-direction:column;gap:2px;flex:1;padding-inline:2px}
+ #altLab .kitTools img{height:27px}
+}
+/* Devreler */
+html[data-lesson=lamba] #wood{grid-template-rows:minmax(0,1fr) auto clamp(104px,16.4vh,195px)}
+.boardName{position:absolute;left:4%;top:3%;line-height:1.2;color:#412f20;font-size:1.35rem;font-weight:600;pointer-events:none}
+.night .boardName{color:white}
+#altLab #switchKey img{width:40px;height:28px;object-fit:contain;pointer-events:none}
+#altLab #connections{width:9.1em}
+#altLab #actions .main{background:#174557;color:#a9f9e9;border:1px solid #48817d}
+#altLab #boardsPick{flex-wrap:nowrap;gap:3px}
+#altLab[data-activity=lamba]{justify-content:flex-start}
+#altLab[data-activity=lamba] :is(button,select){padding-inline:.55em}
+#altLab[data-activity=lamba] .labActions button:not(.results){padding-inline:0}
+html[data-lesson=lamba] #ribbon{min-height:50px;padding-block:6px}
+@media(max-width:960px){
+ html[data-lesson=lamba] #wood{grid-template-rows:minmax(360px,1fr) auto clamp(141px,21vh,214px)}
+ html[data-lesson=lamba] body{min-height:850px;overflow:auto}
+}
+@media(max-width:600px){
+ html[data-lesson=lamba] body{min-height:1030px}
+ #altLab #switchKey img{display:none}
+}
+/* Yoğunluk */
+body.yogunluk.fresh #app header{display:flex;justify-content:space-between;align-items:center;position:absolute;top:7px}
+body.yogunluk.fresh #app header .tools{margin-left:auto}
+#app #altLab .labModes span{display:flex;flex-direction:column;line-height:1.15;gap:2px;text-align:left}
+#app #altLab .labModes small{display:block;font-size:.84em;font-weight:400}
+#app #altLab .labModes button{padding-inline:.58em}
+#app #altLab .labModes button[aria-pressed=true]{color:#102139!important}
+#app #altLab #actions{position:static;width:auto!important;flex:none;margin:0 0 0 auto}
+#app #altLab #actions #release{width:auto;min-width:135px;max-width:none;font-size:inherit;min-height:var(--target);padding:6px 12px;border-radius:13px}
+#app #altLab .amountBox{display:grid;grid-template-columns:auto auto;column-gap:6px;row-gap:2px}
+#app #altLab .amountBox strong{font-size:.93em;line-height:1;color:#bfe6fe;text-align:center}
+#app #altLab #volumeDock1 strong{color:var(--accent)}
+#app #altLab .volume{grid-row:1/3;grid-column:2;position:static;width:auto;display:flex;flex-direction:row;align-items:center;gap:4px}
+#app #altLab .volume output{font-size:1em;width:4.5em;min-width:0;margin:0;text-shadow:none;text-align:center}
+#app #altLab .volume button{padding:0}
+#app #altLab .amountBox>button{font-size:.88em;min-height:32px;padding:2px 6px}
+#app #altLab .amountBox>button svg{display:none}
+#app:not([data-mode="0"]) #altLab #volumeDock1,#app[data-mode="1"] #altLab #volumeDock0,
+#app:not([data-mode="1"]) #altLab #pairDock,#app:not([data-mode="2"]) #altLab #saltDock{display:none}
+#app #altLab .toggle{display:flex;align-items:center;gap:4px;padding:0;border:0;background:none;width:auto;flex:none}
+#app #altLab .toggle button{font:inherit;flex:none;min-width:0;width:auto}
+#app #altLab #pairOptions{display:none!important}
+#app #altLab #pairDock{gap:6px}
+#app #altLab #swap{font-size:.94em}
+#app #altLab #idea{order:4}
+#app #altLab #compareSetting{order:1}
+#app #altLab #swap{order:2}
+#app #altLab .labModes .ico{display:none}
+#app #altLab #pairDock button{padding-inline:.55em}
+#app #altLab #pairDock button .ico{display:none}
+#app #altLab .amountBox>.dark{grid-column:1;grid-row:2}
+#app #altLab #volExtra .ico{display:none}
+@media(min-width:761px){
+ .yogunluk.fresh #app:not([data-mode="1"]) #bench{margin-top:60px;height:calc(100% - 60px)}
+ .yogunluk.fresh #app .unit .liquidHeader{height:16%}
+ .yogunluk.fresh #app .unit .instrument{top:16%;bottom:6%}
+ .yogunluk.fresh #app:not([data-mode="1"]) #station .tank{bottom:6%;height:auto}
+}
+@media(max-width:1239px){
+ #altLab{justify-content:center;gap:6px}
+ #altLab .labActions,#altLab .halRight,#app #altLab #actions{margin-left:0}
+}
+@media(max-width:760px){
+ #altLab{--target:44px;justify-content:center!important;padding:6px;font-size:14px;gap:6px}
+ #altLab .labModes{width:100%;justify-content:center;flex-wrap:nowrap}
+ #altLab .labModes button{padding-inline:5px;font-size:13px;min-width:0;white-space:normal}
+ #altLab .labModes svg{display:none}
+ #altLab #actions{gap:4px}
+ #altLab #actions button{white-space:normal}
+ #altLab :is(.halRight,.kitTools,.labActions){gap:4px}
+ html[data-lesson=tutulma] main{min-height:1050px;height:auto}
+ html[data-lesson=tutulma] .lab{min-height:575px;flex:auto}
+ .yogunluk.fresh #app #scene{padding-top:62px;min-height:530px}
+ .yogunluk.fresh #app{height:auto;min-height:100dvh;overflow:visible}
+ body.yogunluk.fresh{height:auto;overflow:auto}
+ #app #altLab .labModes small{font-size:11px}
+ #app #altLab .labModes button{font-size:13px}
+ #app #altLab .labModes span{text-align:center}
+ #app #altLab .amountBox{grid-template-columns:90px auto}
+ #app #altLab .amountBox>button{min-height:43px;white-space:normal}
+ #app #altLab #pairDock{justify-content:center}
+ #app #altLab #idea{display:inline-flex}
+ #app #pairControl #prompt:not(:empty){display:block!important}
+ #app #altLab #actions #release{font-size:14px}
+}
+/* Accessible controls stay below while physical clips stay draggable. */
+#boards .clip[data-obj]{pointer-events:auto;touch-action:none}
+#boards .piece[data-obj] :is(img,svg,i,strong){pointer-events:none}
+#altLab .labModes button[aria-pressed=true]{color:#102139}
+#altLab .labModes button[aria-pressed=false]{color:#f0f6ff}
+#altLab #actions .primary svg{stroke:currentColor}
+#app #altLab #pairDock #compareSetting[hidden]{display:none!important}
+#app #altLab #pairDock #swap[hidden]{display:none!important}
+@media(min-width:1240px) and (max-width:1510px){
+ #altLab[data-activity=lamba]{gap:5px;padding-inline:1vw;font-size:14px}
+ #altLab[data-activity=lamba] :is(button,select){padding-inline:7px}
+ #altLab[data-activity=lamba] #switchKey img{display:none}
+ #altLab[data-activity=lamba] .labActions{gap:4px}
+ #altLab[data-activity=lamba] #connections{width:8.3em}
+ #altLab[data-activity=lamba] #actions button{padding-inline:7px}
+ #app #altLab{gap:6px;padding-inline:1vw}
+ #app #altLab .amountBox{column-gap:4px}
+}
+html[data-lesson=tutulma] body.building footer #switch{position:static;inset:auto;transform:none;min-width:44px;min-height:44px}
+#space .scaleNote#scaleNote{bottom:auto}
+#app #altLab .amountBox>.dark{min-height:44px}
+#app #altLab .volume button{border-radius:12px}
+#app #altLab .labModes button small{color:inherit}
+@media(max-width:760px){
+ body.yogunluk.fresh #app #blockSettings{display:flex!important;min-height:44px}
+ body.yogunluk.fresh #app:not(.adjusting) #adjust{display:none}
+ body.yogunluk.fresh #app.adjusting #adjust{min-width:0;max-width:100%;width:100%;flex-wrap:wrap}
+ html[data-lesson=tutulma] body.building footer #submit{flex-wrap:wrap;justify-content:center}
+}

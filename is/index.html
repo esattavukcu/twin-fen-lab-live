@@ -1,6 +1,6 @@
 <!doctype html>
-<html lang="tr"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>Yük Hangarı</title>
-<link rel="stylesheet" href="hangar.css?v=88"/><link rel="stylesheet" href="../tahta.css?v=88"><link rel="stylesheet" href="../g44.css"></head>
+<html lang="tr"><head><script src="../rehearsal.js?v=118"></script><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>Yük Hangarı</title>
+<link rel="stylesheet" href="hangar.css?v=88"/><link rel="stylesheet" href="../tahta.css?v=88"><link rel="stylesheet" href="../g44.css?v=118"></head>
 <body data-key="is">
 <header><h1>Yük Hangarı</h1><button id="crane">Tavan vinci</button><button id="winch">Yatay çekiş</button><button id="notes">Defterim <span id="count">0</span></button><button id="undo" aria-label="Son değişikliği geri al">↶</button><button id="reset" aria-label="Başa dön">⟲</button><button id="help" aria-label="Nasıl kullanılır">ⓘ</button></header>
 <main><section>
@@ -35,7 +35,7 @@
 </footer>
 <dialog id="guide"><form method="dialog"><button aria-label="Kapat">×</button></form><h2>Vinç operatörü sensin</h2><p>Teslim noktasını seç. Yükü 1 m kaldır. Önce 2 m yüksekliğe çıkar, sonra sağa taşı. Hedefte sevk fişini aç ve karşılaştırmak için tut. Aynı yükü yeniden seçip 1 m kaldır. Bu kez önce sağa git, sonra 2 m yüksekliğe çıkar. Toplam yol ve vincin yaptığı iş aynı mı? Araya fazladan bir yükselme ve iniş ekle.</p>
 <p>Yükü sürükle veya hedefe dokun. Her seferinde tek yönde ilerlersin. Büyük aralıklar 1 m, küçük adımlar yarım metre. Ok düğmeleriyle de hareket edebilirsin. Yük seçince yeni deneme zeminde başlar.</p>
-<p>Önce yükü sabit tut, sonra kaldır, yatay taşı ve indir. Her adımın sonunda ölçüm al. İnerken vincin kuvveti yukarı, hareket aşağı yönlüdür. Vincin yaptığı iş bu yüzden negatiftir. Sevk fişinden toplamı incele. Sarı ok seçilen kuvveti, turkuaz ok yer değiştirmeyi gösterir. Okların birimleri farklıdır. Birini diğerinin sayısal ölçüsü olarak kullanma.</p>
+<p>Önce yükü sabit tut, sonra kaldır, yatay taşı ve indir. Her adımın sonunda ölçüm al. İnerken vincin kuvveti yukarı, hareket aşağı yönlüdür. Vincin yaptığı iş bu yüzden negatiftir. İndirme adımını sevk fişinde incele. Toplam işi karşılaştır. Sarı ok seçilen kuvveti, turkuaz ok yer değiştirmeyi gösterir. Okların birimleri farklıdır. Birini diğerinin sayısal ölçüsü olarak kullanma.</p>
 <p>Hangi iki farklı yükü hangi yüksekliklere kaldırırsan yapılan iş aynı olur? Bir seferinde yalnızca ağırlığı, diğerinde yalnızca yer değiştirmeyi değiştir. Günlük dilde yorulduğun her durumda yüke fiziksel iş yapmış olur musun?</p>
 <h3>Modelin sınırları</h3>
 <p>Yüklerin kütleleri bu deneye ait örnek değerlerdir. Yer çekimi alan şiddeti yaklaşık 10 N/kg alınır. Her hareketin sabit süratli bölümünü inceliyoruz. Başlama, durma, ipin kütlesi ve salınım hesaba katılmaz. Yatay taşımada hava direnci yoktur.</p>
@@ -43,4 +43,4 @@
 <dialog id="bill"><form method="dialog"><button aria-label="Kapat">×</button></form><h2>Sevk fişi</h2><p id="history"></p><button id="pinBill">Karşılaştırmak için tut</button><p id="heldBill"></p><small>Her hareketi sabit süratle modelliyoruz. Ara değerleri gösterirken yuvarlıyoruz. Hesapta tam değerleri kullanıyoruz.</small></dialog><dialog id="book"><form method="dialog"><button aria-label="Kapat">×</button></form><h2>Hareket defterim</h2><p id="guideBook">İki kaydı seç. İşteki farkı tek bir değişkenle açıklayabilir misin?</p>
 <div id="comparison"></div><input id="note" type="hidden">
 <div class="scroll"><table><thead><tr><th>Seç</th><th>Yük ve hareket</th><th>Kuvvet</th><th>Yer değiştirme</th><th>İş</th><th></th></tr></thead><tbody id="entries"></tbody></table></div>
-<div id="archive"></div></dialog><script src="vinc.js?v=88"></script><script src="hangar.js?v=88"></script><script src="../g44.js" data-sim="is"></script></body></html>
+<div id="archive"></div></dialog><script src="vinc.js?v=88"></script><script src="hangar.js?v=88"></script><script src="../g44.js?v=118" data-sim="is"></script><script src="../rail118.js" data-lab="is"></script></body></html>

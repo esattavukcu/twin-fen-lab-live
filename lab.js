@@ -205,6 +205,7 @@ function unloadFilm(){
  $('captions').hidden=true;$('captions').onclick=null
 }
 function launch(id){
+ if(current!==id)window.twinGuide?.close()
  if(current===id){
   if(id==='akim')$('sim').contentWindow?.openStation?.(location.hash.split('/')[2])
   return
@@ -218,9 +219,14 @@ function launch(id){
   $('playing').textContent=lesson(id).title
   loadFilm(lesson(id));return
  }
- const frame=document.createElement('iframe');frame.id='sim';frame.title=lesson(id).title;frame.allowFullscreen=true;screenView.attach(frame);frame.src=isModel(id)?id+'/index.html?v='+(lesson(id).version||102):gameIds.includes(id)?id+'/index.html?v=98':id==='golge'?'golge/index.html?v=112':id==='mevsim'?'mevsim/index.html?v=112':id==='enerji'?'enerji/index.html?v=112':id==='tutulma'?'tutulma/index.html?v=113':id==='renk'?'renk/index.html?v=112':id==='optik'?'optik/index.html?v=112':id==='isi'?'isi/index.html?v=112':id==='yogunluk'?'yogunluk/index.html?v=113':id==='ay'?'ay/index.html?v=112':id==='ayirac'?'ayirac/index.html?v=112':id==='isin'?'isin/index.html?v=112':id==='kutle'?'kutle/index.html?v=112':id==='buz'?'buz/index.html?v=112':id==='genlesme'?'genlesme/index.html?v=112':id==='sogurma'?'sogurma/index.html?v=112':id==='tepkime'?'tepkime/index.html?v=112':id==='ses'?'ses/index.html?v=112':id==='mercek'?'mercek/index.html?v=112':id==='is'?'is/index.html?v=112':id==='akim'?'akim/index.html?v=112'+(/^#deney\/akim\/(pil|sir|adim|kur)$/.test(location.hash)?'#'+location.hash.split('/')[2]:''):id==='seker'?'seker/index.html?v=112':id==='yansima'?'yansima/index.html?v=112':id==='bezelye'?'bezelye/index.html?v=112':id==='hal'?'hal/index.html?v=113':id==='direnc'?'direnc/index.html?v=112':id==='surtunme'?'surtunme/index.html?v=112':id==='kollar'?'kollar/index.html?v=112':id==='lamba'?'lamba/index.html?v=113':id==='denge'?'denge/index.html?v=112':id==='gol'?'gol/index.html?v=112'+(location.hash.endsWith('/iskele')?'#iskele':''):id==='kuvvet'?'kuvvet/index.html?v=113':id==='stadyum'?'stadyum/index.html?v=112'+(location.hash.endsWith('/serbest')?'#serbest':''):id+'/index.html';$('sim').replaceWith(frame);screenView.fit();($('playerBar').inert?$('barHandle'):$('leave')).focus({preventScroll:true})
+ const frame=document.createElement('iframe');frame.id='sim';frame.title=lesson(id).title;frame.allowFullscreen=true;screenView.attach(frame);
+ if(simulations.some(l=>l.id===id)){
+  frame.addEventListener('load',()=>{if(frame===$('sim')&&current===id)window.twinGuide?.open(id,frame)},{once:true})
+ }
+ frame.src=isModel(id)?id+'/index.html?v='+(lesson(id).version||102):gameIds.includes(id)?id+'/index.html?v=98':id==='golge'?'golge/index.html?v=118':id==='mevsim'?'mevsim/index.html?v=118':id==='enerji'?'enerji/index.html?v=118':id==='tutulma'?'tutulma/ana118.html?v=118':id==='renk'?'renk/index.html?v=118':id==='optik'?'optik/index.html?v=118':id==='isi'?'isi/index.html?v=118':id==='yogunluk'?'yogunluk/ana118.html?v=118':id==='ay'?'ay/index.html?v=118':id==='ayirac'?'ayirac/index.html?v=118':id==='isin'?'isin/index.html?v=118':id==='kutle'?'kutle/index.html?v=118':id==='buz'?'buz/index.html?v=118':id==='genlesme'?'genlesme/index.html?v=118':id==='sogurma'?'sogurma/index.html?v=118':id==='tepkime'?'tepkime/index.html?v=118':id==='ses'?'ses/index.html?v=118':id==='mercek'?'mercek/index.html?v=118':id==='is'?'is/index.html?v=118':id==='akim'?'akim/index.html?v=118'+(/^#deney\/akim\/(pil|sir|adim|kur)$/.test(location.hash)?'#'+location.hash.split('/')[2]:''):id==='seker'?'seker/index.html?v=118':id==='yansima'?'yansima/index.html?v=118':id==='bezelye'?'bezelye/index.html?v=118':id==='hal'?'hal/ana118.html?v=118':id==='direnc'?'direnc/index.html?v=118':id==='surtunme'?'surtunme/index.html?v=118':id==='kollar'?'kollar/index.html?v=118':id==='lamba'?'lamba/ana118.html?v=118':id==='denge'?'denge/index.html?v=118':id==='gol'?'gol/index.html?v=118'+(location.hash.endsWith('/iskele')?'#iskele':''):id==='kuvvet'?'kuvvet/ana118.html?v=118':id==='stadyum'?'stadyum/index.html?v=118'+(location.hash.endsWith('/serbest')?'#serbest':''):id+'/index.html?v=118';$('sim').replaceWith(frame);screenView.fit();($('playerBar').inert?$('barHandle'):$('leave')).focus({preventScroll:true})
 }
 function finish(){
+ window.twinGuide?.close()
  if(!current)return
  unloadFilm();screenView.leave();current='';const blank=document.createElement('span');blank.id='sim';$('sim').replaceWith(blank);$('stage').hidden=true;document.body.classList.remove('live');document.querySelector('main').inert=false;document.querySelector('header').inert=false;scrollTo(0,oldtop)
 }
@@ -261,7 +267,7 @@ const screenView=(()=>{
   if(stage.hidden||!frame||frame.tagName!=='IFRAME')return
   const w=area.clientWidth,h=area.clientHeight
   if(!w||!h)return
-  const minHeight=presenting()?720:672
+  const minHeight=stage.classList.contains('simple')?780:presenting()?720:672
   const scale=w>h?Math.min(1,w/1280,h/minHeight):1
   const width=Math.floor(w/scale+.001),height=Math.floor(h/scale+.001)
   const transform=scale<1?'scale('+scale+')':'none'
@@ -398,4 +404,4 @@ document.addEventListener('click',e=>{
 })
 addEventListener('hashchange',route);route()
 
-window.sadeHost={home:()=>$('leave').click(),plan:()=>$('help').click(),full:()=>$('stageFull').click()}
+window.sadeHost={how:()=>window.twinGuide?.open(current,$('sim')),home:()=>{location.hash='simulasyonlar'},plan:()=>$('help').click(),full:()=>$('stageFull').click()}

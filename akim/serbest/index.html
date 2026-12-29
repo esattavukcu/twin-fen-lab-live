@@ -1,4 +1,4 @@
-<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Ölçü İstasyonu · Devremi kur · Twin Fen Laboratuvarı</title>
+<!doctype html><html lang="tr"><head><script src="../../rehearsal.js?v=118"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Ölçü İstasyonu · Devremi kur · Twin Fen Laboratuvarı</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{height:100%;margin:0;overflow:hidden}body{background:#171816;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;overscroll-behavior:none;user-select:none;-webkit-user-select:none;touch-action:manipulation}button{font:inherit;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:.52em;background:none;color:inherit;border:0;transition:background .15s,box-shadow .15s,transform .12s;white-space:nowrap}button:active{transform:scale(.96)}button:disabled{cursor:default;opacity:.42}button:focus-visible,canvas:focus-visible{outline:3px solid #55e4e2;outline-offset:-3px}svg{display:block;width:1.42em;height:1.42em;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none}#app{width:100vw;height:100%;height:100dvh;display:flex;flex-direction:column;align-items:stretch;justify-content:center;position:relative}
 header{position:relative;z-index:3;min-height:clamp(51px,7.8vh,80px);display:flex;align-items:center;justify-content:space-between;padding:0 1.7vw;background:linear-gradient(#242523,#191b1a);box-shadow:0 3px 16px #29110166;gap:1.5vw;font-size:clamp(14px,1.15vw,22px)}
@@ -164,7 +164,7 @@ nav button:hover{border-color:#87ebde}
 @media(orientation:landscape) and (min-aspect-ratio:7/4){
  #board{width:min(100%, 200vh);max-width:100%;left:50%;transform:translateX(-50%)}
 }
-</style><link rel="stylesheet" href="../../g44.css"></head><body>
+</style><link rel="stylesheet" href="../../g44.css?v=118"></head><body>
 <div id="app">
 <header><nav aria-label="Deney seç"><button data-mode="serbest" aria-pressed="true">Devremi kur</button><button data-mode="pil" aria-pressed="false">Pil deneyi</button><button data-mode="sir" aria-pressed="false">Ampul değiştir</button><button data-mode="kur" aria-pressed="false">Adım adım</button></nav><div class="stat" role="status"><i></i><span id="state">Devre hazırlanıyor</span></div>
 <div class="tools"><button id="saveMeasure" aria-label="Ölçümü kaydet"><svg viewBox="0 0 24 24"><path d="M5 3h14v18l-7-4.5L5 21zM9 9h6M12 6v6"/></svg><span>Ölçümü kaydet</span></button><button id="compareMeasure" aria-label="Karşılaştır"><svg viewBox="0 0 24 24"><path d="M3 20v-8h5v8zM10 20V4h5v16zM17 20V8h5v12z"/></svg><span class="comptxt">Karşılaştır</span><span id="saveCount">0</span></button>
@@ -1136,8 +1136,33 @@ function meter(){
  }
  for(let h of handles){let center=vec(h.tip,391*.35,h.a);art(c,textures['probe'+h.i],center.x,center.y,.35,h.a)}
 }
+let lastCircuit118=''
+function circuit118(){
+ const sig=JSON.stringify([S.closed,S.lamps,S.meter,S.wires])
+ if(lastCircuit118===sig)return
+ lastCircuit118=sig
+ let row=document.getElementById('circuit118')
+ if(!row){row=document.createElement('div');row.id='circuit118';document.querySelector('header').append(row)}
+ row.replaceChildren()
+ function key(text,callback){
+  const b=document.createElement('button');b.type='button';b.textContent=text;b.onclick=callback;row.append(b)
+ }
+ key(S.closed?'Anahtarı aç':'Anahtarı kapat',switchTap)
+ S.lamps.forEach((on,i)=>key((i+1)+'. ampulü '+(on?'çıkar':'tak'),()=>action(()=>{S.lamps[i]=!S.lamps[i]})))
+ if(S.meter){
+  key('Ampul gerilimi',()=>action(()=>resetProbes()))
+  key('Pil gerilimi',()=>action(()=>{S.probes=[{key:'n'},{key:'p'}]}))
+ }
+ if(S.wires.length){
+  const sel=document.createElement('select')
+  sel.setAttribute('aria-label','Sökülecek kablo')
+  S.wires.forEach((ends,i)=>sel.add(new Option((i+1)+'. kablo · '+ends.join(' – '),String(i))))
+  row.append(sel)
+  key('Kabloyu sök',()=>action(()=>{unplug(+sel.value);S.mode='manual'}))
+ }
+}
 function draw(){
- if(!ready)return;layout();
+ if(!ready)return;layout();circuit118();
  effectiveState={...S,wires:S.wires.map((w,i)=>input?.move&&input.type==='clip'&&input.i===i?null:w)};
  sim=solveCircuit(effectiveState);ampLayout();
  c.setTransform(board.width/W,0,0,board.height/H,0,0);c.clearRect(0,0,W,H);
@@ -1372,4 +1397,4 @@ if(window.ResizeObserver)new ResizeObserver(()=>{if(board.clientWidth&&ready)res
 Promise.all([photo,kit,ref,$('background'),$('ampPhoto'),$('clipPhoto')].map(img=>img.decode())).then(()=>{
  photoObjects();tray();home();ready=true;resize();bindAmp();if(window.initJournal)initJournal();hint('İkinci ampulü bağlamak için Seri veya Paralel’i seç.',6500)
 }).catch(err=>{$('state').textContent='Açılamadı';hint('Görseller yüklenemedi. Dosyayı tarayıcıda yeniden aç.');console.error(err)});
-</script><script src="../../g44.js" data-sim="akim/serbest"></script></body></html>
+</script><script src="../../g44.js?v=118" data-sim="akim/serbest"></script><script src="../../rail118.js" data-lab="akim/serbest"></script></body></html>

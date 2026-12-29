@@ -32,43 +32,6 @@ bar.append(full)
 const groups={tutulma:'.modes button',stadyum:'#solo,#duo,#free',gol:'#lab,#view,#pier',is:'#crane,#winch',mercek:'#closeup,#rays',ses:'#test,#design',tepkime:'#beads,#mass',genlesme:'#lab,#train',buz:'#thermal,#pane',golge:'#bench,#front',direnc:'#distance,#thick,#typeOnly,#free,#lost',bezelye:'#color,#shape'}
 const choices=Array.from(bar.querySelectorAll(groups[id]||':scope > nav button'))
 const clean=b=>b.textContent.trim().replace(/\s+/g,' ')
-if(choices.length>1){
- const sel=button('Mode','Bölüm seç','M6 9l6 6 6-6',()=>toggle(!bar.hasAttribute('data-expanded')))
- let label=document.createElement('span');sel.prepend(label);home.after(sel)
- const menu=document.createElement('div');menu.id='g44List';menu.setAttribute('role','group');menu.setAttribute('aria-label','Bölümler');menu.hidden=true
- bar.append(menu)
- const current=()=>choices.find(b=>b.matches('[aria-pressed=true],[aria-selected=true],.active,.current,.selected,.chosen,.on'))||choices.find(b=>!b.hidden)||choices[0]
- function sync(){
-  const t=clean(current());sel.disabled=choices.every(b=>b.hidden||b.disabled)
-  if(label.textContent!==t){label.textContent=t;sel.setAttribute('aria-label',t+' · Bölüm seç')}
- }
- function toggle(on){
-  bar.toggleAttribute('data-expanded',on);sel.setAttribute('aria-expanded',String(on));menu.hidden=!on
-  if(!on)return
-  menu.replaceChildren()
-  for(let b of choices){
-   if(b.hidden||b.style.display==='none'||b.classList.contains('hidden'))continue
-   let item=document.createElement('button');item.type='button';item.textContent=clean(b);item.disabled=b.disabled
-   item.setAttribute('aria-pressed',String(current()===b))
-   item.onclick=()=>{toggle(false);sel.focus();b.click();sync()};menu.append(item)
-  }
-  menu.querySelector('button:not(:disabled)')?.focus({preventScroll:true})
- }
- toggle(false)
- const observer=new MutationObserver(sync)
- for(let b of choices){
-  b.setAttribute('data-original-mode','')
-  observer.observe(b,{attributes:true,childList:true,characterData:true,subtree:true})
- }
- sync()
- if(id==='bezelye'){
-  const tabs=$('#tabs'),refresh=()=>{sel.hidden=tabs.classList.contains('simple')}
-  refresh();new MutationObserver(refresh).observe(tabs,{attributes:true})
- }
- document.addEventListener('pointerdown',e=>{if(!menu.hidden&&!menu.contains(e.target)&&!sel.contains(e.target))toggle(false)},true)
- document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden){toggle(false);sel.focus();e.stopPropagation()}},true)
- menu.addEventListener('focusout',e=>{if(e.relatedTarget&&!menu.contains(e.relatedTarget)&&e.relatedTarget!==sel)toggle(false)})
-}
 const book=bar.querySelector('#book,#log,#notebook,#bookBtn,#notes,#journal,#open')
 if(book){
  book.setAttribute('data-journal','');book.title='Defterim'
@@ -118,55 +81,6 @@ if(phrases[id]){
  new MutationObserver(ms=>{for(let m of ms){if(m.type==='characterData')trim(m.target);else m.addedNodes.forEach(walk)}}).observe(document.body,{childList:true,subtree:true,characterData:true})
 }
 // Instruments appear at the point of use. Keep the original nodes, events and measurements.
-function tuck(parent,selector,title,insertBefore){
- const p=$(parent),buttons=[...document.querySelectorAll(selector)]
- if(!p||!buttons.length)return
- const control=document.createElement('button')
- control.type='button';control.className='gTools'
- function expand(open){
-  control.textContent=title+(open?'  ▴':'  ▾')
-  control.setAttribute('aria-expanded',String(open))
-  for(let b of buttons)b.classList.toggle('gTucked',!open)
- }
- control.onclick=()=>expand(control.getAttribute('aria-expanded')!=='true')
- p.insertBefore(control,insertBefore?$(insertBefore):null)
- p.addEventListener('keydown',e=>{if(e.key==='Escape'){expand(false);control.focus()}})
- expand(false)
-}
-if(id==='genlesme')tuck('aside','#holeQ,#holeGuess','Delik tahmini','#holeQ')
-if(id==='enerji')tuck('.review','.frames','Hareketin evreleri','.frames')
-if(id==='mevsim')tuck('footer','.selects','Düzenek','.selects')
-if(id==='tepkime')tuck('#inventory','#left','Kalan atom çiftleri','#left')
-if(id==='seker')tuck('footer','#same,#predict87','Tahmin ve kopyalama','#predict87')
-if(id==='sogurma')tuck('header','#trade,#challenge','Ek deneyler','#challenge')
-if(id==='ayirac'){
- const work=$('#work'),button=$('#shelfToggle')
- const shelf=document.createElement('button')
- shelf.type='button';shelf.textContent='Örnekler';shelf.title='Örnek rafını aç veya gizle'
- home.after(shelf)
- function update(open){
-  work.classList.remove('collapsed');work.classList.toggle('gShelf',!open)
-  shelf.setAttribute('aria-expanded',String(open))
-  shelf.textContent=open?'Rafı gizle':'Örnekler'
-  button.lastChild.textContent=open?'Rafı gizle':'Şişeler'
- }
- shelf.onclick=()=>update(work.classList.contains('gShelf'))
- button.onclick=shelf.onclick
- choices.forEach(b=>b.addEventListener('click',()=>update(true)))
- update(false)
-}
-if(id==='mevsim'){
- const toggle=$('footer .gTools')
- function dims(){
-  if(toggle.getAttribute('aria-expanded')==='false')toggle.textContent='Çubuk '+$('#pole').selectedOptions[0].text+'  ·  Eğim '+$('#tilt').selectedOptions[0].text+'  ▾'
-  else toggle.textContent='Kapat  ▴'
- }
- toggle.addEventListener('click',dims)
- $('footer').addEventListener('change',dims)
- $('footer').addEventListener('keydown',dims)
- $('#reset').addEventListener('click',dims)
- dims()
-}
 const primaries={
  renk:'#lamp1',tutulma:'#move',kuvvet:'#morea',stadyum:'#run',gol:'#play',enerji:'#go',mevsim:'#calendar',golge:'#object',denge:'#read',lamba:'[aria-label="Bir pil ekle"]',kollar:'#hint',surtunme:'#go',direnc:'#rightclip',hal:'#go',bezelye:'#pod',yansima:'#angle',seker:'#run',akim:'#lever',is:'#shortLift',mercek:'#mark',ses:'#compare',tepkime:'#action',sogurma:'#play',genlesme:'#run',buz:'#run',kutle:'#w0',isin:'#show',ayirac:'#tools button'
 }
@@ -179,30 +93,5 @@ function cue(){
 }
 if(document.readyState==='complete')cue();else window.addEventListener('load',cue,{once:true})
 
-// Draw one uninterrupted backdrop behind the top controls without moving instruments.
-const scene=({kuvvet:'.scene',stadyum:'#sprint',gol:'#bench',enerji:'main',mevsim:'main',golge:'main',denge:'main',surtunme:'#park',direnc:'main',hal:'#desk',bezelye:'main',yansima:'#stage',seker:'#glass',akim:'#learn',is:'main section',ses:'main section',sogurma:'#greenhouse',genlesme:'#table',kutle:'main',ayirac:'#work'})[id]
-if(scene&&$(scene)){
- const el=$(scene)
- 
- function paint(){
-  let h=el.offsetHeight,w=el.offsetWidth,top=bar.offsetHeight
-  if(!w||!h||innerWidth<1000||innerHeight<630)return
-  const bg=getComputedStyle(el).backgroundImage
-  if(!bg.includes('url('))return
-  const file=bg.match(/url\(["']?([^"')]+)["']?\)/)?.[1]
-  if(!file)return
-  bar.style.setProperty('--photo','url("'+file+'")')
-  bar.style.setProperty('--paintH',(h+top)+'px')
-  bar.style.setProperty('--paintW',w+'px')
-  bar.style.setProperty('--paintX',(el.getBoundingClientRect().x-bar.getBoundingClientRect().x)+'px')
-  bar.classList.add('continuous')
-  el.style.backgroundSize='100% '+(h+top)+'px'
-  el.style.backgroundPosition='center -'+top+'px'
- }
- const ro=new ResizeObserver(paint);ro.observe(el);ro.observe(bar)
- if(id==='kutle')new MutationObserver(paint).observe(el,{attributeFilter:['data-place']})
- paint()
-}
 
-window.dispatchEvent(new Event('resize'))
 })()

@@ -291,7 +291,7 @@
    $('compare').hidden=page!=='sir'
    const slug={pil:'pil',sir:'sir',kur:'adim',serbest:'kur'}[page]
    try{
-    if(parent!==window && /^#deney\/akim(?:\/|$)/.test(parent.location.hash)){
+    if(window.name!=="twin-demo-118" && parent!==window && /^#deney\/akim(?:\/|$)/.test(parent.location.hash)){
      const url=page==='pil'?'#deney/akim':'#deney/akim/'+slug
      if(parent.location.hash!==url)parent.history.replaceState(parent.history.state,'',url)
     }
@@ -299,7 +299,7 @@
    if(page==='serbest'){
      stopPick()
      const desk=$('workbench')
-     if(!desk.hasAttribute('src'))desk.src='serbest/index.html?v=112'
+     if(!desk.hasAttribute('src'))desk.src='serbest/index.html?v=118'
      else desk.contentWindow.dispatchEvent(new Event('station-visible'))
      return
    }
