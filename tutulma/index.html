@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="tr"><head>
+<html data-lesson="tutulma" lang="tr"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tutulma Atölyesi · Twin</title>
 <link rel="stylesheet" href="lab.css?v=88">
-<script defer src="geometry.js?v=88"></script><script defer src="camera.js?v=88"></script><script defer src="scene.js?v=88"></script><script defer src="lab.js?v=88"></script><link rel="stylesheet" href="../tahta.css?v=88"><link rel="stylesheet" href="../g44.css"></head>
+<script defer src="geometry.js?v=88"></script><script defer src="camera.js?v=88"></script><script defer src="scene.js?v=88"></script><script defer src="lab.js?v=113"></script><link rel="stylesheet" href="../tahta.css?v=88"><link rel="stylesheet" href="../ders113.css"></head>
 <body>
 <svg aria-hidden="true" width="0" height="0" style="position:absolute">
 <defs>
@@ -18,14 +18,7 @@
 <symbol id="target" viewBox="0 0 24 24"><path d="M2 12h20M9 5l3 3 3-3m-6 14 3-3 3 3"/></symbol>
 </defs></svg>
 <main>
-<nav><div class="modes" aria-label="Çalışma alanı">
-<button id="observe"><svg><use href="#eye"/></svg>Gözlem</button>
-<button id="model"><svg><use href="#cube"/></svg>Model kur</button></div>
-<div class="actions"><button id="ruler" aria-label="Ölçüler" title="Çapları ve uzaklıkları karşılaştır"><svg viewBox="0 0 24 24"><path d="M2 7h20v10H2zM6 7v5m4-5v3m4-3v5m4-5v3"/></svg><span>Ölçüler</span></button>
-<button id="notebook" aria-label="Defterim"><svg><use href="#book"/></svg><span>Defterim</span><b id="count">0</b></button>
-<button id="again" aria-label="Düzeneği sıfırla" title="Düzeneği sıfırla"><svg><use href="#reset"/></svg></button>
-<button id="about" aria-label="Model hakkında" title="Model hakkında"><svg><use href="#info"/></svg></button></div>
-</nav>
+<nav id="labBar" aria-label="Deney araçları"><button id="labHome" type="button" aria-label="Deneyler sayfasına dön" title="Deneylere dön"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg><span>Deneyler</span></button><div class="labCenter"><div class="labModes" role="group" aria-label="Deney seçenekleri"><button id="observe"><svg><use href="#eye"/></svg>Gözlem</button><button id="model"><svg><use href="#cube"/></svg>Model kur</button><button id="ruler" aria-label="Ölçüler" title="Çapları ve uzaklıkları karşılaştır"><svg viewBox="0 0 24 24"><path d="M2 7h20v10H2zM6 7v5m4-5v3m4-3v5m4-5v3"/></svg><span>Ölçüler</span></button></div><div class="labActions"><button type="button" id="notebook" class="results" title="Gözlemler"><span>Gözlemler</span><b id="count">0</b></button><button id="again" aria-label="Düzeneği sıfırla" title="Düzeneği sıfırla"><svg><use href="#reset"/></svg></button></div></div><div class="labTools"><button id="labFull" type="button" aria-label="Tam ekran" title="Tam ekran"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5"/></svg></button><button type="button" id="labSound" title="Sesi aç" aria-label="Sesi aç" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 9l6 6m0-6-6 6"/></svg></button></div><button hidden id="about" aria-label="Model hakkında" title="Model hakkında"><svg><use href="#info"/></svg></button></nav>
 <section class="lab">
 <div id="space">
 <canvas id="system" aria-label="Güneş, Dünya ve Ay’ın yandan görünümü"></canvas>
@@ -75,4 +68,4 @@
 <p>Defter bu sekmede tutulur. Ders bitince Defterim’den kayıtları temizleyebilirsin.</p>
 <p>Kaynaklar · <a href="https://tymm.meb.gov.tr/fen-bilimleri-dersi/unite/409" target="_blank" rel="noopener">MEB · Fen Bilimleri</a> · <a href="https://science.nasa.gov/eclipses/geometry/" target="_blank" rel="noopener">NASA · Tutulmaların geometrisi</a> · <a href="https://science.nasa.gov/eclipses/types/" target="_blank" rel="noopener">Güneş tutulmaları</a> · <a href="https://science.nasa.gov/moon/eclipses/" target="_blank" rel="noopener">Ay tutulmaları</a></p>
 </template>
-<script src="../g44.js" data-sim="tutulma"></script></body></html>
+<script defer src="../ders113.js"></script></body></html>

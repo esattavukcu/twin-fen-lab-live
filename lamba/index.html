@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="tr"><head>
+<html data-lesson="lamba" lang="tr"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Parlaklık Masası</title>
 <link rel="preload" href="masa.webp" as="image"><link rel="preload" href="takili.webp" as="image">
 <link rel="stylesheet" href="masa.css?v=88">
-<style>#panel.book87{width:min(53vw,820px);margin:auto 1vw auto auto}#panel table{width:100%;text-align:center;border-collapse:collapse}#panel td{padding:.3em;border-bottom:1px solid #ffffff35}#panel .chosen87{background:#12675e}#panel.book87::backdrop{background:#06172a33}#panel.book87 button{min-height:44px}#panel td button{margin:.2em}#panel tr{cursor:pointer}@media(max-width:940px){#panel.book87{width:94vw}}</style><link rel="stylesheet" href="../g44.css"></head>
+<style>#panel.book87{width:min(53vw,820px);margin:auto 1vw auto auto}#panel table{width:100%;text-align:center;border-collapse:collapse}#panel td{padding:.3em;border-bottom:1px solid #ffffff35}#panel .chosen87{background:#12675e}#panel.book87::backdrop{background:#06172a33}#panel.book87 button{min-height:44px}#panel td button{margin:.2em}#panel tr{cursor:pointer}@media(max-width:940px){#panel.book87{width:94vw}}</style><link rel="stylesheet" href="../ders113.css"></head>
 <body>
 <svg aria-hidden="true" class="defs" width="0" height="0"><defs>
 <symbol id="lamp" viewBox="0 0 32 32"><path d="M12 23c0-5-5-5-5-11a9 9 0 0 1 18 0c0 6-5 7-5 11zm0 4h8m-6 3h4"/><path d="M16 22v-8l-3-3m3 3 3-3" stroke="#ffdb80"/><path d="M3 7 1 6m2 8-2 1m28-8 2-1m-2 8 2 1" stroke="#ffdb80"/></symbol>
@@ -23,19 +23,7 @@
 <symbol id="minus" viewBox="0 0 24 24"><path d="M4 12h16"/></symbol>
 <symbol id="equal" viewBox="0 0 24 24"><path d="M2 12h20m-7-7 7 7-7 7"/></symbol>
 </defs></svg>
-<header><h1><svg><use href="#lamp"/></svg>Parlaklık Masası</h1>
-<nav aria-label="Deney seç">
-<button data-mode="solo" aria-pressed="true">Deney masası</button>
-<button data-mode="duo" aria-pressed="false">Yan yana</button>
-<button data-mode="secret" aria-pressed="false">Gizemli kutu</button>
-</nav>
-<div class="tools">
-<button id="notes" aria-label="Defterim" title="Defterim"><svg><use href="#book"/></svg><span>Defterim</span><b id="count">0</b></button>
-<button id="back" aria-label="Geri al" title="Geri al"><svg><use href="#undo"/></svg></button>
-<button id="again" aria-label="Baştan başla" title="Baştan başla"><svg><use href="#reset"/></svg></button>
-<button id="speaker" aria-pressed="true" aria-label="Sesi kapat"><svg><use href="#audio"/></svg></button>
-<button id="guide" aria-label="Nasıl oynanır?" title="Nasıl oynanır?"><svg><use href="#help"/></svg></button>
-</div></header>
+<header id="labBar" aria-label="Deney araçları"><button id="labHome" type="button" aria-label="Deneyler sayfasına dön" title="Deneylere dön"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg><span>Deneyler</span></button><div class="labCenter"><nav class="labModes" role="group" aria-label="Deney seçenekleri"><button data-mode="solo" aria-pressed="true">Deney masası</button><button data-mode="duo" aria-pressed="false">Yan yana</button><button data-mode="secret" aria-pressed="false">Gizemli kutu</button></nav><div class="labActions"><button type="button" id="notes" class="results" title="Sonuçlar"><span>Sonuçlar</span><b id="count">0</b></button><button id="back" aria-label="Geri al" title="Geri al"><svg><use href="#undo"/></svg></button><button id="again" aria-label="Baştan başla" title="Baştan başla"><svg><use href="#reset"/></svg></button></div></div><div class="labTools"><button id="labFull" type="button" aria-label="Tam ekran" title="Tam ekran"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5"/></svg></button><button id="speaker" aria-pressed="true" aria-label="Sesi kapat"><svg><use href="#audio"/></svg></button></div><button hidden id="guide" aria-label="Nasıl oynanır?" title="Nasıl oynanır?"><svg><use href="#help"/></svg></button></header>
 <main id="wood">
 <section id="workspace">
 <div id="ribbon">
@@ -65,5 +53,5 @@
 <div id="toast" hidden role="status"></div>
 </main>
 <dialog id="panel" aria-labelledby="title"><div class="panel-head"><h2 id="title"></h2><button id="exit" aria-label="Kapat"><svg><use href="#close"/></svg></button></div><div id="inside"></div></dialog>
-<script src="model.js?v=88"></script><script src="ses.js?v=88"></script><script src="sahne.js?v=88"></script><script src="deney.js?v=88"></script>
-<script src="../g44.js" data-sim="lamba"></script></body></html>
+<script src="model.js?v=88"></script><script src="ses.js?v=88"></script><script src="sahne.js?v=88"></script><script src="deney.js?v=113"></script>
+<script defer src="../ders113.js"></script></body></html>

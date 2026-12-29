@@ -128,7 +128,7 @@ $('again').onclick=()=>{
   if(building())s.draft=Masa.make()
   else{s.puzzle[1]=Masa.make();s.phase='hidden';s.pick=1;s.attempt='';if(!Masa.complete(s.puzzle[0]))s.puzzle[0]=Masa.make(2,1)}
  }else{const mode=s.mode;s=initial();s.mode=mode;s.pick=isDual()?1:0}
- meter=false;night=false;Ses.play('lift');render();toast('Düzenek sıfırlandı. Defterin duruyor.')
+ meter=false;night=false;Ses.play('lift');render();toast('Düzenek sıfırlandı. Ölçümlerin duruyor.')
 }
 boards.forEach((el,i)=>el.onclick=e=>{const k=e.target.closest('[data-obj]')?.dataset.obj;if(k)operate(i,k);else if(!(hidden()&&!i)&&s.pick!==i){s.pick=i;render()}})
 let drag=null, skip=false
@@ -239,14 +239,14 @@ function record(){
  if(building()||hidden())return toast('Önce kutuyu açıp karşılaştır.')
  if(!pair().slice(0,isDual()?2:1).every(Masa.complete))return toast('Önce devreyi tamamla.')
  notes.unshift({st:Masa.clone(s)});Ses.play('save');render()
- toast(store()?'Defterine eklendi.':'Yalnız bu oturumda kaydedildi.')
+ toast(store()?'Sonuçlara eklendi.':'Yalnız bu oturumda kaydedildi.')
 }
 function notebook(){
  const lines=notes.map(({st},i)=>{
    const pair=st.mode==='secret'?st.puzzle:st.pair
    return pair.slice(0,st.mode==='solo'?1:2).map((d,j)=>'<tr><td>'+ (notes.length-i)+(st.mode==='solo'?'':j?' B':' A')+'</td><td>'+d.n+'</td><td>'+d.lamps.length+'</td><td>'+Masa.signal(d).toFixed(2).replace('.',',')+'</td><td>'+(!j?action('load'+i,'Getir')+action('del'+i,'Sil'):'')+'</td></tr>').join('')+planResult(st,pair)
  }).join('')
- dialog('Defterim',lines?'<table><tr><th>Deney</th><th>Pil</th><th>Ampul</th><th>Parlaklık puanı</th><th></th></tr>'+lines+'</table>'+action('clear87','Defteri temizle'):'Bir devre kur ve Kaydet düğmesine dokun.')
+ dialog('Sonuçlar',lines?'<table><tr><th>Deney</th><th>Pil</th><th>Ampul</th><th>Parlaklık puanı</th><th></th></tr>'+lines+'</table>'+action('clear87','Kayıtları temizle'):'Bir devre kur ve Kaydet düğmesine dokun.')
  panel.classList.add('book87')
  inside.querySelectorAll('tr').forEach(row=>row.onclick=e=>{if(e.target.tagName==='TD')row.classList.toggle('chosen87')})
 }
@@ -254,7 +254,7 @@ panel.addEventListener('close',()=>panel.classList.remove('book87'))
 $('record').onclick=record;$('notes').onclick=notebook
 $('guide').onclick=()=>dialog('Parlaklık Masası',`<h3>Bir ampulü daha parlak yapabilir misin?</h3><p>Pili alttan yuvaya sürükle ya da + düğmesine dokun. Sonra yalnız ampul sayısını değiştir. Her defasında tek bir ampule bak.</p>
  <h3>Parçalar senin elinde</h3><p>Anahtara dokun. Bir kıskacı çıkarıp geri tak. Parçaları tutup kaydır. Ampule dokunursan boş duy kalır ve devre açılır. Boş duya dokunarak ampulü takabilirsin. Ampulün yanındaki − ise son duyu kaldırır ve kabloyu birleştirir.</p>
- <h3>Yan yana dene</h3><p>A ve B’den birine dokun. Alttaki düğmeler seçtiğin devreyi değiştirir. A’yı B’ye kopyala, yalnız bir sayıyı değiştir. Tahminini ve gözlemini defterine ekle.</p>
+ <h3>Yan yana dene</h3><p>A ve B’den birine dokun. Alttaki düğmeler seçtiğin devreyi değiştirir. A’yı B’ye kopyala, yalnız bir sayıyı değiştir. Tahminini ve gözlemini kaydet.</p>
  <h3>Gizemli kutu</h3><p>Kutuda piller ve varsa diğer ampuller saklı. Görünen ampul de sayıya dahil. A’daki ışığı B’de yakala. Kutu hazırla ile kendi devreni gizleyip sırayı sınıfa göster.</p>
  <h3>Işıkölçer ne gösterir?</h3><p>Bir pil ve bir ampulle puan 1,00. Puan, bu modelde bir ampulün aldığı gücü karşılaştırır. Gerçek bir lüks ölçümü yapmaz. Loş ortam yalnızca arka planı karartır.</p>
  <p class="soft">Piller özdeş ve aynı yönde seri bağlıdır. Özdeş, sabit dirençli ampuller tek yoldadır. Gerçekte tel ısındıkça direnç değişebilir, ampul bozulabilir ve piller tükenebilir. Bu etkiler modele dahil edilmedi.</p>${action('close','Masaya dön','main')}`)
@@ -263,7 +263,7 @@ document.addEventListener('click',e=>{
  if(!k||k.startsWith('guess'))return
  if(k==='close')return panel.close()
  if(k==='plan')return prediction()
- if(k==='clear87')return dialog('Defter temizlensin mi?',action('keep87','Vazgeç')+action('remove87','Defteri temizle','main'))
+ if(k==='clear87')return dialog('Kayıtlar temizlensin mi?',action('keep87','Vazgeç')+action('remove87','Kayıtları temizle','main'))
  if(k==='keep87')return notebook()
  if(k==='remove87'){notes=[];store();panel.close();render();return}
  if(k==='copy'){commit();s.pair[1]=Masa.clone(s.pair[0]);s.pick=1;render();Ses.play('clip');return}

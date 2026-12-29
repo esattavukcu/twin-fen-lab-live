@@ -1,17 +1,13 @@
 <!doctype html>
-<html lang="tr">
+<html data-lesson="hal" lang="tr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Isı Eğrileri</title>
 <link rel="stylesheet" href="olcum.css?v=88">
-<link rel="stylesheet" href="../tahta.css?v=88"><link rel="stylesheet" href="../g44.css"></head>
+<link rel="stylesheet" href="../tahta.css?v=88"><link rel="stylesheet" href="../ders113.css"></head>
 <body data-key="hal">
-<header><h1><svg viewBox="0 0 24 24"><path d="M3 3v18h18M4 18l4-6h5l4-6h5"/></svg> Isı Eğrileri</h1>
-<nav><button id="water">Saf su</button><button id="eth">Etanol</button></nav>
-<button id="toggle" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 3v18h18M4 18l4-6h5l4-6h5"/></svg>Grafik</button><button id="notebook"><svg viewBox="0 0 24 24"><path d="M12 6Q7 2 2 5v15q5-3 10 0 5-3 10 0V5q-5-2-10 1v14"/></svg><span>Defterim</span><b id="count">0</b></button>
-<button id="undo" aria-label="Geri al" title="Geri al">↶</button><button id="reset" aria-label="Yeni numune ile başla" title="Yeni numune">↻</button><button id="help" aria-label="Deney rehberi">?</button>
-</header>
+<header id="labBar" aria-label="Deney araçları"><button id="labHome" type="button" aria-label="Deneyler sayfasına dön" title="Deneylere dön"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg><span>Deneyler</span></button><div class="labCenter"><div class="labModes" role="group" aria-label="Deney seçenekleri"><button id="toggle" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 3v18h18M4 18l4-6h5l4-6h5"/></svg>Grafik</button></div><div class="labActions"><button type="button" id="notebook" class="results" title="Ölçümler"><span>Ölçümler</span><b id="count">0</b></button><button id="undo" aria-label="Geri al" title="Geri al">↶</button><button id="reset" aria-label="Yeni numune ile başla" title="Yeni numune">↻</button></div></div><div class="labTools"><button id="labFull" type="button" aria-label="Tam ekran" title="Tam ekran"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5"/></svg></button><button type="button" id="labSound" title="Sesi aç" aria-label="Sesi aç" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 9l6 6m0-6-6 6"/></svg></button></div><button hidden id="help" aria-label="Deney rehberi">?</button></header>
 <main>
 <section id="desk" aria-label="Sanal numune hücresi">
 <div class="label" id="material"></div>
@@ -31,7 +27,7 @@
 <div class="caption"><span>Eğriyi kaydırarak incele</span><span>Zaman (s)</span></div>
 </section>
 </main>
-<footer>
+<footer><nav aria-label="Madde seç"><button id="water">Saf su</button><button id="eth">Etanol</button></nav>
 <label>Kütle<select id="mass"><option value="50">50 g</option><option value="100" selected>100 g</option><option value="150">150 g</option><option value="200">200 g</option></select></label>
 <label>Güç<select id="rate"><option value="100">100 W</option><option value="200">200 W</option><option value="300" selected>300 W</option><option value="400">400 W</option><option value="500">500 W</option></select></label>
 <div class="group"><button id="heat">Isıt</button><button id="cool">Soğut</button></div>
@@ -61,5 +57,5 @@
 <label>Gözlemim ve yorumum<textarea id="reason" maxlength="540" rows="3" placeholder="İki ölçümüm neyi gösteriyor? Maddeyi değiştirince hangi farkı gördüm?"></textarea></label>
 <button id="save">Raporuma ekle</button><p id="storage"></p><div id="comments"></div>
 </section></dialog>
-<script src="enerji.js?v=88"></script><script src="tezgah.js?v=88"></script><script src="egri.js?v=88"></script>
-<dialog id="timing"><form method="dialog"><button>Kapat</button></form><h2>İki zaman işareti</h2><p id="frozen"></p><button id="pin">Bu anı tut</button><p id="baseline"></p><p id="expected"></p></dialog><script src="../g44.js" data-sim="hal"></script></body></html>
+<script src="enerji.js?v=88"></script><script src="tezgah.js?v=88"></script><script src="egri.js?v=113"></script>
+<dialog id="timing"><form method="dialog"><button>Kapat</button></form><h2>İki zaman işareti</h2><p id="frozen"></p><button id="pin">Bu anı tut</button><p id="baseline"></p><p id="expected"></p></dialog><script defer src="../ders113.js"></script></body></html>

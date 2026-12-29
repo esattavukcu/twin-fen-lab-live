@@ -230,7 +230,7 @@ $('save').onclick=()=>{
  comments.unshift(selection.map(i=>'#'+(rows.length-i)+' · '+describe(rows[i])).join('\n')+'\n'+v)
  $('reason').value='';persistNote();list();$('comments').scrollIntoView({block:'nearest'})
 }
-function panel(help){pause();$('heading').textContent=help?'Isı Eğrileri':'Deney defterim';$('guide').hidden=!help;$('book').hidden=help;if(!help)list();$('panel').showModal();$('panel').scrollTop=0}
+function panel(help){pause();$('heading').textContent=help?'Isı Eğrileri':'Ölçümler';$('guide').hidden=!help;$('book').hidden=help;if(!help)list();$('panel').showModal();$('panel').scrollTop=0}
 $('close').onclick=$('back').onclick=()=>$('panel').close()
 $('help').onclick=()=>panel(true);$('notebook').onclick=()=>panel(false)
 setKit(false,false)

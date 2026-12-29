@@ -1,0 +1,86 @@
+/* Öğretmen görünümü. Sahnedeki ölçü ve sürükleme koordinatları değişmez. */
+html[data-lesson] #labBar{
+  --glass:rgba(8,24,44,.87);--gold:#ffdb8c;
+  --button:clamp(46px,6.2vh,60px);
+  position:relative;isolation:isolate;z-index:7;display:grid;
+  grid-template-columns:1fr auto 1fr;grid-template-rows:auto;
+  width:100%;margin:0;min-height:0;height:auto;align-items:center;
+  gap:8px;padding:8px clamp(10px,1.6vw,32px);
+  background:transparent;border:0;box-shadow:none;flex:none;
+  font-size:clamp(14px,1.12vw,20px);color:#fff
+}
+#labBar:before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:var(--surface,#071120);background-size:var(--surface-size,cover);background-position:var(--surface-pos,center top)}
+html[data-lesson] #labBar :is(.labCenter,.labModes,.labTools,.labActions){
+ display:flex;align-items:center;justify-content:center;gap:6px;padding:0;
+ height:auto;min-height:0;margin:0;border:0;background:none;grid-column:auto;grid-row:auto
+}
+html[data-lesson] #labBar .labCenter{gap:clamp(8px,1.2vw,20px)}
+html[data-lesson] #labBar .labTools{justify-self:end}
+html[data-lesson] #labBar .labModes{gap:3px;border:1px solid #e3f2ff36;border-radius:17px;background:var(--glass);padding:3px}
+html[data-lesson] #labBar button:not([hidden]){
+ box-sizing:border-box;display:flex;align-items:center;justify-content:center;
+ padding:0 .88em;gap:.46em;margin:0;border-radius:14px;border:1px solid #edf7ff40;
+ min-height:var(--button);height:auto;color:#f6f8ff;font:inherit;font-weight:600;
+ line-height:1.16;white-space:nowrap;background:var(--glass);box-shadow:0 3px 12px #06132320
+}
+html[data-lesson] #labBar [hidden]{display:none!important}
+html[data-lesson] #labBar #labHome{justify-self:start}
+html[data-lesson] #labBar .labModes button:not([hidden]){background:none;border:0;box-shadow:none;border-radius:13px}
+html[data-lesson] #labBar button:not([hidden]):hover{background:#264260}
+html[data-lesson] #labBar button:focus-visible{outline:3px solid #8cf4ef;outline-offset:1px}
+html[data-lesson] #labBar .labModes button[aria-pressed=true]{background:var(--gold);color:#112336}
+#labBar .labModes button:after{display:none}
+html[data-lesson] #labBar :is(.labTools,.labActions) button:not(.results){min-width:var(--button);width:var(--button);padding:0}
+html[data-lesson] #labBar svg{display:block;width:1.43em;height:1.43em;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;flex:none}
+html[data-lesson] #labBar .labTools [aria-pressed=true]{color:#95f5d9}
+#labBar .results #count{min-width:1.45em;padding:2px;border-radius:1em;line-height:1.28;color:#a2f8e6;background:#275165;font-size:.88em}
+html[data-lesson] #labBar .results span,#labBar #garage span,#labBar #ruler span{display:inline}
+html[data-lesson] #labBar :is(#undo,#reset):not(:has(svg)){font-size:23px}
+html[data-lesson=kuvvet] body{grid-template-rows:auto minmax(0,1fr) var(--foot)}
+html[data-lesson=kuvvet] #labBar{--surface:#94bfdc}
+html[data-lesson=kuvvet] #garageIcon{height:auto;max-width:58px}
+html[data-lesson=lamba] #labBar{--surface:#95704f}
+html[data-lesson=lamba] .night #labBar:before{filter:brightness(.44) saturate(.63)}
+html[data-lesson=hal] #labBar{--surface:#445663}
+html[data-lesson=hal] footer{gap:clamp(5px,.66vw,14px);flex-wrap:wrap;padding:9px 1vw}
+html[data-lesson=hal] footer :is(nav,.actions,.group,label){flex:none}
+html[data-lesson=hal] footer nav{gap:5px}
+html[data-lesson=hal] footer nav button[aria-pressed=true]{background:#ffdb8c;color:#16253b}
+html[data-lesson=hal] footer button{white-space:nowrap;min-height:48px;padding:.52em .68em}
+html[data-lesson=hal] footer #go{min-width:7em}
+@media(max-width:1480px){
+ html[data-lesson=hal] footer{font-size:clamp(14px,1.1vw,16px)}
+ html[data-lesson=hal] footer label{flex-direction:column;gap:2px}
+}
+@media(max-width:1030px){
+ html[data-lesson] #labBar{--button:44px;gap:6px;padding:6px 9px}
+ html[data-lesson] #labBar button:not([hidden]){padding:0 .62em}
+ html[data-lesson] #labBar :is(.labTools,.labActions){gap:4px}
+ html[data-lesson] #labBar #labHome span{display:none}
+ html[data-lesson] #labBar #labHome{width:var(--button);padding:0}
+ html[data-lesson=hal] footer label{flex-direction:row}
+}
+@media(max-width:910px){
+ html[data-lesson] #labBar{grid-template-columns:auto 1fr auto}
+ html[data-lesson] #labBar .labModes svg{display:none}
+ html[data-lesson] #labBar .results #count{display:none}
+}
+@media(max-width:785px){
+ html[data-lesson] #labBar{grid-template-columns:auto 1fr auto;row-gap:5px}
+ html[data-lesson] #labBar .labCenter{display:contents}
+ html[data-lesson] #labBar .labModes{grid-row:2;grid-column:1/-1;justify-self:center;max-width:100%}
+ html[data-lesson] #labBar .labActions{grid-column:2;grid-row:1}
+ html[data-lesson] #labBar .labTools{grid-column:3;grid-row:1}
+ html[data-lesson] #labBar button:not([hidden]){padding:0 .6em;font-size:14px}
+ html[data-lesson=kuvvet] body,html[data-lesson=lamba] body,html[data-lesson=tutulma] main{min-height:740px}
+ html[data-lesson=lamba] body,html[data-lesson=tutulma] body{overflow:auto}
+}
+@media(max-width:450px){
+ html[data-lesson] #labBar{gap:4px;padding:5px;--button:40px}
+ html[data-lesson] #labBar button:not([hidden]){font-size:13px;padding:0 6px}
+ html[data-lesson] #labBar #garageIcon{display:none}
+ html[data-lesson] #labBar .labModes{gap:2px}
+}
+#labBar:before{background-repeat:no-repeat}
+html[data-lesson=lamba] #wood:before{top:calc(0px - var(--bar-height,0px))}
+html[data-lesson=lamba] #labBar:before{filter:saturate(.87) brightness(1.03)}

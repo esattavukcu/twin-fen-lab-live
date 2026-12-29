@@ -117,7 +117,7 @@ function update(){
  $('save').querySelector('span').textContent=building?(s.test?'Modeli incele':'Modeli sına'):'Gözlemi kaydet'
  $('save').querySelector('use').setAttribute('href','#'+(building?(s.test?'book':'eye'):'plus'))
  $('hint').innerHTML=blank?'<b>'+(focusSlot+1)+'. konuma</b> alttan bir cisim seç.':
-   building?(s.test?'Sonucu defterindeki gözlemlerle karşılaştır.':'<b>Ay’ı sürükle</b> veya cisimlerin yerini değiştir.'):
+   building?(s.test?'Sonucu önceki gözlemlerinle karşılaştır.':'<b>Ay’ı sürükle</b> veya cisimlerin yerini değiştir.'):
    !chosen?'<b>Ay’ı yukarı veya aşağı sürükle.</b> Gölgeyi izle.':
    !g.far&&s.y===0&&s.site?'<b>Hiza aynı kaldı.</b> Merkeze dönersen ne görürsün?':!g.far&&s.y===0?'<b>Gözlemi kaydet.</b> Sonra Ay’ı en üste kaydır.':g.kind==='total'?'Ay’ı biraz kaydır. <b>Ne değişiyor?</b>':g.kind==='miss'?'<b>Hizala</b> düğmesine bas. Görüntü nasıl değişti?':'<b>Ay’ı sürükle.</b> Gölgeyi izle.'
  scaleStatus(s,blank,trial)
@@ -169,11 +169,11 @@ function save(){
      else arr.push(item)
    }
    s.test=true;showShadow=true;persist();update()
-   notify(arr.length===1?'İlk modelin defterde.':'Güncel modelin defterde.')
+   notify(arr.length===1?'İlk modelin kaydedildi.':'Güncel modelin kaydedildi.')
  }else{
-   if(books.obs.length&&!books.models.some(a=>a[0]?.after===books.obs.length)&&books.obs.slice(-1).some(o=>o.far===s.far&&o.y===s.y&&o.index===s.index&&(o.site||0)===item.site)){notify('Bu gözlem zaten defterinde.');return}
+   if(books.obs.length&&!books.models.some(a=>a[0]?.after===books.obs.length)&&books.obs.slice(-1).some(o=>o.far===s.far&&o.y===s.y&&o.index===s.index&&(o.site||0)===item.site)){notify('Bu gözlemi daha önce kaydettin.');return}
    books.obs.push(item);persist()
-   notify(books.obs.length+' gözlem defterde. '+(books.obs.length===1?'Şimdi Ay’ın yerini değiştir.':''))
+   notify(books.obs.length+' gözlem kaydedildi. '+(books.obs.length===1?'Şimdi Ay’ın yerini değiştir.':''))
  }
 }
 function openSheet(title,html){
@@ -228,7 +228,7 @@ function openBook(page){
    else body+='<h3><label for="note">'+(page?'Hangi gözlem modelini nasıl değiştirdi?':'Aynı evredeki iki gözlemden ne sonuç çıkardın?')+'</label></h3><textarea id="note" maxlength="400" rows="2" placeholder="Kanıtını sınıfa anlat veya buraya yaz."></textarea>'
  }else body='<p>'+(page?'Hedef görüntüyü incele, cisimleri yerleştir ve modelini sına. İlk ve son denemeni burada karşılaştırabilirsin.':'Henüz bir gözlemin yok. Gözlem alanında Ay’ın yerini değiştirip iki farklı görüntü kaydet.')+'</p>'
  const extra=arr.length?'<p>Parantezdeki uzaklık Ay’ın merkezinin Güneş–Dünya doğrusundan sapmasıdır. Küçük çizimler deney görünümündedir. Boyut ve uzaklıklar temsilidir.</p>':''
- openSheet('Defterim','<div class="row">'+nav+'</div>'+body+'<div class="row"><button class="gold" data-back="1">'+(page?'Modele dön':'Gözleme dön')+'</button><button data-clear="1">Defteri temizle</button></div>'+extra)
+ openSheet('Gözlemler','<div class="row">'+nav+'</div>'+body+'<div class="row"><button class="gold" data-back="1">'+(page?'Modele dön':'Gözleme dön')+'</button><button data-clear="1">Kayıtları temizle</button></div>'+extra)
  if($('content').querySelector('details'))$('content').querySelector('details').ontoggle=draw
  if($('linkEvidence')){const sel=$('linkEvidence');sel.value=arr[0].evidence??'';if(sel.selectedIndex<0)sel.value='';sel.onchange=()=>{arr[0].evidence=sel.value;persist()}}
  if(page&&$('note')&&books.history?.[page-1]?.length){
@@ -273,10 +273,10 @@ $('content').onclick=e=>{
   $('sheet').close();observation.far=bookPage===2;go(false)
  }
  if(d.back){$('sheet').close();if(bookPage)target=bookPage-1;go(!!bookPage)}
- if(d.clear)openSheet('Defteri temizle','<p>Bu oturumdaki gözlemler, modeller ve notlar silinsin mi?</p><div class="row"><button data-page="'+bookPage+'">Vazgeç</button><button data-remove="1">Evet, temizle</button></div>')
+ if(d.clear)openSheet('Kayıtları temizle','<p>Bu oturumdaki gözlemler, modeller ve notlar silinsin mi?</p><div class="row"><button data-page="'+bookPage+'">Vazgeç</button><button data-remove="1">Evet, temizle</button></div>')
  if(d.remove){
   books.pairNotes={};books.history=[[],[]];books.obs=[];books.models=[[],[]];books.notes=['','','']
-  designs.forEach(d=>d.test=false);persist();update();$('sheet').close();notify('Defter temizlendi.')
+  designs.forEach(d=>d.test=false);persist();update();$('sheet').close();notify('Kayıtlar temizlendi.')
  }
 }
 $('close').onclick=()=>$('sheet').close()

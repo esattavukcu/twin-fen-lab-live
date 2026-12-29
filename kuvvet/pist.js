@@ -160,7 +160,7 @@ function updateFrame(){
  prior&&t===4?'Önce '+Track.massOf(prior)+' kg · '+N(Track.forces(prior).net)+' · '+position88(Track.reading(prior,4).x)+' / Şimdi '+Track.massOf(s)+' kg · '+N(Track.forces(s).net)+' · '+position88(r.x):
  prior&&Track.forces(prior).net!==Track.forces(s).net?'Önceki konum · '+position88(Track.reading(prior,4).x):
  prior?'Halka, '+Track.massOf(prior)+' kg ile ulaştığın konum.':
- t===4?Track.summary(s)+(finished?' Deftere eklendi.':''):
+ t===4?Track.summary(s)+(finished?' Sonuçlara eklendi.':''):
  playing?'Sarı noktalar birer saniye arayla bırakılıyor.':
  t?'Zamanı kaydırarak hareketi incele.':
  s.balanced?'C kuvveti, A ve B’nin bileşkesini dengeliyor.':
@@ -289,7 +289,7 @@ function bindDesign(){
   const balanced=Number(!Track.forces(setup('one')).net)+Number(!Track.forces(setup('two')).net)
   assign('trialNote',same?'İki deneme aynı. Bir değeri değiştir.':
    !balanced?'Her iki denemede de bileşke sıfırdan farklı. Dengeyi de sınamak için bir denemede eşit ve zıt kuvvetler seç.':
-   both&&(pick[0]!==ids[0]||pick[1]!==ids[1])?'Planındaki iki deneyi tabloya almak için aşağıdaki düğmeye dokun.':both?'İki ölçüm de hazır. Aşağıdaki tabloda aynı saniyeleri karşılaştır.':'Her düzeni kurduktan sonra Başlat’a dokun. İkinci deneme için Defterim’e dön.')
+   both&&(pick[0]!==ids[0]||pick[1]!==ids[1])?'Planındaki iki deneyi tabloya almak için aşağıdaki düğmeye dokun.':both?'İki ölçüm de hazır. Aşağıdaki tabloda aynı saniyeleri karşılaştır.':'Her düzeni kurduktan sonra Başlat’a dokun. İkinci deneme için Karşılaştır’e dön.')
   if(!same&&both&&(pick[0]!==ids[0]||pick[1]!==ids[1])){
    const btn=document.createElement('button');btn.textContent='Planımdaki ölçümleri karşılaştır'
    btn.onclick=()=>{pick=ids;data.designOpen=false;saveData();notebook()}
@@ -322,7 +322,7 @@ function notebook(){
   }
  }
  html+='<label for="note">Hangi ölçüm tahminini destekledi veya değiştirdi?</label><textarea id="note" maxlength="650" placeholder="Her saniye alınan yollara baktığımda…"></textarea><p>Son 20 deneme ve notlar bu sekmedeki oturumda tutulur.</p>'
- sheet('Deney defterim',html)
+ sheet('Karşılaştır',html)
  bindDesign()
  const pairKey=r.map(x=>x.id).sort((a,b)=>a-b).join('-')||'draft'
  data.notesByPair??={}

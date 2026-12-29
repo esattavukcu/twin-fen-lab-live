@@ -23,7 +23,7 @@ nav button{position:relative;height:100%;color:var(--sub);border:none;border-rad
 nav button[aria-pressed=true]{color:var(--gold);background:linear-gradient(#ffd38700 12%,#fbc0610d)}
 nav button[aria-pressed=true]:after{content:'';position:absolute;bottom:0;left:8%;width:84%;height:3px;border-radius:3px;background:var(--gold);box-shadow:0 -3px 18px #f0c8773b}
 nav .ico{width:1.26em}.tools{justify-self:end;gap:.4vw}
-.tools button{padding:0 .65em}#more,#full,#close{padding:0}.tools .ico{width:1.42em;height:1.42em}
+.tools button{padding:0 .65em}#full,#close{padding:0}.tools .ico{width:1.42em;height:1.42em}
 #count{font-size:.85em;color:var(--gold)}
 h1,h2,h3,p{margin:0}
 h1{font-size:clamp(1.6rem,2.4vw,3.3rem);font-weight:600;letter-spacing:-.042em}
@@ -409,15 +409,122 @@ header #soundFx[aria-pressed=false]{background:#fbd69012;border-color:#fbd69048;
 }
 </style><style>html body :is(#oldBar,#otherLab){display:none!important}</style><script>
   document.documentElement.dataset.pilot='1'
-  function g44Home(){try{if(parent.sadeHost)return parent.sadeHost.home()}catch{}location.href='../index.html'}
+  function g44Home(){
+    const catalog='https://fen.tavukcu.cc/#simulasyonlar'
+    if(parent===window)return location.assign(catalog)
+    try{if(parent.sadeHost){parent.location.hash='simulasyonlar';return}}catch{}
+    window.open(catalog,'_blank','noopener')
+  }
   function g44Full(){try{if(parent.sadeHost)return parent.sadeHost.full()}catch{}return document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()}
-  </script></head>
+  </script><style>/* Köşelerde yalnızca dört kontrol. Üst şerit yok. */
+.yogunluk.fresh #app header{position:absolute;inset:clamp(8px,1.6vh,17px) 1.6vw auto;padding:0;background:none;justify-content:space-between}
+.yogunluk.fresh #app header .tools{gap:clamp(5px,.55vw,11px)}
+.yogunluk.fresh #app header #modeLab{gap:8px;padding-inline:14px}
+.yogunluk.fresh #app header #modeLab .ico,.yogunluk.fresh #app header #full{display:flex}
+.yogunluk.fresh #app header .tools button{min-width:48px;min-height:48px}
+#body #homeLab{margin-top:1.1em}
+#liquids{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);min-width:0}
+#liquids button{min-width:0;font-weight:400;color:#dce7fa}
+#liquids button[aria-pressed=true]{color:var(--gold);background:#3a3529;border-color:#ffda91;font-weight:600}
+#liquids span{display:flex;align-items:center;justify-content:center;gap:2px;pointer-events:none}
+#liquids canvas{height:100%;width:auto;display:block}
+@media(min-width:761px){
+ .yogunluk.fresh #app footer,.yogunluk.fresh #app.adjusting footer{--gap:clamp(4px,.6vw,14px);--icon:clamp(42px,3.3vw,64px);flex-direction:row;padding:8px 1.6vw;gap:1.1vw}
+ .yogunluk.fresh #app #materials{flex:5 1 0;width:auto;gap:var(--gap)}
+ .yogunluk.fresh #app #liquids{flex:3 1 0;gap:var(--gap);border-left:var(--line);padding-left:1.1vw}
+ .yogunluk.fresh #app[data-mode="0"] #liquids{flex-grow:2}
+ .yogunluk.fresh #app[data-mode="2"] #liquids{flex-grow:1}
+ .yogunluk.fresh #app footer #materials button,.yogunluk.fresh #app footer #liquids button{
+  flex-direction:column;gap:2px;padding:3px 0;min-height:74px;font-size:clamp(13px,1.12vw,22px);line-height:1.28;border-radius:15px}
+ .yogunluk.fresh #app footer #materials img,.yogunluk.fresh #app footer #liquids span{height:var(--icon)}
+ .yogunluk.fresh #app footer #liquids canvas{height:89%}
+ .yogunluk.fresh #app #blockSettings{flex:none;gap:6px;padding:0 .8em}
+ .yogunluk.fresh #app.adjusting #adjust{min-width:355px;width:29%;flex-direction:column;gap:3px;border:0;border-left:var(--line);padding:0 0 0 1vw}
+ .yogunluk.fresh #app.adjusting #adjust>.line{width:100%}
+ .yogunluk.fresh #app.adjusting #detail{font-size:clamp(14px,1vw,20px)}
+}
+@media(min-width:761px) and (max-width:1310px){
+ .yogunluk.fresh #app.adjusting footer{flex-wrap:wrap;row-gap:4px}
+ .yogunluk.fresh #app.adjusting #adjust{order:4;flex:1 0 100%;border:0;border-top:var(--line);padding:4px 0 0;flex-direction:row;gap:3vw}
+ .yogunluk.fresh #app.adjusting #adjust>.line:first-child{width:auto;gap:1.2vw}
+ .yogunluk.fresh #app.adjusting #adjust .tune{flex:1}
+}
+@media(min-width:761px) and (max-width:960px){
+ .yogunluk.fresh #app #blockSettings{font-size:13px;flex-direction:column;gap:2px;padding:5px}
+ .yogunluk.fresh #app footer #materials button,.yogunluk.fresh #app footer #liquids button{font-size:12px}
+ .yogunluk.fresh #app footer #liquids canvas{height:82%}
+}
+@media(max-width:760px){
+ .yogunluk.fresh #app{min-height:865px}
+ .yogunluk.fresh #app #scene{padding-top:60px}
+ .yogunluk.fresh #app header{top:7px}
+ .yogunluk.fresh #app header .tools button,.yogunluk.fresh #app header #modeLab{min-width:44px;min-height:44px;border-radius:13px}
+ .yogunluk.fresh #app footer{padding:6px 1.6vw;flex-direction:column;gap:5px}
+ .yogunluk.fresh #app #materials{width:100%;flex:none;gap:2px}
+ .yogunluk.fresh #app #materials button{font-size:clamp(10px,2.83vw,14px);padding:2px 0;gap:2px}
+ .yogunluk.fresh #app #materials img{height:38px}
+ #liquids{width:100%;gap:4px}
+ #liquids button{font-size:clamp(11px,3vw,15px);padding:1px 0;gap:4px;min-height:44px}
+ #liquids span{height:29px}
+ #bothLiquids span{height:24px}
+ #app #adjust #detail{font-size:clamp(11px,3.2vw,14px)}
+}
+</style><style>/* Aynı deneydeki üç çalışma alanı, tek dokunuşla erişilir. */
+.yogunluk.fresh #app header{
+ display:grid;grid-template-columns:1fr auto 1fr;gap:6px;
+ align-items:center;height:auto;justify-items:center;top:clamp(7px,1.2vh,10px);
+}
+.yogunluk.fresh #app header #homeLab{
+ justify-self:start;gap:8px;padding:0 14px;min-height:48px;
+}
+.yogunluk.fresh #app header .tools{justify-self:end;margin:0}
+.yogunluk.fresh #app header nav{
+ display:flex;order:0;align-items:stretch;gap:3px;
+ width:clamp(392px,34vw,610px);height:clamp(56px,4.1vw,62px);
+ padding:3px;border:1px solid #e3f2ff36;border-radius:18px;
+ background:rgba(8,24,44,.86);box-shadow:0 3px 14px #08152721;
+ backdrop-filter:blur(12px)
+}
+.yogunluk.fresh #app header nav button{
+ flex:1 1 0;gap:8px;min-width:0;min-height:0;height:auto;padding:0 3px;
+ border:0;border-radius:14px;background:none;box-shadow:none;
+ color:#f3f8ff;font-size:clamp(14px,1.12vw,20px);line-height:1.13;
+ backdrop-filter:none
+}
+.yogunluk.fresh #app header nav button:hover{background:#294661}
+.yogunluk.fresh #app header nav button[aria-pressed=true]{background:var(--gold);color:#132235!important}
+.yogunluk.fresh #app header nav button:after{display:none}
+.yogunluk.fresh #app header nav span{display:grid;gap:2px;text-align:left;font-weight:600}
+.yogunluk.fresh #app header nav small{font-size:clamp(12px,.9vw,16px);font-weight:400;color:#cfdfef}
+.yogunluk.fresh #app header nav [aria-pressed=true] small{color:#453716}
+@media(max-width:820px){
+ .yogunluk.fresh #app header nav{width:clamp(304px,49vw,384px)}
+ .yogunluk.fresh #app header nav button{gap:5px}
+ .yogunluk.fresh #app header #homeLab{padding:0 10px}
+}
+@media(max-width:760px){
+ .yogunluk.fresh #app header nav span{text-align:center}
+ .yogunluk.fresh #app header #homeLab{min-height:44px}
+ .yogunluk.fresh #app header #homeLab svg+span{display:inline}
+ .yogunluk.fresh #app #scene{padding-top:66px}
+}
+@media(min-width:621px) and (max-width:695px){
+ .yogunluk.fresh #app header #homeLab svg+span{display:none}
+}
+@media(max-width:620px){
+ .yogunluk.fresh #app header{grid-template-columns:1fr auto;row-gap:7px}
+ .yogunluk.fresh #app header nav{grid-row:2;grid-column:1/-1;width:min(100%,390px);height:52px}
+ .yogunluk.fresh #app header nav button{font-size:14px}
+ .yogunluk.fresh #app #scene{padding-top:116px}
+ .yogunluk.fresh #app{min-height:921px}
+}
+</style></head>
 <body class="yogunluk">
 <main id="app" data-mode="0">
 <header>
 <div class="brand"><svg viewBox="0 0 46 46" aria-hidden="true"><path fill="#ffda91" d="M23 2C19 9 7 20 7 28a16 16 0 0 0 32 0C39 20 27 9 23 2"/><path d="M8 23c13-6 19 7 30 0v5a15 15 0 0 1-30 0" fill="#78c9fc"/><path d="M3 25C15 14 27 34 43 21M14 30q1 5 6 6" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></svg>Yoğunluk Atölyesi</div>
-<nav aria-label="Çalışma alanı"><button id="explore" aria-pressed="true" data-i="explore">Keşfet</button><button id="compare" aria-pressed="false" data-i="compare">Karşılaştır</button><button id="apply" aria-pressed="false" data-i="apply">Uygula</button></nav>
-<div class="tools"><button id="book" aria-label="Defter" data-i="book"><span>Defter</span><b id="count" hidden></b></button><button id="full" aria-label="Tam ekran" title="Tam ekran" data-i="full"></button><button id="more" aria-label="Menü ve öğretmen rehberi" title="Menü ve öğretmen rehberi" data-i="menu"></button></div>
+<nav aria-label="Yoğunluk deneyleri"><button id="explore" aria-pressed="true" data-i="weigh" aria-label="Keşfet · Teraziler"><span>Keşfet<small>Teraziler</small></span></button><button id="compare" aria-pressed="false" data-i="compare" aria-label="Karşılaştır · İki kap"><span>Karşılaştır<small>İki kap</small></span></button><button id="apply" aria-pressed="false" data-i="apply" aria-label="Uygula · Tuzlu su"><span>Uygula<small>Tuzlu su</small></span></button></nav>
+<div class="tools"><button id="full" aria-label="Tam ekran" title="Tam ekran" data-i="full"></button></div>
 </header>
 <section id="scene">
 <div id="bench">
@@ -426,7 +533,7 @@ header #soundFx[aria-pressed=false]{background:#fbd69012;border-color:#fbd69048;
 <div id="station" class="unit">
 <div class="labelBlock" id="headingA"><strong id="statusA"></strong></div>
 <div id="tankA" class="tank"></div>
-<div class="act" id="actions"><button id="release" class="primary"></button><button class="dark" id="save" data-i="camera" aria-label="Deneyi kaydet" title="Deneyi kaydet"><span>Kaydet</span></button></div>
+<div class="act" id="actions"><button id="release" class="primary"></button></div>
 </div>
 <div id="stationB" class="unit">
 <div class="labelBlock" id="headingB"><strong id="statusB"></strong></div>
@@ -453,6 +560,12 @@ header #soundFx[aria-pressed=false]{background:#fbd69012;border-color:#fbd69048;
 </section>
 <footer>
 <div id="materials" aria-label="Bloklar"></div>
+<div id="liquids" role="group" aria-label="Sıvılar">
+<button type="button" id="tray0"><span><canvas aria-hidden="true" width="174" height="216" data-sample="0"></canvas></span>Saf su</button>
+<button type="button" id="tray1"><span><canvas aria-hidden="true" width="174" height="216" data-sample="1"></canvas></span>Zeytinyağı</button>
+<button type="button" id="bothLiquids" title="A kabında saf su, B kabında zeytinyağı" aria-label="İki sıvı · A kabında saf su, B kabında zeytinyağı"><span><canvas aria-hidden="true" width="174" height="216" data-sample="0"></canvas><canvas aria-hidden="true" width="174" height="216" data-sample="1"></canvas></span>İki sıvı</button>
+<button type="button" id="saltLiquid" title="Tuzlu su ölçümünü incele" aria-label="Tuzlu su · Tuzlu su ölçümünü incele"><span><canvas aria-hidden="true" width="174" height="216" data-sample="2"></canvas></span>Tuzlu su</button>
+</div>
 <div id="adjust">
 <div class="line"><div class="toolTitle"><span id="selectedName"></span><button id="detail"></button></div><button id="table" class="smallBtn" data-i="table" aria-label="Yoğunluk tablosu" title="Yoğunluk tablosu"></button></div>
 <div class="line tune"><button id="minus" aria-label="Yoğunluğu 0,01 azalt" data-i="minus"></button><div class="rangeBox"><label for="density">Yoğunluk <b id="amount"></b></label><input id="density" type="range" min="10" max="300" step="1"></div><button id="plus" aria-label="Yoğunluğu 0,01 artır" data-i="plus"></button></div>
@@ -513,6 +626,7 @@ function prediction(s,k){
 'use strict';
 const $=id=>document.getElementById(id),clamp=(x,min,max)=>Math.max(min,Math.min(max,x)),num=(x,k=1)=>x.toFixed(k).replace('.',','),click=(id,fn)=>$(id).onclick=fn,press=(id,on)=>$(id).setAttribute('aria-pressed',on);
 const paths={
+ weigh:'M3 4h18l-3 4H6zM12 8v3M5 11h14l2 9H3zM9 14h6v3H9z',
  explore:'M12 2C9 7 4.5 11 4.5 15a7.5 7.5 0 1 0 15 0C19.5 11 15 7 12 2ZM8 15q0 3 3 3',
  compare:'M4 4v14q0 3 3 3t3-3V4M2 4h10M14 4v14q0 3 3 3t3-3V4M12 4h10M4 12h6m4-3h6',
  apply:'M8 3h8m-6 0v6L4 19q-1 2 2 2h12q3 0 2-2L14 9V3M8 13h8',
@@ -524,7 +638,7 @@ const paths={
  
  orbit:'M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0M18 4C14 3 9 5 5 10s-4 10 1 10 10-3 13-7q3-4 2-6M21 4.5a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
  draft:'M4 20l5-1 12-12-4-4L5 15zM14 6l4 4M5 15l4 4M14 20h7',
- book:'M4 4q4-2 8 1 4-3 9-1v15q-5-1-9 1-4-2-9-1V4zM12 5v15',
+
  full:'M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5', small:'M9 3v6H3m12-6v6h6m0 6h-6v6M3 15h6v6',
  menu:'M3 6h18M3 12h18M3 18h18',
  eye:'M2 12Q12-3 22 12 12 27 2 12ZM15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0',
@@ -600,7 +714,7 @@ const labSound=(()=>{
  if(Audio){
   button.id='soundFx';button.type='button';button.className='square';
   button.setAttribute('aria-label','Ses efektleri');
-  document.getElementById('full').before(button);show();
+  document.getElementById('full').after(button);show();
   button.onclick=()=>{
    toggle(!enabled);
    try{localStorage.setItem(key,enabled?'on':'off')}catch{}
@@ -749,7 +863,7 @@ function loadGlass(){
   d[j+3]=Math.min(250,peak*1.12);
   for(let q=0;q<3;q++)d[j+q]=Math.min(255,255*d[j+q]/peak)
  }
- g.putImageData(bitmap,0,0);highlights=layer;resize()
+ g.putImageData(bitmap,0,0);highlights=layer;liquidIcons();resize()
 }
 const colors=[
  ['#a8ecff','#6bd2f6','#228cc4','#096292','#d6f9ff'],
@@ -811,6 +925,9 @@ function liquid(c,x,y,w,h,p,depth,amp=0){
 }
 function beaker(i,volume,salt){
  const canvas=$('sample'+i),f=fitCanvas(canvas);if(!f)return;
+ renderBeaker(i,volume,salt,f)
+}
+function renderBeaker(i,volume,salt,f){
  const {c,w,h}=f,x=.212*w,y=.65*h,ww=.576*w,p=colors[salt?2:i],unit=h*.495/250,depth=h*.015;
  const rim=h*.071;
  c.save();c.shadowColor='#27190aac';c.shadowBlur=w*.021;
@@ -989,7 +1106,7 @@ function transition(fall=false,instant=false){
 
 const fluids=['Su','Zeytinyağı'],actions=['Mantarı','Ahşabı','Plastiği','Alüminyumu','Özel bloğu'];
 let lab=fresh(),pair={...fresh(),mode:1},project={...fresh(),mode:2,items:[4,3],rhos:[.75,2.7],vol:[200,150]};
-let state=lab,mounted=false,journal=[];
+let state=lab,mounted=false;
 function build(){
  for(let i=0;i<2;i++){
   const root=$(i?'oilUnit':'waterUnit');
@@ -1133,6 +1250,7 @@ function status(){
  }
 }
 function paint(fall=false,instant=false){
+ syncLiquids()
  const s=state,active=s.active,rho=s.rhos[active],item=s.items[active],ex=experiment(s);
  for(let i=0;i<2;i++){
    const salt=s.mode===2&&!i,name=salt?'Tuzlu su':fluids[i],vol=s.vol[i],d=salt?ex.dense:i?oil:water;
@@ -1148,7 +1266,7 @@ function paint(fall=false,instant=false){
    $('choiceA').textContent=s.pair?'A kabı':'Su';$('choiceB').textContent=s.pair?'B kabı':'Yağ';
    $('compareSetting').hidden=!s.pair;
    press('choiceA',!s.active);press('choiceB',!!s.active);
-   $('prompt').textContent=s.dropped?'İki sonucu yoğunluk tablosuyla karşılaştır. Gözlemini deftere kaydet.':s.pair?'Bir kap seçip bloğunu değiştir. Her kapta tahmin ettiğin yere dokun.':'Suda yüzen cisim zeytinyağında da yüzer mi? İki kaba dokun.';
+   $('prompt').textContent=s.dropped?'İki sonucu yoğunluk tablosuyla karşılaştır.':s.pair?'Bir kap seçip bloğunu değiştir. Her kapta tahmin ettiğin yere dokun.':'Suda yüzen cisim zeytinyağında da yüzer mi? İki kaba dokun.';
    if(s.dropped&&!s.pair){
     const before=twinOf(s,ex,0)
     if(before&&before!==s.size)$('prompt').textContent=before+' → '+s.size+' cm³ · '+num(before*rho,2)+' → '+num(s.size*rho,2)+' g. Aynı malzemede yüzme durumu değişti mi?'
@@ -1159,7 +1277,7 @@ function paint(fall=false,instant=false){
    $('idea').innerHTML=icon('draft')+(s.hypothesis?'Hipotezim':'Hipotez seç')
  }
  $('release').innerHTML=icon(s.dropped?'reset':'play')+(s.mode===1?(s.dropped?'Blokları al':'İkisini bırak'):(s.dropped?'Bloğu al':actions[item]+' bırak'));
- $('release').disabled=!ex.t;$('save').disabled=!ex.t;
+ $('release').disabled=!ex.t;
  $('selectedName').textContent=(s.mode===1&&s.pair?(active?'B · ':'A · '):'')+solids[item][0];
  $('detail').textContent='Hacmi değiştir · '+s.size+' cm³ · '+num(rho*s.size,2)+' g ▾';
  $('amount').textContent=num(rho,2)+' g/cm³';
@@ -1209,8 +1327,6 @@ function init(){
 }
 
 const escapeText=t=>t.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
-const titles=['Keşfet','Karşılaştır','Uygula'];
-const clone=s=>JSON.parse(JSON.stringify(s));
 function recordText(s){
  const ex=experiment(s);
  const liquid=(s.mode===2?'Tuzlu su':ex.fluid);
@@ -1239,18 +1355,9 @@ function details(s){
  }
  return html
 }
-function count(){ $('count').hidden=!journal.length;$('count').textContent=journal.length}
-function notebook(){
- dialog('Deney defteri','<div class="line"><button id="draft" class="subtle">'+icon('draft')+(state.hypothesis?'Hipotezimi aç':'Hipotez seç')+'</button><button class="subtle" id="lookup">'+icon('table')+'Yoğunluk tablosu</button></div><p style="margin-top:1em">'+(journal.length?'Deneyler ve notlar bu sayfa açıkken saklanır.':'Tahminini belirtmek için kapta bir noktaya dokun. Bloğu bırakıp kamera düğmesiyle sonucu kaydet.')+'</p><div id="entries"></div>');
- click('draft',hypothesis);click('lookup',table);
- journal.forEach(({data:s,note,ideas},j)=>{
-   const row=document.createElement('div');row.className='results';
-   row.innerHTML='<h3>'+titles[s.mode]+' · '+(j+1)+'. deney</h3>'+details(s)+(ideas?.length>1?'<p>Görüş geçmişi · '+ideas.map((v,i)=>(i+1)+'. '+escapeText(v||'Seçilmedi')).join(' → ')+'</p>':'')+'<div class="line"><button class="subtle">Düzeneği aç</button><button class="subtle">'+(s.mode===0?'Karşılaştır':s.mode===1?(s.pair?(s.active?'B':'A')+' kabındaki bloğu uygula':'Uygula'):'Başka karışım')+'</button></div>';
+function transferSetup(){
+ const s=state;
 
-   const [open,transfer]=row.querySelectorAll('button');
-   const entry=document.createElement('textarea');entry.setAttribute('aria-label',(j+1)+'. deneyin açıklaması');entry.placeholder='Gözlemim hipotezimi nasıl destekliyor veya çürütüyor?';entry.value=note||'';entry.rows=2;entry.oninput=()=>journal[j].note=entry.value;row.append(entry);
-   open.onclick=()=>{dismiss();if(!s.mode)lab=clone(s);else if(s.mode===1)pair=clone(s);else project=clone(s);changeMode(s.mode)};
-   transfer.onclick=()=>{
      dismiss();
      if(!s.mode){
       pair={...fresh(),mode:1,size:s.size,items:s.items.slice(),rhos:s.rhos.slice(),hypothesis:s.hypothesis,custom:s.custom};
@@ -1260,27 +1367,7 @@ function notebook(){
       project={...fresh(),mode:2,size:s.size,items:[4,3],rhos:[s.rhos[k],2.7],custom:s.rhos[k],vol:[s.mode===2?s.vol[0]:200,150],hypothesis:s.hypothesis,brine:s.mode===2?(s.brine+1)%brines.length:0};
       changeMode(2)
      }
-   };
-   $('entries').prepend(row)
- })
-}
-function save(){
- if(!experiment(state).t)return;
- if(!state.dropped&&(state.marks.some(v=>v!==null)||state.mode!==0))return tell('Önce bloğu bırakıp sonucu gözlemle.');
- const sameRun=o=>o.dropped&&o.releaseId===state.releaseId&&o.mode===state.mode&&o.size===state.size&&[0,1].every(k=>sameTank(experiment(o,k))===sameTank(experiment(state,k)))
- const context=s=>JSON.stringify([s.twin?.size||0,s.twin?.first||null,s.initialFluid||'',s.beforeFluid||''])
- const existing=state.dropped&&state.releaseId&&journal.find(x=>sameRun(x.data)&&context(x.data)===context(state))
- if(existing){
-   const changed=existing.data.hypothesis!==state.hypothesis
-   if(changed){
-     existing.ideas??=[existing.data.hypothesis]
-     existing.ideas.push(state.hypothesis)
-     existing.data.hypothesis=state.hypothesis
    }
-   notebook();tell(changed?'Yeni görüşün aynı deneye eklendi.':'Bu bırakış zaten defterinde.');return
- }
- journal.push({data:clone(state),note:''});count();notebook()
-}
 function hypothesis(){
  const opts=['Ağır olan batar','Büyük olan batar','Yoğunluğu sıvıdan büyük olan batar'];
  dialog('Hipotezimiz','<p>Hangi fikri sınayalım?</p>'+opts.map((o,i)=>'<button class="choice" id="hyp'+i+'">'+(state.hypothesis===o?'✓ ':'')+o+'</button>').join(''))
@@ -1303,9 +1390,9 @@ function guide(){
  dialog('Öğretmen rehberi',`
  <p>6. sınıf · FB.6.5.4 · Yaklaşık 8 dakika</p>
  <h3>Keşfet · 2 dakika</h3><p>Kapların darası alındı. Terazilerdeki eşit hacimli sıvıların kütlelerini karşılaştırın. Bloğun hacmine dokunarak farklı boyları da deneyebilirsiniz. Suyu 100 mL, yağı 200 mL yapın. Yağın toplam kütlesi daha fazla olduğunda üstte kalan sıvı değişti mi? Sıvıları çıkarıp ekleme sırasını tersine çevirin.</p><button class="subtle" id="demo">100 mL su ve 200 mL yağ hazırla</button>
- <h3>Karşılaştır · 3 dakika</h3><p>Bir grup hipotezini açıklasın. Aynı plastik bloğun suda ve yağda duracağı yerleri kaplara dokunarak işaretlesin. İki bloğu aynı anda bırakıp kayıt alın. Bir başka grup aynı sıvıda farklı blokları denesin. Ölçümleri yoğunluk tablosuyla ilişkilendirin. 24 cm³ plastik ve 8 cm³ alüminyumu ayrı ayrı deneyin. Hangisinin kütlesi fazla? Hangisi batıyor?</p><button class="subtle" id="lesson">İki sıvıda plastiği dene</button>
+ <h3>Karşılaştır · 3 dakika</h3><p>Bir grup hipotezini açıklasın. Aynı plastik bloğun suda ve yağda duracağı yerleri kaplara dokunarak işaretlesin. İki bloğu aynı anda bırakıp sonuçları karşılaştırın. Bir başka grup aynı sıvıda farklı blokları denesin. Ölçümleri yoğunluk tablosuyla ilişkilendirin. 24 cm³ plastik ve 8 cm³ alüminyumu ayrı ayrı deneyin. Hangisinin kütlesi fazla? Hangisi batıyor?</p><button class="subtle" id="lesson">İki sıvıda plastiği dene</button>
  <h3>Uygula · 3 dakika</h3><p>Öğrenciler önceki bulgularıyla tuzlu suda askıda kalacak bir blok tasarlasın. İnce ayar için − ve + düğmelerini kullanın. Karışımı değiştirip kuralı yeniden sınayın.</p><button class="subtle" id="project">Tuzlu suyu aç</button>
- <details><summary>Öğrenme çıktısı</summary><p>Öğrenci maddelerin yoğunluklarıyla ilgili hipotez kurup deneyle sınar. Desteklenen hipotezi yeni bir durumda kullanır. Defterde ilk fikrini, gözlemini ve açıklamasını birlikte değerlendirin.</p></details>
+ <details><summary>Öğrenme çıktısı</summary><p>Öğrenci maddelerin yoğunluklarıyla ilgili hipotez kurup deneyle sınar. Desteklenen hipotezi yeni bir durumda kullanır. İlk fikrini, gözlemini ve açıklamasını birlikte değerlendirin.</p></details>
  <p>Gerçek deneyde atık yağı lavaboya dökmeyin. Toplama noktasına teslim edin.</p>`);
  click('demo',()=>{dismiss();lab={...fresh(),vol:[100,200],hypothesis:lab.hypothesis};changeMode(0)});
  click('lesson',()=>{dismiss();pair={...fresh(),mode:1,hypothesis:pair.hypothesis||state.hypothesis};changeMode(1)});
@@ -1316,30 +1403,60 @@ function science(){
  <h3>Teraziler ve kap</h3><p>Teraziler sıvının net kütlesini gösterir. Deney kabına aynı miktarda ayrı bir örnek eklenir. Hacmi değiştirmek için beheri yukarı veya aşağı sürükle ya da − ve + düğmelerine dokun. Kapta bulunan örnek de güncellenir.</p>
  <h3>Bloklar</h3><p>Bir bloğu seçip bırakabilir ya da kaba sürükleyebilirsin. Alt çubukta hacme dokunarak 8, 16, 24 veya 32 cm³ seçebilirsin. Yoğunluk ayarını değiştirince aynı hacimde özel bir blok oluşur. Bloklar sıvıyı emmez ve çözünmez.</p>
  <h3>Modelin sınırları</h3><p>Su ve zeytinyağı karışmaz. Blokların denge konumu ve sıvı seviyeleri hesaplanır. Tek sıvıdaki tahminde, blok işaretlenen konuma geldiğinde sıvının ne kadar yükseleceği hesaba katılır. İki sıvıda işaretin ilk ve son konumu, o andaki su ve yağ sınırına göre okunur. Renkler, nesne boyutları ve dengeye geçiş hareketi temsilîdir. Sıvı ve blok eşit yoğunluktaysa blok sıvının içinde farklı derinliklerde askıda kalabilir. Burada ortada gösterilir. Tuzlu su karışımlarının yoğunlukları deney için seçilmiştir.</p>
- <details><summary>Kaynaklar</summary><p><a href="https://tymm.meb.gov.tr/fen-bilimleri-dersi/unite/413" target="_blank" rel="noopener">MEB · Fen Bilimleri</a> · <a href="https://www.fao.org/4/y2774e/y2774e04.htm" target="_blank" rel="noopener">FAO · Zeytinyağı</a> · <a href="https://openstax.org/books/college-physics/pages/11-7-archimedes-principle" target="_blank" rel="noopener">OpenStax · Sıvılarda denge</a> · <a href="OFL.txt" target="_blank" rel="noopener">Yazı tipi lisansı</a></p></details>`)
+ <details><summary>Kaynaklar</summary><p><a href="https://tymm.meb.gov.tr/fen-bilimleri-dersi/unite/413" target="_blank" rel="noopener">MEB · Fen Bilimleri</a> · <a href="https://www.fao.org/4/y2774e/y2774e04.htm" target="_blank" rel="noopener">FAO · Zeytinyağı</a> · <a href="https://openstax.org/books/college-physics/pages/11-7-archimedes-principle" target="_blank" rel="noopener">OpenStax · Sıvılarda denge</a> · <a href="data:text/plain;base64,Q29weXJpZ2h0IDIwMjEgVGhlIEJldmlldG5hbSBQcm9qZWN0IEF1dGhvcnMgKGh0dHBzOi8vZ2l0aHViLmNvbS9iZXR0ZXJndWkvYmVWaWV0bmFtKQoKVGhpcyBGb250IFNvZnR3YXJlIGlzIGxpY2Vuc2VkIHVuZGVyIHRoZSBTSUwgT3BlbiBGb250IExpY2Vuc2UsIFZlcnNpb24gMS4xLgpUaGlzIGxpY2Vuc2UgaXMgY29waWVkIGJlbG93LCBhbmQgaXMgYWxzbyBhdmFpbGFibGUgd2l0aCBhIEZBUSBhdDoKaHR0cDovL3NjcmlwdHMuc2lsLm9yZy9PRkwKCgotLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLQpTSUwgT1BFTiBGT05UIExJQ0VOU0UgVmVyc2lvbiAxLjEgLSAyNiBGZWJydWFyeSAyMDA3Ci0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tCgpQUkVBTUJMRQpUaGUgZ29hbHMgb2YgdGhlIE9wZW4gRm9udCBMaWNlbnNlIChPRkwpIGFyZSB0byBzdGltdWxhdGUgd29ybGR3aWRlCmRldmVsb3BtZW50IG9mIGNvbGxhYm9yYXRpdmUgZm9udCBwcm9qZWN0cywgdG8gc3VwcG9ydCB0aGUgZm9udCBjcmVhdGlvbgplZmZvcnRzIG9mIGFjYWRlbWljIGFuZCBsaW5ndWlzdGljIGNvbW11bml0aWVzLCBhbmQgdG8gcHJvdmlkZSBhIGZyZWUgYW5kCm9wZW4gZnJhbWV3b3JrIGluIHdoaWNoIGZvbnRzIG1heSBiZSBzaGFyZWQgYW5kIGltcHJvdmVkIGluIHBhcnRuZXJzaGlwCndpdGggb3RoZXJzLgoKVGhlIE9GTCBhbGxvd3MgdGhlIGxpY2Vuc2VkIGZvbnRzIHRvIGJlIHVzZWQsIHN0dWRpZWQsIG1vZGlmaWVkIGFuZApyZWRpc3RyaWJ1dGVkIGZyZWVseSBhcyBsb25nIGFzIHRoZXkgYXJlIG5vdCBzb2xkIGJ5IHRoZW1zZWx2ZXMuIFRoZQpmb250cywgaW5jbHVkaW5nIGFueSBkZXJpdmF0aXZlIHdvcmtzLCBjYW4gYmUgYnVuZGxlZCwgZW1iZWRkZWQsIApyZWRpc3RyaWJ1dGVkIGFuZC9vciBzb2xkIHdpdGggYW55IHNvZnR3YXJlIHByb3ZpZGVkIHRoYXQgYW55IHJlc2VydmVkCm5hbWVzIGFyZSBub3QgdXNlZCBieSBkZXJpdmF0aXZlIHdvcmtzLiBUaGUgZm9udHMgYW5kIGRlcml2YXRpdmVzLApob3dldmVyLCBjYW5ub3QgYmUgcmVsZWFzZWQgdW5kZXIgYW55IG90aGVyIHR5cGUgb2YgbGljZW5zZS4gVGhlCnJlcXVpcmVtZW50IGZvciBmb250cyB0byByZW1haW4gdW5kZXIgdGhpcyBsaWNlbnNlIGRvZXMgbm90IGFwcGx5CnRvIGFueSBkb2N1bWVudCBjcmVhdGVkIHVzaW5nIHRoZSBmb250cyBvciB0aGVpciBkZXJpdmF0aXZlcy4KCkRFRklOSVRJT05TCiJGb250IFNvZnR3YXJlIiByZWZlcnMgdG8gdGhlIHNldCBvZiBmaWxlcyByZWxlYXNlZCBieSB0aGUgQ29weXJpZ2h0CkhvbGRlcihzKSB1bmRlciB0aGlzIGxpY2Vuc2UgYW5kIGNsZWFybHkgbWFya2VkIGFzIHN1Y2guIFRoaXMgbWF5CmluY2x1ZGUgc291cmNlIGZpbGVzLCBidWlsZCBzY3JpcHRzIGFuZCBkb2N1bWVudGF0aW9uLgoKIlJlc2VydmVkIEZvbnQgTmFtZSIgcmVmZXJzIHRvIGFueSBuYW1lcyBzcGVjaWZpZWQgYXMgc3VjaCBhZnRlciB0aGUKY29weXJpZ2h0IHN0YXRlbWVudChzKS4KCiJPcmlnaW5hbCBWZXJzaW9uIiByZWZlcnMgdG8gdGhlIGNvbGxlY3Rpb24gb2YgRm9udCBTb2Z0d2FyZSBjb21wb25lbnRzIGFzCmRpc3RyaWJ1dGVkIGJ5IHRoZSBDb3B5cmlnaHQgSG9sZGVyKHMpLgoKIk1vZGlmaWVkIFZlcnNpb24iIHJlZmVycyB0byBhbnkgZGVyaXZhdGl2ZSBtYWRlIGJ5IGFkZGluZyB0bywgZGVsZXRpbmcsCm9yIHN1YnN0aXR1dGluZyAtLSBpbiBwYXJ0IG9yIGluIHdob2xlIC0tIGFueSBvZiB0aGUgY29tcG9uZW50cyBvZiB0aGUKT3JpZ2luYWwgVmVyc2lvbiwgYnkgY2hhbmdpbmcgZm9ybWF0cyBvciBieSBwb3J0aW5nIHRoZSBGb250IFNvZnR3YXJlIHRvIGEKbmV3IGVudmlyb25tZW50LgoKIkF1dGhvciIgcmVmZXJzIHRvIGFueSBkZXNpZ25lciwgZW5naW5lZXIsIHByb2dyYW1tZXIsIHRlY2huaWNhbAp3cml0ZXIgb3Igb3RoZXIgcGVyc29uIHdobyBjb250cmlidXRlZCB0byB0aGUgRm9udCBTb2Z0d2FyZS4KClBFUk1JU1NJT04gJiBDT05ESVRJT05TClBlcm1pc3Npb24gaXMgaGVyZWJ5IGdyYW50ZWQsIGZyZWUgb2YgY2hhcmdlLCB0byBhbnkgcGVyc29uIG9idGFpbmluZwphIGNvcHkgb2YgdGhlIEZvbnQgU29mdHdhcmUsIHRvIHVzZSwgc3R1ZHksIGNvcHksIG1lcmdlLCBlbWJlZCwgbW9kaWZ5LApyZWRpc3RyaWJ1dGUsIGFuZCBzZWxsIG1vZGlmaWVkIGFuZCB1bm1vZGlmaWVkIGNvcGllcyBvZiB0aGUgRm9udApTb2Z0d2FyZSwgc3ViamVjdCB0byB0aGUgZm9sbG93aW5nIGNvbmRpdGlvbnM6CgoxKSBOZWl0aGVyIHRoZSBGb250IFNvZnR3YXJlIG5vciBhbnkgb2YgaXRzIGluZGl2aWR1YWwgY29tcG9uZW50cywKaW4gT3JpZ2luYWwgb3IgTW9kaWZpZWQgVmVyc2lvbnMsIG1heSBiZSBzb2xkIGJ5IGl0c2VsZi4KCjIpIE9yaWdpbmFsIG9yIE1vZGlmaWVkIFZlcnNpb25zIG9mIHRoZSBGb250IFNvZnR3YXJlIG1heSBiZSBidW5kbGVkLApyZWRpc3RyaWJ1dGVkIGFuZC9vciBzb2xkIHdpdGggYW55IHNvZnR3YXJlLCBwcm92aWRlZCB0aGF0IGVhY2ggY29weQpjb250YWlucyB0aGUgYWJvdmUgY29weXJpZ2h0IG5vdGljZSBhbmQgdGhpcyBsaWNlbnNlLiBUaGVzZSBjYW4gYmUKaW5jbHVkZWQgZWl0aGVyIGFzIHN0YW5kLWFsb25lIHRleHQgZmlsZXMsIGh1bWFuLXJlYWRhYmxlIGhlYWRlcnMgb3IKaW4gdGhlIGFwcHJvcHJpYXRlIG1hY2hpbmUtcmVhZGFibGUgbWV0YWRhdGEgZmllbGRzIHdpdGhpbiB0ZXh0IG9yCmJpbmFyeSBmaWxlcyBhcyBsb25nIGFzIHRob3NlIGZpZWxkcyBjYW4gYmUgZWFzaWx5IHZpZXdlZCBieSB0aGUgdXNlci4KCjMpIE5vIE1vZGlmaWVkIFZlcnNpb24gb2YgdGhlIEZvbnQgU29mdHdhcmUgbWF5IHVzZSB0aGUgUmVzZXJ2ZWQgRm9udApOYW1lKHMpIHVubGVzcyBleHBsaWNpdCB3cml0dGVuIHBlcm1pc3Npb24gaXMgZ3JhbnRlZCBieSB0aGUgY29ycmVzcG9uZGluZwpDb3B5cmlnaHQgSG9sZGVyLiBUaGlzIHJlc3RyaWN0aW9uIG9ubHkgYXBwbGllcyB0byB0aGUgcHJpbWFyeSBmb250IG5hbWUgYXMKcHJlc2VudGVkIHRvIHRoZSB1c2Vycy4KCjQpIFRoZSBuYW1lKHMpIG9mIHRoZSBDb3B5cmlnaHQgSG9sZGVyKHMpIG9yIHRoZSBBdXRob3Iocykgb2YgdGhlIEZvbnQKU29mdHdhcmUgc2hhbGwgbm90IGJlIHVzZWQgdG8gcHJvbW90ZSwgZW5kb3JzZSBvciBhZHZlcnRpc2UgYW55Ck1vZGlmaWVkIFZlcnNpb24sIGV4Y2VwdCB0byBhY2tub3dsZWRnZSB0aGUgY29udHJpYnV0aW9uKHMpIG9mIHRoZQpDb3B5cmlnaHQgSG9sZGVyKHMpIGFuZCB0aGUgQXV0aG9yKHMpIG9yIHdpdGggdGhlaXIgZXhwbGljaXQgd3JpdHRlbgpwZXJtaXNzaW9uLgoKNSkgVGhlIEZvbnQgU29mdHdhcmUsIG1vZGlmaWVkIG9yIHVubW9kaWZpZWQsIGluIHBhcnQgb3IgaW4gd2hvbGUsCm11c3QgYmUgZGlzdHJpYnV0ZWQgZW50aXJlbHkgdW5kZXIgdGhpcyBsaWNlbnNlLCBhbmQgbXVzdCBub3QgYmUKZGlzdHJpYnV0ZWQgdW5kZXIgYW55IG90aGVyIGxpY2Vuc2UuIFRoZSByZXF1aXJlbWVudCBmb3IgZm9udHMgdG8KcmVtYWluIHVuZGVyIHRoaXMgbGljZW5zZSBkb2VzIG5vdCBhcHBseSB0byBhbnkgZG9jdW1lbnQgY3JlYXRlZAp1c2luZyB0aGUgRm9udCBTb2Z0d2FyZS4KClRFUk1JTkFUSU9OClRoaXMgbGljZW5zZSBiZWNvbWVzIG51bGwgYW5kIHZvaWQgaWYgYW55IG9mIHRoZSBhYm92ZSBjb25kaXRpb25zIGFyZQpub3QgbWV0LgoKRElTQ0xBSU1FUgpUSEUgRk9OVCBTT0ZUV0FSRSBJUyBQUk9WSURFRCAiQVMgSVMiLCBXSVRIT1VUIFdBUlJBTlRZIE9GIEFOWSBLSU5ELApFWFBSRVNTIE9SIElNUExJRUQsIElOQ0xVRElORyBCVVQgTk9UIExJTUlURUQgVE8gQU5ZIFdBUlJBTlRJRVMgT0YKTUVSQ0hBTlRBQklMSVRZLCBGSVRORVNTIEZPUiBBIFBBUlRJQ1VMQVIgUFVSUE9TRSBBTkQgTk9OSU5GUklOR0VNRU5UCk9GIENPUFlSSUdIVCwgUEFURU5ULCBUUkFERU1BUkssIE9SIE9USEVSIFJJR0hULiBJTiBOTyBFVkVOVCBTSEFMTCBUSEUKQ09QWVJJR0hUIEhPTERFUiBCRSBMSUFCTEUgRk9SIEFOWSBDTEFJTSwgREFNQUdFUyBPUiBPVEhFUiBMSUFCSUxJVFksCklOQ0xVRElORyBBTlkgR0VORVJBTCwgU1BFQ0lBTCwgSU5ESVJFQ1QsIElOQ0lERU5UQUwsIE9SIENPTlNFUVVFTlRJQUwKREFNQUdFUywgV0hFVEhFUiBJTiBBTiBBQ1RJT04gT0YgQ09OVFJBQ1QsIFRPUlQgT1IgT1RIRVJXSVNFLCBBUklTSU5HCkZST00sIE9VVCBPRiBUSEUgVVNFIE9SIElOQUJJTElUWSBUTyBVU0UgVEhFIEZPTlQgU09GVFdBUkUgT1IgRlJPTQpPVEhFUiBERUFMSU5HUyBJTiBUSEUgRk9OVCBTT0ZUV0FSRS4K" download="OFL.txt" target="_blank" rel="noopener">Yazı tipi lisansı</a></p></details>`)
 }
 click('hint',()=>dialog('İpucu','<p>Önce sıvının yoğunluğunu bul. Suda yüzen plastik yağda neden battı? Bloğun yoğunluğunu sıvınınkine yaklaştır ve ne olduğunu izle.</p><button id="weigh" class="subtle">Ölçümü incele</button>')||click('weigh',showMath));
-click('idea',hypothesis);click('book',notebook);click('table',table);click('save',save);
-click('more',()=>{
- dialog('Menü',[['teach','teach','Öğretmen rehberi'],['write','draft','Hipotez seç'],['lookup','table','Yoğunluk tablosu'],['info','info','Deney ve model'],['reset','reset','Bu düzeneği sıfırla']].map(([id,ico,text])=>'<button class="choice" id="'+id+'">'+icon(ico)+text+'</button>').join(''),true);
- click('teach',guide);click('write',hypothesis);click('lookup',table);click('info',science);
- click('reset',()=>{
-  const i=state.mode;dismiss();
-  if(i===0)lab=fresh();else if(i===1)pair={...fresh(),mode:1};else project={...fresh(),mode:2,items:[4,3],rhos:[.75,2.7],vol:[200,150]};
-  changeMode(i);tell('Düzenek sıfırlandı. Defter kayıtları korundu.')
- })
-});
+click('idea',hypothesis);click('table',table);
+// Düğmeler var olan deney kumandalarını çağırır. Durumun tek kaynağı deneydir.
+function chooseLiquid(key){
+ if(state.mode===2)return $('use0').click()
+ if(state.mode===0)return $('use'+key).click()
+ if(key==='both')return $('same').click()
+ if(!state.pair)$('different').click()
+ if(state.liquid!==key)$('swap').click()
+}
+function syncLiquids(){
+ const compare=state.mode===1, salt=state.mode===2
+ $('bothLiquids').hidden=!compare
+ $('saltLiquid').hidden=!salt
+ press('bothLiquids',compare&&!state.pair)
+ for(const i of [0,1]){
+  const b=$('tray'+i),name=i?'Zeytinyağı':'Saf su'
+  b.hidden=salt
+  const on=compare?!!state.pair&&i===state.liquid:state.used[i]
+  press(b.id,on)
+  b.title=compare?name+' · A ve B kaplarında kullan':name+' · '+(on?'Kaptan çıkar':'Kaba ekle')
+  b.setAttribute('aria-label',b.title)
+ }
+}
+click('tray0',()=>chooseLiquid(0))
+click('tray1',()=>chooseLiquid(1))
+click('bothLiquids',()=>chooseLiquid('both'))
+click('saltLiquid',()=>chooseLiquid(0))
+
+// Aynı cam dokusunu ve özgün beher çizimini küçük seçimlerde de kullan.
+function liquidIcons(){
+ for(const dest of document.querySelectorAll('#liquids canvas')){
+  const layer=document.createElement('canvas')
+  layer.width=256;layer.height=316
+  const n=Number(dest.dataset.sample)
+  renderBeaker(n===1?1:0,200,n===2,{c:layer.getContext('2d'),w:256,h:316})
+  dest.getContext('2d').drawImage(layer,41,8,174,216,0,0,174,216)
+ }
+}
+
+liquidIcons()
 init()
 </script>
 <script>(()=>{
- const lab='yogunluk',moon=lab==='ay',app=$('app'),hdr=document.querySelector('header'),nav=hdr.querySelector('nav'),tools=hdr.querySelector('.tools'),brand=hdr.querySelector('.brand'),infoP=[{"id": "ay", "title": "Ay Gözlemevi", "name": "Ay’ın evreleri", "code": "FB.5.1.3", "minutes": 8, "lead": "Ay’ı yörüngesinde hareket ettir. Dünya’dan nasıl göründüğünü izle ve kendi evre modelini kur.", "question": "İlk dördün ile son dördünde Ay’ın aydınlık tarafı neden değişir?", "goal": "Öğrenci Ay’ın evreleri için bir model önerir ve yeni gözlemlerle modelini geliştirir.", "steps": ["Ay’ın iki farklı konumunu seçin. Güneş ışığının yönünü sabit tutup Dünya’dan görünen kısmı inceleyin.", "İlk ve son dördünü deftere kaydedin. Aydınlık bölümlerin yönlerini yan yana karşılaştırın.", "Model Kur bölümünde iki konum için çizim yapın. Gözlemle karşılaştırıp modelde neleri değiştirdiğinizi açıklayın."], "evidence": "İlk çizim ile düzeltilen çizimi karşılaştırın. Öğrenci değişikliği Güneş, Ay ve gözlemcinin konumlarıyla ilişkilendirebiliyor mu?", "mis": "Evreleri Dünya’nın gölgesi oluşturmaz. Güneş’in aydınlattığı yarının Dünya’dan görülen payı değişir. Simülasyondaki gözlem, modelden hesaplanır.", "kit": "Mat beyaz top, sabit LED lamba, kâğıt ve kalem", "activity": ["Lambayı masanın ucuna sabitleyin. Bir öğrenci gözlemci olsun, diğeri topu gözlemcinin çevresinde gezdirsin.", "Başın gölgesinden kaçınmak için topu biraz yukarıda tutun. Işığa doğrudan bakmadan dört yönde aydınlık kısmı çizin.", "Çizimleri tahtadaki modelle karşılaştırın. Yeni bir gözlemle bir çizimi düzeltin veya gerekçeyle savunun."], "result": "Dört görünümden oluşan evre modeli ve bir değişiklik gerekçesi.", "caption": "Şemada hilal büyüyüp yarım Ay ve dolunay olur. Sonra aydınlık bölüm küçülür. İki dördünde farklı taraflar aydınlıktır.", "science": "Evre döngüsü ortalama 29,53 gündür. Yıldızlara göre dolanım 27,3 gündür. Uzay görünümü şematiktir. Hesaplanan görüntü ile gerçek gökyüzü notları ayrı tutulur.", "reference": "https://tymm.meb.gov.tr/fen-bilimleri-dersi/unite/367", "proof": [["FB.5.1.3 a", "Bir model öner", "Bir konum seç, aydınlık yüzü ve oranını belirle. İlk çizimini kaydet."], ["FB.5.1.3 b", "Kanıtla yenile", "Hesaplanan görünüme, arkadaşının çizimine veya tarihli gözlemine göre modelini yenile. Geçmişe gerekçeni yaz."]]}, {"id": "yogunluk", "title": "Yoğunluk Atölyesi", "name": "Maddelerin yoğunluğu", "code": "FB.6.5.4", "minutes": 8, "lead": "Aynı bloğu suya ve zeytinyağına bırak. İki sonucu karşılaştır, sonra tuzlu suda dengede kalacak bir blok tasarla.", "question": "Suda yüzen bir cisim zeytinyağında da yüzer mi?", "goal": "Öğrenci yoğunlukla ilgili hipotezini sınar ve bulgularını yeni bir durumun açıklamasında kullanır.", "steps": ["Terazilerde eşit hacimli örnekleri karşılaştırın. Suyu 100 mL, yağı 200 mL yapın. Kütlesi daha fazla olan yağ hangi katmanda?", "Karşılaştır bölümünde aynı plastik blok için iki kapta tahmin yapın. Blokları birlikte bırakın. Sonucu yoğunluk tablosuyla açıklayın.", "Uygula bölümünde tuzlu suyun kütlesini ve hacmini okuyun. Askıda kalacak bloğu tasarlayın. Karışım değişince tahmininizi yeniden sınayın."], "evidence": "Öğrenci bir hipotez, onu sınayan iki gözlem ve başka sıvı için gerekçeli bir tahmin sunar. Düzeneği kaydedin ve gerekçeyi deftere ekleyin.", "mis": "Toplam kütle tek başına belirleyici değildir. Temsilî bloklar sıvı emmez. Tüm plastikler aynı yoğunluğa sahip değildir.", "kit": "İki şeffaf kap, su, az miktarda zeytinyağı, ölçü kabı, tepsi", "activity": ["Kaplara farklı miktarlarda su koyun. Her kaba aynı miktarda yağ eklendiğinde oluşacak katmanları çizin.", "Yağı yavaşça ekleyin. Kaplar durulduğunda katmanları gözleyin ve sıralarını karşılaştırın.", "Daha çok yağ kullansaydınız sıralamanın değişip değişmeyeceğini açıklayın. Atık yağı ayrı toplayın."], "result": "İki katman çizimi ve miktar değişimine ilişkin gerekçeli tahmin.", "caption": "Su 100 mL’den 200 mL’ye çıkarken kütlesi iki katına çıkar. Modelde 200 mL su 200 g, aynı hacimdeki zeytinyağı 182 g gelir.", "proof": [["FB.6.5.4 a", "Hipotezini sına", "Su ve yağı eşit hacimde tart. Aynı maddeden iki farklı boy bloğu sırayla suya bırak. Kütle tek başına batmayı açıklar mı?"], ["FB.6.5.4 b", "Yeni durumda kullan", "Tuzlu suyun ölçümlerini kullanarak askıda kalacak bloğu tasarla. Karışım değişince yeniden dene."]], "science": "Blok hacmi 8, 16, 24 veya 32 cm³ olabilir. Hacim değiştiğinde aynı malzemenin kütlesi orantılı değişir. Blok sıvıyı emmez ve çözünmez. Yoğunluklar örnek değerlerdir.", "reference": "https://tymm.meb.gov.tr/fen-bilimleri-dersi/unite/413"}].find(i=>i.id===lab);
+ const lab='yogunluk',moon=lab==='ay',app=$('app'),hdr=document.querySelector('header'),nav=hdr.querySelector('nav'),tools=hdr.querySelector('.tools'),brand=hdr.querySelector('.brand'),infoP=[{"id": "ay", "title": "Ay Gözlemevi", "name": "Ay’ın evreleri", "code": "FB.5.1.3", "minutes": 8, "lead": "Ay’ı yörüngesinde hareket ettir. Dünya’dan nasıl göründüğünü izle ve kendi evre modelini kur.", "question": "İlk dördün ile son dördünde Ay’ın aydınlık tarafı neden değişir?", "goal": "Öğrenci Ay’ın evreleri için bir model önerir ve yeni gözlemlerle modelini geliştirir.", "steps": ["Ay’ın iki farklı konumunu seçin. Güneş ışığının yönünü sabit tutup Dünya’dan görünen kısmı inceleyin.", "İlk ve son dördünü deftere kaydedin. Aydınlık bölümlerin yönlerini yan yana karşılaştırın.", "Model Kur bölümünde iki konum için çizim yapın. Gözlemle karşılaştırıp modelde neleri değiştirdiğinizi açıklayın."], "evidence": "İlk çizim ile düzeltilen çizimi karşılaştırın. Öğrenci değişikliği Güneş, Ay ve gözlemcinin konumlarıyla ilişkilendirebiliyor mu?", "mis": "Evreleri Dünya’nın gölgesi oluşturmaz. Güneş’in aydınlattığı yarının Dünya’dan görülen payı değişir. Simülasyondaki gözlem, modelden hesaplanır.", "kit": "Mat beyaz top, sabit LED lamba, kâğıt ve kalem", "activity": ["Lambayı masanın ucuna sabitleyin. Bir öğrenci gözlemci olsun, diğeri topu gözlemcinin çevresinde gezdirsin.", "Başın gölgesinden kaçınmak için topu biraz yukarıda tutun. Işığa doğrudan bakmadan dört yönde aydınlık kısmı çizin.", "Çizimleri tahtadaki modelle karşılaştırın. Yeni bir gözlemle bir çizimi düzeltin veya gerekçeyle savunun."], "result": "Dört görünümden oluşan evre modeli ve bir değişiklik gerekçesi.", "caption": "Şemada hilal büyüyüp yarım Ay ve dolunay olur. Sonra aydınlık bölüm küçülür. İki dördünde farklı taraflar aydınlıktır.", "science": "Evre döngüsü ortalama 29,53 gündür. Yıldızlara göre dolanım 27,3 gündür. Uzay görünümü şematiktir. Hesaplanan görüntü ile gerçek gökyüzü notları ayrı tutulur.", "reference": "https://tymm.meb.gov.tr/fen-bilimleri-dersi/unite/367", "proof": [["FB.5.1.3 a", "Bir model öner", "Bir konum seç, aydınlık yüzü ve oranını belirle. İlk çizimini kaydet."], ["FB.5.1.3 b", "Kanıtla yenile", "Hesaplanan görünüme, arkadaşının çizimine veya tarihli gözlemine göre modelini yenile. Geçmişe gerekçeni yaz."]]}, {"id": "yogunluk", "title": "Yoğunluk Atölyesi", "name": "Maddelerin yoğunluğu", "code": "FB.6.5.4", "minutes": 8, "lead": "Aynı bloğu suya ve zeytinyağına bırak. İki sonucu karşılaştır, sonra tuzlu suda dengede kalacak bir blok tasarla.", "question": "Suda yüzen bir cisim zeytinyağında da yüzer mi?", "goal": "Öğrenci yoğunlukla ilgili hipotezini sınar ve bulgularını yeni bir durumun açıklamasında kullanır.", "steps": ["Terazilerde eşit hacimli örnekleri karşılaştırın. Suyu 100 mL, yağı 200 mL yapın. Kütlesi daha fazla olan yağ hangi katmanda?", "Karşılaştır bölümünde aynı plastik blok için iki kapta tahmin yapın. Blokları birlikte bırakın. Sonucu yoğunluk tablosuyla açıklayın.", "Uygula bölümünde tuzlu suyun kütlesini ve hacmini okuyun. Askıda kalacak bloğu tasarlayın. Karışım değişince tahmininizi yeniden sınayın."], "evidence": "Öğrenci bir hipotez, onu sınayan iki gözlem ve başka sıvı için gerekçeli bir tahmin sunar. Gözleminizi ve gerekçenizi açıklayın.", "mis": "Toplam kütle tek başına belirleyici değildir. Temsilî bloklar sıvı emmez. Tüm plastikler aynı yoğunluğa sahip değildir.", "kit": "İki şeffaf kap, su, az miktarda zeytinyağı, ölçü kabı, tepsi", "activity": ["Kaplara farklı miktarlarda su koyun. Her kaba aynı miktarda yağ eklendiğinde oluşacak katmanları çizin.", "Yağı yavaşça ekleyin. Kaplar durulduğunda katmanları gözleyin ve sıralarını karşılaştırın.", "Daha çok yağ kullansaydınız sıralamanın değişip değişmeyeceğini açıklayın. Atık yağı ayrı toplayın."], "result": "İki katman çizimi ve miktar değişimine ilişkin gerekçeli tahmin.", "caption": "Su 100 mL’den 200 mL’ye çıkarken kütlesi iki katına çıkar. Modelde 200 mL su 200 g, aynı hacimdeki zeytinyağı 182 g gelir.", "proof": [["FB.6.5.4 a", "Hipotezini sına", "Su ve yağı eşit hacimde tart. Aynı maddeden iki farklı boy bloğu sırayla suya bırak. Kütle tek başına batmayı açıklar mı?"], ["FB.6.5.4 b", "Yeni durumda kullan", "Tuzlu suyun ölçümlerini kullanarak askıda kalacak bloğu tasarla. Karışım değişince yeniden dene."]], "science": "Blok hacmi 8, 16, 24 veya 32 cm³ olabilir. Hacim değiştiğinde aynı malzemenin kütlesi orantılı değişir. Blok sıvıyı emmez ve çözünmez. Yoğunluklar örnek değerlerdir.", "reference": "https://tymm.meb.gov.tr/fen-bilimleri-dersi/unite/413"}].find(i=>i.id===lab);
  const mk=(id,txt,tag='button')=>{const b=document.createElement(tag);b.id=id;b.innerHTML=txt;return b}
  const glyph=d=>'<svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="'+d+'"/></svg>';
  const grid=glyph('M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z'),chev=glyph('M6 9l6 6 6-6');
- const old=mk('oldBar','', 'div'),home=mk('homeLab',grid),other=mk('otherLab',''),mode=mk('modeLab',''),teacher=mk('planLab',icon('teach')+'Ders planı'),fs=mk('fsLab',icon('full')),classic=mk('classicLab',grid+' Atölyeler'),mini=mk('miniLab','Sade sahne'),name=mk('nameLab',infoP.code+' · '+infoP.name,'strong');
- old.append(classic,name,mini,teacher,fs);app.prepend(old);hdr.prepend(home);hdr.insertBefore(mode,nav);tools.append(other);
+ const old=mk('oldBar','', 'div'),home=mk('homeLab',grid),other=mk('otherLab',''),teacher=mk('planLab',icon('teach')+'Ders planı'),fs=mk('fsLab',icon('full')),classic=mk('classicLab',grid+' Atölyeler'),mini=mk('miniLab','Sade sahne'),name=mk('nameLab',infoP.code+' · '+infoP.name,'strong');
+ old.append(classic,name,mini,teacher,fs);app.prepend(old);hdr.insertBefore(home,nav);tools.append(other);
  const label=(el,txt)=>{el.title=txt;el.setAttribute('aria-label',txt)}
- label(home,'Atölyeleri ve görünümü seç');label(fs,'Tam ekran');label(other,'Mevcut düzenle karşılaştır');
+ home.innerHTML=grid+'<span>Deneyler</span>';label(home,'Deneyler sayfasına dön');label(fs,'Tam ekran');label(other,'Mevcut düzenle karşılaştır');
  other.innerHTML=glyph('M3 5h18v14H3zM12 5v14M6 12h3m6 0h3')+'<span>Önce</span>'
  other.onclick=()=>window.switchView(false);mini.onclick=()=>window.switchView(true);
  home.onclick=classic.onclick=()=>{stop();g44Home()}
@@ -1351,12 +1468,7 @@ init()
  window.addEventListener('pagehide',()=>document.removeEventListener('fullscreenchange',syncSize))
  function planView(){dialog('Ders planı','<p>'+infoP.code+' · '+infoP.name+' · '+infoP.minutes+' dakika</p><h3>'+infoP.question+'</h3><p>'+infoP.goal+'</p>'+infoP.steps.map((s,i)=>'<p><b>'+(i+1)+'.</b> '+s+'</p>').join('')+'<details><summary>Modelin sınırları</summary><p>'+infoP.science+'</p></details>')}
  teacher.onclick=planView;
- const more=$('more').onclick;$('more').onclick=()=>{more();if(modern()){let b=mk('openPlan',icon('teach')+'Ders planı');b.className='choice';b.onclick=planView;$('body').append(b)}}
  function modern(){return document.body.classList.contains('fresh')}
- function syncNav(){const b=nav.querySelector('[aria-pressed=true]');if(!b)return;mode.innerHTML=b.innerHTML+chev;label(mode,'Çalışma alanı · '+b.innerText.trim())}
- for(const b of nav.children)b.addEventListener('click',syncNav)
- mode.onclick=()=>{dialog(infoP.title,[...nav.children].map((b,i)=>'<button class="choice" id="selectArea'+i+'">'+b.innerHTML+(b.getAttribute('aria-pressed')==='true'?' ✓':'')+'</button>').join(''),true);[...nav.children].forEach((b,i)=>$('selectArea'+i).onclick=()=>{dismiss();b.click();syncNav()})}
- new MutationObserver(syncNav).observe(nav,{attributes:true,subtree:true,attributeFilter:['aria-pressed']})
  let update=()=>{}
  if(moon){
   const hint=mk('moonHint','Ay’ı yörüngede sürükle.','div');$('space').append(hint);
@@ -1390,18 +1502,18 @@ init()
     const cnt=s.marks.filter(a=>a!==null).length;
     card.textContent=s.dropped?(anim?'Blokları izle.':'Ne fark ettin?'):s.pair?'Bloklar nerede durur?':'Blok iki kapta da yüzer mi?'
     tip.textContent=s.dropped?(anim?'':s.pair?'Sonuçları karşılaştır.':'Başka bir blok dene.'):cnt===2?'Tahminlerini sına.':cnt===1?'Diğer kapta da yerini işaretle.':'Her kapta tahmin ettiğin yere dokun.'
-    $('save').hidden=!s.dropped;$('release').setAttribute('aria-label',s.dropped?'Blokları al':'İki bloğu da bırak')
+    $('release').setAttribute('aria-label',s.dropped?'Blokları al':'İki bloğu da bırak')
     $('prompt').classList.toggle('feedback',!$('prompt').hidden&&!!$('prompt').textContent&&$('prompt').dataset.flash==='1')
     $('prompt').classList.toggle('twin',!!s.twin&&s.dropped)
     $('pairControl').classList.toggle('pairOn',!!s.pair)
     app.classList.toggle('result',s.dropped)
-   }else{if(actionsP.parentNode!==station)station.append(actionsP);$('save').hidden=false;$('release').removeAttribute('aria-label')}
+   }else{if(actionsP.parentNode!==station)station.append(actionsP);$('release').removeAttribute('aria-label')}
   }
   window.adjustPilot=sync;window.addEventListener('resize',sync)
-  update=()=>{if(modern()){sync()}else{if(actionsP.parentNode!==station)station.append(actionsP);$('save').hidden=false;$('release').removeAttribute('aria-label')}requestAnimationFrame(resize)}
+  update=()=>{if(modern()){sync()}else{if(actionsP.parentNode!==station)station.append(actionsP);$('release').removeAttribute('aria-label')}requestAnimationFrame(resize)}
  }
  window.switchView=on=>{
-  document.body.classList.toggle('fresh',on);syncNav();update()
+  document.body.classList.toggle('fresh',on);update()
   if(!moon)status();if(document.activeElement&&document.activeElement.offsetWidth===0)(on?home:mini).focus()
  }
  window.switchView('1'==='1')
