@@ -247,9 +247,9 @@ new ResizeObserver(()=>refresh()).observe(c);ui()
  const sunlight=new Image()
  sunlight.onload=()=>{
   const tmp=document.createElement('canvas');tmp.width=tmp.height=N
-  const tx=tmp.getContext('2d');tx.drawImage(sunlight,0,0,N,N)
+  const tx=tmp.getContext('2d');tx.drawImage(sunlight,sunlight.width*.26,sunlight.height*.26,sunlight.width*.48,sunlight.height*.48,0,0,N,N)
   let rgb0=tx.getImageData(0,0,N,N).data
-  for(let i=0;i<rgb0.length;i+=4)if(im.data[i+3]&&rgb0[i]>90&&rgb0[i+3]>155)for(let j=0;j<3;j++)im.data[i+j]=.75*rgb0[i+j]+.25*im.data[i+j]
+  for(let i=0;i<rgb0.length;i+=4)if(im.data[i+3]){let edge=Math.min(1,Math.min((i/4)%N,N-1-(i/4)%N)/(N*.13));for(let j=0;j<3;j++)im.data[i+j]+=.58*edge*(rgb0[i+j]-im.data[i+j])}
   ctx.putImageData(im,0,0);thumbnails=[];lastTime=-1;ui()
  }
  sunlight.src='../ay/sun.webp'
