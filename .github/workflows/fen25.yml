@@ -22,7 +22,7 @@ jobs:
           npm install --no-save --ignore-scripts playwright-core@1.51.1 sharp@0.33.5
           python3 -m http.server 8051 --bind 127.0.0.1 >/tmp/fen.log 2>&1 &
           sleep 1
-          ONLY='' node qa25/check.cjs
+          ONLY='' node qa25/smoke.cjs
       - uses: actions/upload-artifact@v4
         if: always() && hashFiles('results/*.json') != ''
         with:
