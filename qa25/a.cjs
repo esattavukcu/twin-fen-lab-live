@@ -29,7 +29,7 @@ const pair = p => p.evaluate(() => window.readPair11())
 module.exports = {
   ay: {
     inputs:[0,180,90], setup,
-    step:(p,n) => range(p,'scrub',n),
+    step:async(p,n) => (await p.evaluateHandle(i=>window.twinRail.target(document.getElementById('p'+i)),n/45)).asElement().click(),
     read:async p => Number((await pair(p)).match(/%(\d+)/)[1]),
     expected:n => Math.round(50*(1-Math.cos(n*Math.PI/180))),
     fixed:'Dünya’dan bakış, aynı aydınlatma, yörünge açısına göre aydınlık yüzdesi', tol:0

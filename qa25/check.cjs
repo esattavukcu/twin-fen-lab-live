@@ -44,7 +44,7 @@ async function test(browser,k){
  await box.waitFor({state:'visible',timeout:2700})
  const tags=await box.locator('section small').allInnerTexts()
  r.record=[r.steps.at(-1).label,endLabel].every((x,i)=>x&&tags[i]?.includes(x))
- r.keys=tags.length===2
+ r.keys=tags.length===2;await page.waitForTimeout(330);await shot('pair',false)
  await box.locator('textarea').fill('İki ayrı gözlem')
  await box.getByText('Yorumumu sakla',{exact:true}).click()
  r.note=await box.locator('article').count()
@@ -52,7 +52,7 @@ async function test(browser,k){
  r.retained=(await hold.innerText())==='İki an'
  await page.setViewportSize({width:1024,height:640})
  await page.waitForTimeout(260)
- r.layout=await page.evaluate(()=>({overflow:document.documentElement.scrollWidth-innerWidth,clip:document.documentElement.scrollHeight-innerHeight,broken:Array.from(document.images).filter(x=>x.getClientRects().length&&x.src&&!x.naturalWidth).length}))
+ await shot('small',false);r.layout=await page.evaluate(()=>({overflow:document.documentElement.scrollWidth-innerWidth,clip:document.documentElement.scrollHeight-innerHeight,broken:Array.from(document.images).filter(x=>x.getClientRects().length&&x.src&&!x.naturalWidth).length}))
  }catch(e){r.failure=e.message.slice(0,400);await shot('error',false).catch(()=>{})}
  finally{await page.close();console.log('ROW25 '+k+' '+JSON.stringify(r))}
 }

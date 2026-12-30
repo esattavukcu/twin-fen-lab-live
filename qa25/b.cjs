@@ -36,6 +36,7 @@ module.exports = {
     setup:async p=>{await p.locator('#scene').waitFor()},
     step:async (p,n)=>{
       await click(p,'#new')
+      await p.waitForFunction(()=>!window.twinRail.target(document.querySelector('.panel.a input[type=range]')).disabled)
       const jar = i=>click(p,'[data-jar="'+i+'"]')
       await jar(0)
       await jar(2)
@@ -113,6 +114,7 @@ module.exports = {
     },
     step:async (p,n)=>{
       await click(p,'#new')
+      await p.waitForFunction(()=>!window.twinRail.target(document.querySelector('.panel.a input[type=range]')).disabled)
       await range(p,'.panel.a input[type=range]',n)
       await select(p,'#alarm',20)
       await click(p,'#run')

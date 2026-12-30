@@ -58,6 +58,8 @@ ctrl.type='button';ctrl.id='twinHold';ctrl.title=focus;ctrl.setAttribute('aria-l
 ctrl.style.cssText='flex:none;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;min-width:0;min-height:36px;font:600 clamp(12px,1vw,16px) Arial,sans-serif;padding:6px 10px;background:#103335;border:1px solid #5caaa6;color:#adfff4;border-radius:10px;cursor:pointer'
 const mount=()=>{
  const rail=document.querySelector('twin-rail')?.shadowRoot
+ const right=rail?.querySelector('.right')
+ if(right){right.insertBefore(ctrl,rail.querySelector('.video')?.closest('.right')===right?rail.querySelector('.video'):null);return true}
  const how=rail?.querySelector('.video')||document.getElementById('plan')||document.getElementById('help')
  if(!how)return false
  how.before(ctrl)
