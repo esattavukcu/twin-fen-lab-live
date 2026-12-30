@@ -14,7 +14,7 @@ button,input,select,textarea{font:inherit;color:inherit;accent-color:#fbd47f}but
 
 </style></head><body>
 <header><button id="back">‹ Deneyler</button><strong>Tekne Tasarım Atölyesi</strong><button aria-label="Tam ekran" id="full">⛶</button><button id="sound" aria-label="Ses" aria-pressed="false">♩ ×</button></header>
-<main id="scene"></main><nav id="dock" aria-label="Deney araçları"><div class="group"><button id="h0"><img src="art/0.webp" alt="">Sığ</button><button id="h1"><img src="art/1.webp" alt="">Orta</button><button id="h2"><img src="art/2.webp" alt="">Derin</button></div><label>Taban çapı <output id="diaVal"></output><br><input id="dia" type="range" min="9" max="18" value="14" step="1"></label><label>Yük <output id="loadVal"></output><br><input id="load" type="range" min="0" max="450" value="120" step="10"></label><button class="go" id="launch">Suya bırak</button><button id="test">Yeni yük</button></nav>
+<main id="scene"></main><nav id="dock" aria-label="Deney araçları"><div class="group"><button id="h0"><img src="art/0.webp" alt="">Sığ</button><button id="h1"><img src="art/1.webp" alt="">Orta</button><button id="h2"><img src="art/2.webp" alt="">Derin</button></div><label>Taban çapı <output id="diaVal"></output><br><input id="dia" type="range" min="9" max="18" value="14" step="1"></label><label>Yük <output id="loadVal"></output><br><input id="load" type="range" min="0" max="450" value="120" step="10"></label><button class="go" id="launch">Suya bırak</button><button id="test">Yeni yük</button><button id="more">+10 g</button></nav>
 <footer><span id="hint" role="status"></span><button id="log">Kayıtlar · 0</button><button id="undo" aria-label="Son kaydı geri al" title="Son kaydı geri al">↶</button><button id="again" title="Düzeneği sıfırla" aria-label="Düzeneği sıfırla">↻</button><button id="plan">Ders planı</button><button id="how">▷ Nasıl kullanılır?</button></footer>
 <dialog id="journal"><div class="line"><h2>Denemelerim</h2><button id="close">Kapat</button></div><div id="entries"></div><p id="ask"></p><textarea id="note" placeholder="Gözlemim ve gerekçem…" aria-label="Kendi açıklamam" maxlength="480"></textarea><button class="go" id="write">Yorumumu ekle</button><p id="warning" role="status"></p></dialog>
 <script>
@@ -36,7 +36,7 @@ bind('close',()=>$('journal').close())
 bind('write',()=>{let note=$('note').value.trim();if(!note||!book.length){$('warning').textContent='Kaydettiğin bir denemeye dayanarak gözlemini yaz.';return}notes.push({note,data:book.slice()});$('note').value='';entries();$('warning').textContent='Yorumun bu oturumda saklandı.';$('entries').scrollTop=$('entries').scrollHeight})
 count()
 
-let shape,wet,target
+let shape,wet,target,previousBoat
 const heights=[1,2.5,4]
 function hull(d,h,m){let volume=Math.PI*d*d*h/4,total=120+m;return {volume,total,ratio:total/volume,depth:total*h/volume,ok:total<volume}}
 function setup(){
@@ -45,19 +45,22 @@ function setup(){
  scene.innerHTML='<div class="cap">'+(target?'Hedef · '+target+' g yükü taşı':'Aynı kil, farklı gövde')+'<span class="small">Durgun tatlı su · 120 g su geçirmez kil · Çizim ölçekli değildir</span></div><div class="read">Kenar '+num(h)+' cm<br>Çap '+d+' cm<br>Toplam '+(120+m)+' g</div><div id="boat" style="top:48%;width:min('+d*2.7+'cqw,'+d*4+'cqh);height:min('+(6+h*4.1)+'cqh,23cqw)"><img src="art/'+shape+'.webp" alt="Kil tekne">'+(m?'<img class="weight" src="art/3.webp" alt="Merkezdeki yük"><img class="bow" src="art/'+shape+'.webp" alt="">':'')+'</div><div id="water"></div><div id="detail">Suyun yoğunluğu 1 g/cm³<br>Yük merkezde, gövde dengede.</div>'
  $('launch').textContent='Suya bırak';hint('Kenarı ve çapı belirle. Suya bırakınca kenarın su çizgisine uzaklığını izle.')
 }
-function reset(){shape=0;target=0;$('dia').value=14;$('load').value=120;setup()}
+function reset(){shape=0;target=0;previousBoat=null;$('dia').value=14;$('load').value=120;setup()}
 for(let i=0;i<3;i++)bind('h'+i,()=>{shape=i;setup()})
-$('dia').oninput=setup;$('load').oninput=()=>{target=0;setup()}
+$('dia').oninput=setup;$('load').oninput=()=>{let old=target;target=0;setup();if(old)hint('Yeni yük hedefinden serbest denemeye döndün.')}
+bind('more',()=>{if(val('load')>=450)return hint('En yüksek yükteyiz. Şimdi gövdeyi değiştir.');$('load').value=val('load')+10;target=0;setup();$('launch').click()})
 bind('test',()=>{target=target===340?420:340;$('load').value=target;setup();hint('Yükü değiştirmeden yeni bir gövde dene.')})
 bind('launch',()=>{
  if(wet)return setup()
  wet=true
  let d=val('dia'),m=val('load'),h=heights[shape],r=hull(d,h,m)
- let message=r.ok?'Kenar suyun '+num(h-r.depth)+' cm üstünde':'Su aldı ve battı'
+ let message=r.ok?'Kenar suyun '+((h-r.depth)<.01?'0,01 cm’den az':num(h-r.depth)+' cm')+' üstünde':'Su aldı ve battı'
  $('boat').style.top=r.ok?'calc(57% + '+($('boat').offsetHeight*r.ratio*.72)+'px)':'97%'
- $('detail').innerHTML='<strong>'+message+'</strong><br>Dış hacim '+num(r.volume)+' cm³<br>Su almadan önce ortalama yoğunluk '+r.ratio.toLocaleString('tr-TR',{maximumFractionDigits:3})+' g/cm³'
+ $('detail').innerHTML='<strong>'+message+'</strong><br>Dış hacim '+num(r.volume)+' cm³<br>Su almadan önce ortalama yoğunluk '+r.ratio.toLocaleString('tr-TR',{maximumFractionDigits:5})+' g/cm³'
+ if(previousBoat&&scene.insertAdjacentHTML)scene.insertAdjacentHTML('beforeend','<div style="position:absolute;bottom:5%;right:3%;color:white;text-align:right;max-width:43%;font-size:.87em">Önceki · '+previousBoat+'</div>')
+ previousBoat=d+' × '+num(h)+' cm · '+m+' g<br>'+message
  $('launch').textContent='Kıyıya al'
- record('Çap '+d+' cm · Kenar '+num(h)+' cm · '+m+' g yük · '+num(r.volume)+' cm³ · '+message,book.length?'Yükü artırarak sınırı bul. Yeni yükte hangi gövdeyi seçersin?':'Yükü sabit tut. Sadece kenarı değiştirip tekrar suya bırak.')
+ record((target?'Hedef '+target+' g · ':'')+'Çap '+d+' cm · Kenar '+num(h)+' cm · '+m+' g yük · '+num(r.volume)+' cm³ · '+r.ratio.toLocaleString('tr-TR',{maximumFractionDigits:5})+' g/cm³ · '+message,book.length?'Yükü artırarak sınırı bul. Yeni yükte hangi gövdeyi seçersin?':'Yükü sabit tut. Sadece kenarı değiştirip tekrar suya bırak.')
 })
 
 bind('again',()=>{reset();hint('Düzenek başa döndü. Denemelerin Kayıtlar’da duruyor.')});reset()

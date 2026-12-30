@@ -8,7 +8,7 @@ button,input,select,textarea{font:inherit;color:inherit;accent-color:#fbd47f}but
 
 </style></head><body>
 <header><button id="back">‹ Deneyler</button><strong>Karışımları Ayır</strong><button aria-label="Tam ekran" id="full">⛶</button><button id="sound" aria-label="Ses" aria-pressed="false">♩ ×</button></header>
-<main id="scene"></main><nav id="dock" aria-label="Deney araçları"><div class="group"><button id="m0"><img src="art/0.webp" alt="">Kum + su</button><button id="m1"><img src="art/1.webp" alt="">Tuz + su</button><button id="m2"><img src="art/2.webp" alt="">Yağ + su</button><button id="m3"><img src="art/0.webp" alt="">Üçlü karışım</button></div><div class="group"><button id="p0"><img src="art/3.webp" alt="">Süz</button><button id="p1"><img src="art/4.webp" alt="">Buharlaştır</button><button id="p2"><img src="art/5.webp" alt="">Damıt</button><button id="p3"><img src="art/2.webp" alt="">Yoğunluk farkı</button></div><button class="go" id="run">Uygula</button><button id="fresh">Yeni örnek</button></nav>
+<main id="scene"></main><nav id="dock" aria-label="Deney araçları"><div class="group"><button id="m0"><img src="art/0.webp" alt="">Kum + su</button><button id="m1"><img src="art/1.webp" alt="">Tuz + su</button><button id="m2"><img src="art/2.webp" alt="">Yağ + su</button><button id="m3"><img src="art/0.webp" alt="">Üçlü karışım</button><button id="m4"><img src="art/1.webp" alt="">Saf su</button></div><div class="group"><button id="p0"><img src="art/3.webp" alt="">Süz</button><button id="p1"><img src="art/4.webp" alt="">Buharlaştır</button><button id="p2"><img src="art/5.webp" alt="">Damıt</button><button id="p3"><img src="art/2.webp" alt="">Yoğunluk farkı</button></div><button class="go" id="run">Uygula</button><label id="transfer" hidden>Aktar <select id="sample"><option value="0">Süzüntü</option><option value="1">Kum</option></select></label><button id="fresh">Yeni örnek</button></nav>
 <footer><span id="hint" role="status"></span><button id="log">Kayıtlar · 0</button><button id="undo" aria-label="Son kaydı geri al" title="Son kaydı geri al">↶</button><button id="again" title="Düzeneği sıfırla" aria-label="Düzeneği sıfırla">↻</button><button id="plan">Ders planı</button><button id="how">▷ Nasıl kullanılır?</button></footer>
 <dialog id="journal"><div class="line"><h2>Denemelerim</h2><button id="close">Kapat</button></div><div id="entries"></div><p id="ask"></p><textarea id="note" placeholder="Gözlemim ve gerekçem…" aria-label="Kendi açıklamam" maxlength="480"></textarea><button class="go" id="write">Yorumumu ekle</button><p id="warning" role="status"></p></dialog>
 <script>
@@ -31,8 +31,9 @@ bind('write',()=>{let note=$('note').value.trim();if(!note||!book.length){$('war
 count()
 
 let mix,op,rest,steps
-const methods=['Süzme','Buharlaştırma','Damıtma','Yoğunluk farkı'],mixtures=['Kumlu su','Tuzlu su','Yağlı su','Kum + tuz + su']
+const methods=['Süzme','Buharlaştırma','Damıtma','Yoğunluk farkı'],mixtures=['Kumlu su','Tuzlu su','Yağlı su','Kum + tuz + su','Saf su']
 function split(i,p){
+ if(i===4)return p===1?[-1,'0 g katı kaldı','100 g su havaya geçti',1]:p===2?[-1,'0 g katı kaldı','100 g saf su toplandı',1]:[4,'Katı veya ayrı tabaka yok','100 g saf su',1]
  if(i===2)return p===3?[1,'Üstte 20 g yağ','Altta 100 g su',2]:p===0?[2,'Yağ ve su filtreden geçti','Ayrı bir ürün yok',2]:[2,'Yağlı örneği ısıtmıyoruz','Başka yöntem seç',2]
  if(p===3)return i===1?[1,'İkinci bir katman oluşmadı','Tuzlu su kaldı',1]:[i,'Kum dibe çöktü','Aktarırken kum kalabilir. Süzerek kontrol et.',0]
  if(p===0)return i===1?[1,'Süzüntü · 110 g','Tuz hâlâ çözünmüş durumda',1]:[i===3?1:-1,'Filtrede 15 g kum',i===3?'110 g tuzlu süzüntü':'100 g su',1]
@@ -40,26 +41,30 @@ function split(i,p){
  return [-1,salt+' kaldı',p===2?'100 g su toplandı':'100 g su havaya geçti',p===2?1:i===1?4:0]
 }
 function paint(result=null){
- group('m',4,mix);group('p',4,op)
+ group('m',5,mix);group('p',4,op)
  let src=rest<0?mix:rest,done=!!result
  const fig=(i,t,s,c='')=>'<figure class="'+c+'"><img src="art/'+i+'.webp" alt=""><strong>'+t+'</strong><small>'+s+'</small></figure>'
- scene.innerHTML='<div class="cap">'+mixtures[mix]+'<span class="small">100 g su · '+['15 g kum','10 g tuz','20 g yağ','15 g kum ve 10 g tuz'][mix]+' · İdeal geri kazanım</span></div><div class="bench">'+fig([0,1,2,0][src],mixtures[src],mix===3&&src===1?'Süzüntü':'Başlangıç')+fig([3,4,5,2][op],methods[op],op===3?'Çökelme ve katmanlar':'Temsilî düzenek')+(done?fig(result[3],result[1],result[2],'out'):'<strong>Ne elde edeceksin?</strong>')+'</div><div class="hud">'+(steps.join(' → ')||'Önce hangi maddeyi geri almak istiyorsun?')+'</div>'
+ scene.innerHTML='<div class="cap">'+mixtures[mix]+'<span class="small">100 g su · '+['15 g kum','10 g tuz','20 g yağ','15 g kum ve 10 g tuz','Kontrol örneği'][mix]+' · İdeal geri kazanım</span></div><div class="bench">'+fig([0,1,2,0,1][src],mixtures[src],mix===3&&src===1?'Süzüntü · Kenarda 15 g kum':'Başlangıç')+fig([3,4,5,2][op],methods[op],op===3?'Çökelme ve katmanlar':'Temsilî düzenek')+(done?(mix===4&&op===1?'<div class="out"><strong>Kap boş</strong><br>Katı kalmadı. 100 g su buharlaştı.</div>':(src===1&&op===2?'<figure class="out"><div class="line" style="gap:0"><img style="width:46%;height:25cqh" src="art/4.webp" alt="Tuz"><img style="width:46%;height:25cqh" src="art/1.webp" alt="Su"></div><strong>10 g tuz kaldı</strong><small>100 g su toplandı</small></figure>':fig(result[3],result[1],result[2],'out'))):'<strong>Ne elde edeceksin?</strong>')+'</div><div class="hud">'+(((steps.length>3?'… → ':'')+steps.slice(-3).join(' → '))||'Önce hangi maddeyi geri almak istiyorsun?')+'</div>'
 }
-function fresh(){rest=mix;steps=[];paint();hint('Bir yöntem seçip uygula. Hangi bileşeni geri alabildin?')}
+function fresh(){$('sample').value=0;$('transfer').hidden=true;rest=mix;steps=[];paint();hint('Bir yöntem seçip uygula. Hangi bileşeni geri alabildin?')}
 function reset(){mix=1;op=0;fresh()}
-for(let i=0;i<4;i++){
+bind('m4',()=>{mix=4;fresh()});for(let i=0;i<4;i++){
  bind('m'+i,()=>{mix=i;fresh()})
  bind('p'+i,()=>{op=i;if(rest<0)fresh();else paint()})
 }
+$('sample').onchange=()=>{paint();hint(val('sample')?'Kum kabını seçtin. Hangi sıvıyı ayırmayı bekliyorsun?':'Süzüntü kabını seçtin. Başka hangi madde kalmış olabilir?')}
 bind('fresh',fresh)
 bind('run',()=>{
- if(rest<0)return fresh()
+ if(rest<0)fresh()
+ if(mix===3&&rest===1&&val('sample')===1){record('Kum kabı seçildi · 15 g kum · Serbest sıvı yok','Kum kabında sıvı yok. Hangi kapta tuz kalmış olabilir?');return}
  let r=split(rest,op)
  if(mix===2&&op>0&&op<3){hint('Yağ içeren örneği ısıtmıyoruz. Katmanları incele.');return}
  if(rest!==3&&rest===0&&op>0&&op<3){hint('Önce kumun filtrede kalıp kalmayacağını dene.');return}
- if(rest===3&&op>0&&op<3){hint('Kum ile tuzu ayrı geri almak için önce kumun sudan ayrılmasını dene.');return}
+ if(rest===3&&op>0&&op<3){record('İlk yöntem · '+methods[op]+' · Kum ve tuz aynı kapta kalır.','');hint('Kum ile tuzu ayrı geri almak için önce kumun sudan ayrılmasını dene.');return}
  let more=rest===3&&op===0
- steps.push(methods[op]);steps=steps.slice(-3);paint(r)
+ if(more)$('transfer').hidden=false
+ if(r[0]===-1)$('transfer').hidden=true
+ steps.push(methods[op]);paint(r)
  record(mixtures[mix]+' · '+steps.join(' → ')+' · '+r[1]+' · '+r[2],more?'Şimdi süzüntüden hem suyu hem tuzu elde etmeyi dene.':r[0]===-1||mix===2&&op===3?'Yeni örnekle başka bir yöntem dene. Elde ettiğin miktarları karşılaştır.':'Sonuca bakarak yeni bir yöntem seç.')
  rest=more?1:mix===2&&op===3?-1:r[0]
 })

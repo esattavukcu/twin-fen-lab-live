@@ -31,8 +31,8 @@ bind('close',()=>$('journal').close())
 bind('write',()=>{let note=$('note').value.trim();if(!note||!book.length){$('warning').textContent='Kaydettiğin bir denemeye dayanarak gözlemini yaz.';return}notes.push({note,data:book.slice()});$('note').value='';entries();$('warning').textContent='Yorumun bu oturumda saklandı.';$('entries').scrollTop=$('entries').scrollHeight})
 count()
 
-let noise,previous,hypothesis,first
-$('undo').addEventListener('click',()=>{let last=book.slice().reverse().find(v=>/^[0-9] m · Kaynak/.test(v));previous=last?[+last[0],+last.split('Kaynak ')[1][0],+last.includes('Kuş sesi')]:null})
+let noise,previous,hypothesis,first,lastWave
+$('undo').addEventListener('click',()=>{let last=book.slice().reverse().find(v=>/^[0-9] m · Kaynak/.test(v));hypothesis=book.slice().reverse().find(x=>x.includes('Problem, uzaklık ve kaynak'))||'';lastWave=null;previous=last?[+last[0],+last.split('Kaynak ')[1][0],+last.includes('Kuş sesi')]:null})
 const prediction=document.createElement('dialog')
 prediction.innerHTML='<div class="line"><h2>Arka sırada ses neden seçilmiyor?</h2><button id="quit">Kapat</button></div><label>Problemim ve olası nedenler<textarea id="problem" maxlength="200"></textarea></label><label>Kaynak sabitken uzaklığı artırırsam…<textarea id="far" maxlength="200"></textarea></label><label>Uzaklık sabitken kaynak ayarını artırırsam…<textarea id="strong" maxlength="200"></textarea></label><button class="go" id="commit">Hipotezlerimi sakla</button><p id="alert"></p>'
 document.body.append(prediction)
@@ -41,9 +41,10 @@ function paint(measured=false){
  let d=val('distance'),v=val('volume'),r=signal(d,v,noise)
  group('noise',2,noise);$('distanceVal').textContent=d+' m';$('volumeVal').textContent=v+' / 5'
  let wave=Array.from({length:601},(_,i)=>i+','+(65-10*r.strength*Math.sin(i*.17)-r.bg*10*(Math.sin(i*1.17)+.5*Math.cos(i*3.52)))).join(' ')
- scene.innerHTML='<div class="cap">'+(measured?r.result:'Aynı sesi ne değiştirir?')+'</div><svg id="wave" viewBox="0 0 600 130"><rect x="0" y="'+(65-r.bg*15)+'" width="600" height="'+r.bg*30+'" fill="#b97a2d49"/><polyline points="'+(measured?wave:'0,65 600,65')+'" fill="none" stroke="#006675" stroke-width="2"/></svg><img class="object" src="art/0.webp" alt="Kaynak" style="left:2%;width:13%;height:29%;bottom:26%"><img id="mic" class="object" style="left:'+(8.5+10*d)+'%" alt="Alıcı" src="art/1.webp">'+(noise?'<img class="object" style="width:10%;left:2%;top:16%;height:18%" alt="Kuş" src="art/2.webp">':'')+'<div class="rail">'+Array.from({length:9},(_,i)=>'<span>'+i+' m</span>').join('')+'</div><div class="hud">Turkuaz · Alıcı izi &nbsp; | &nbsp; Sarı · Arka plan &nbsp; | &nbsp; İşitme testi değildir.</div>'
+ scene.innerHTML='<div class="cap">'+(measured?r.result:'Aynı sesi ne değiştirir?')+'</div><svg id="wave" viewBox="0 0 600 130"><rect x="0" y="'+(65-r.bg*15)+'" width="600" height="'+r.bg*30+'" fill="#b97a2d49"/>'+(lastWave?'<polyline points="'+lastWave+'" fill="none" stroke="#aa612a" stroke-width="2" stroke-dasharray="4 3"/>':'')+'<polyline points="'+(measured?wave:'0,65 600,65')+'" fill="none" stroke="#006675" stroke-width="2"/></svg><img class="object" src="art/0.webp" alt="Kaynak" style="left:2%;width:13%;height:29%;bottom:26%"><img id="mic" class="object" style="left:'+(8.5+10*d)+'%" alt="Alıcı" src="art/1.webp">'+(noise?'<img class="object" style="width:10%;left:2%;top:16%;height:18%" alt="Kuş" src="art/2.webp">':'')+'<div class="rail">'+Array.from({length:9},(_,i)=>'<span>'+i+' m</span>').join('')+'</div><div class="hud">Kesikli · Önceki iz &nbsp; | &nbsp; Turkuaz · Alıcı izi &nbsp; | &nbsp; Sarı · Arka plan &nbsp; | &nbsp; İşitme testi değildir.</div>'
+ if(measured)lastWave=wave
 }
-function reset(){$('volume').value=$('distance').value=2;noise=0;previous=null;hypothesis='';first=true;paint();hint('Hipotezini kur. İlk ölçümü al ve sadece mikrofonu uzaklaştır.')}
+function reset(){lastWave=null;$('volume').value=$('distance').value=2;noise=0;previous=null;hypothesis='';first??=true;for(let field of ['problem','far','strong'])$(field).value='';paint();hint('Hipotezini kur. İlk ölçümü al ve sadece mikrofonu uzaklaştır.')}
 $('volume').oninput=$('distance').oninput=()=>paint()
 for(let i=0;i<2;i++)bind('noise'+i,()=>{noise=i;paint()})
 bind('hyp',()=>prediction.showModal());bind('quit',()=>prediction.close())

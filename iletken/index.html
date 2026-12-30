@@ -9,7 +9,7 @@ button,input,select,textarea{font:inherit;color:inherit;accent-color:#fbd47f}but
 
 </style></head><body>
 <header><button id="back">‹ Deneyler</button><strong>İletkenlik Dedektifi</strong><button aria-label="Tam ekran" id="full">⛶</button><button id="sound" aria-label="Ses" aria-pressed="false">♩ ×</button></header>
-<main id="scene"></main><nav id="dock" aria-label="Deney araçları"><div class="group"><button id="s0"><img src="art/1.webp" alt="">Bakır</button><button id="s1"><img src="art/2.webp" alt="">Plastik</button><button id="s2"><img src="art/0.webp" alt="">Kaşık</button><button id="s3"><img src="art/3.webp" alt="">Saf su</button><button id="s4"><img src="art/3.webp" alt="">Tuzlu su</button></div><div class="group"><button id="c0">Ayrık</button><button id="c1">Temas</button></div><button id="handle">Sapa taşı</button><button class="go" id="power">Test et</button></nav>
+<main id="scene"></main><nav id="dock" aria-label="Deney araçları"><div class="group"><button id="s0"><img src="art/1.webp" alt="">Bakır</button><button id="s1"><img src="art/2.webp" alt="">Plastik</button><button id="s2"><img src="art/0.webp" alt="">Kaşık</button><button id="s3"><img src="art/3.webp" alt="">Saf su</button><button id="s4"><img src="art/3.webp" alt="">Tuzlu su</button></div><div class="group"><button id="c0">Ayrık</button><button id="c1">Temas</button></div><button id="kit">Düzeneği kur</button><button id="handle">Sapa taşı</button><button class="go" id="power">Test et</button></nav>
 <footer><span id="hint" role="status"></span><button id="log">Kayıtlar · 0</button><button id="undo" aria-label="Son kaydı geri al" title="Son kaydı geri al">↶</button><button id="again" title="Düzeneği sıfırla" aria-label="Düzeneği sıfırla">↻</button><button id="plan">Ders planı</button><button id="how">▷ Nasıl kullanılır?</button></footer>
 <dialog id="journal"><div class="line"><h2>Denemelerim</h2><button id="close">Kapat</button></div><div id="entries"></div><p id="ask"></p><textarea id="note" placeholder="Gözlemim ve gerekçem…" aria-label="Kendi açıklamam" maxlength="480"></textarea><button class="go" id="write">Yorumumu ekle</button><p id="warning" role="status"></p></dialog>
 <script>
@@ -31,23 +31,31 @@ bind('close',()=>$('journal').close())
 bind('write',()=>{let note=$('note').value.trim();if(!note||!book.length){$('warning').textContent='Kaydettiğin bir denemeye dayanarak gözlemini yaz.';return}notes.push({note,data:book.slice()});$('note').value='';entries();$('warning').textContent='Yorumun bu oturumda saklandı.';$('entries').scrollTop=$('entries').scrollHeight})
 count()
 
-let sample,contact,handle,live
+let sample,contact,handle,live,source,meter
 const names=['Bakır','Plastik','Kaşık','Saf su','Tuzlu su']
 function signal(i,c,h){return !c||i===1||i===2&&h?0:[100,0,98,2,67][i]}
 function show(){
- let water=sample>2,level=live?signal(sample,contact,handle):0
+ let water=sample>2,level=live&&source?signal(sample,contact,handle):0;if(!meter&&level<5)level=0
  group('s',5,sample);group('c',2,+contact)
  $('handle').hidden=sample!==2;$('handle').textContent=handle?'Metale taşı':'Sapa taşı'
  $('power').textContent=live?'Devreyi aç':'Test et'
- let output=live?(level===0?'İz yok':level<5?'Çok zayıf iz':'Belirgin iz'):'Devre açık'
- scene.innerHTML='<div class="cap">'+names[sample]+' · '+output+'<span class="small">3 V · Korumalı akım algılayıcı · Göreli tepki, 0–100</span></div><div class="meter"><div style="width:'+level+'%"></div></div><div class="hud" style="bottom:64%">'+(live?level+' / 100':'—')+'</div><img class="'+(water?'bowl':'sample')+'" src="art/'+[1,2,0,3,3][sample]+'.webp" alt="'+names[sample]+'"><img class="clip" style="left:'+(contact?(water?25:15):4)+'%" src="art/4.webp" alt="Sol prob"><img class="clip" style="left:'+(contact?(water?57:sample===2&&!handle?40:66):78)+'%" src="art/5.webp" alt="Sağ prob"><div class="hud">'+(water?'Sıvı kesiti · İki ayrı elektrot, eşit derinlik':sample===2?(handle?'Metal ve plastik sap':'İki uç metalde'):'Test aralığı')+' · '+(contact?'Uçlar bağlı':'Uçlar ayrık')+'</div>'
+ let output=live&&!meter?(level?'Ampul yandı':'Ampul sönük'):live?(level===0?'İz yok':level<5?'Çok zayıf iz':'Belirgin iz'):'Devre açık'
+ scene.innerHTML='<div class="cap">'+names[sample]+' · '+output+'<span class="small">'+(source?'3 V':'Pil yok')+' · '+(meter?'Korumalı akım algılayıcı':'Ampul')+' · Göreli tepki, 0–100</span></div><svg style="position:absolute;inset:0;width:100%;height:100%" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M'+(contact?(water?26:16):5)+' 61H2V25H11M'+(source?16:20)+' 25H25M75 25H98V61H'+(contact?(water?74:sample===2&&!handle?57:83):95)+'" fill="none" stroke="#344455" stroke-width=".55"/>'+(source?'<path d="M11 25H13M13 21V29M15 23V27M15 25H16" stroke="#243245" stroke-width=".6"/>':'')+'</svg><div class="meter"><div style="width:'+level+'%"></div></div><div class="hud" style="bottom:64%">'+(live?level+' / 100':'—')+'</div><img class="'+(water?'bowl':'sample')+'" src="art/'+[1,2,0,3,3][sample]+'.webp" alt="'+names[sample]+'"><img class="clip" style="left:'+(contact?(water?25:15):4)+'%" src="art/4.webp" alt="Sol prob"><img class="clip" style="left:'+(contact?(water?57:sample===2&&!handle?40:66):78)+'%" src="art/5.webp" alt="Sağ prob"><div class="hud">'+(water?'Sıvı kesiti · İki ayrı elektrot':sample===2&&contact?(handle?'Metal ve plastik sap':'İki uç metalde'):'Test aralığı')+' · '+(contact?'Uçlar bağlı':'Uçlar ayrık')+'</div>'
 }
-function reset(){sample=0;contact=handle=live=false;show();hint('Bakırla önce uçları ayırarak, sonra temas ettirerek test et. Göstergeyi izle.')}
+const kit=document.createElement('dialog')
+kit.innerHTML='<div class="line"><h2>Test devrem</h2><button id="kitEnd">Bitir</button></div><p>Ne bağlayacaksın? Bir güç kaynağı ve bir gösterge seç.</p><div class="line"><button id="battery">3 V korumalı pil</button><button id="off">Pil yok</button><button id="reader">Akım algılayıcı</button><button id="light">Ampul</button></div><p>Algılayıcı küçük akımları gösterebilir. Ampul için daha güçlü akım gerekir.</p>'
+document.body.append(kit)
+function syncKit(){set('battery',source);set('off',!source);set('reader',meter);set('light',!meter)}
+bind('kit',()=>{live=false;show();syncKit();kit.showModal()})
+bind('kitEnd',()=>{kit.close();show();hint('Önce bakır ile kontrol et. Sonra yalnız maddeyi değiştir.')})
+bind('battery',()=>{source=true;syncKit()});bind('off',()=>{source=false;syncKit()})
+bind('reader',()=>{meter=true;syncKit()});bind('light',()=>{meter=false;syncKit()})
+function reset(){source=meter=true;sample=0;contact=handle=live=false;show();hint('Bakırla önce uçları ayırarak, sonra temas ettirerek test et. Göstergeyi izle.')}
 function place(f){live=false;f();show();hint('Enerji kesildi. Uçların yerini kontrol edip yeniden test et.')}
 for(let i=0;i<5;i++)bind('s'+i,()=>place(()=>{sample=i;handle=false}))
 for(let i=0;i<2;i++)bind('c'+i,()=>place(()=>contact=!!i))
 bind('handle',()=>place(()=>handle=!handle))
-bind('power',()=>{live=!live;show();if(live)record(names[sample]+' · '+(contact?'Temas':'Ayrık')+(sample===2?handle?' · sap':' · metal':'')+' · '+signal(sample,contact,handle)+'/100',!contact?'Aynı örneği temas ettirip yeniden test et.':sample===2?'Sağ probu taşı. Kaşığın hangi bölümünü sınadın?':'Örneği değiştir. İki uç aynı şekilde temas ederken izleri karşılaştır.');else hint('Devre açık. Yeni örneğini seç.')})
+bind('power',()=>{live=!live;show();if(live)record((source?'3 V':'Pil yok')+' · '+(meter?'Algılayıcı':'Ampul')+' · '+names[sample]+' · '+(contact?'Temas':'Ayrık')+(sample===2?handle?' · sap':' · metal':'')+' · '+(source&&(meter||signal(sample,contact,handle)>=5)?signal(sample,contact,handle):0)+'/100',!contact?'Aynı örneği temas ettirip yeniden test et.':sample===2?'Sağ probu taşı. Kaşığın hangi bölümünü sınadın?':'Örneği değiştir. İki uç aynı şekilde temas ederken izleri karşılaştır.');else hint('Devre açık. Yeni örneğini seç.')})
 
 bind('again',()=>{reset();hint('Düzenek başa döndü. Denemelerin Kayıtlar’da duruyor.')});reset()
 </script></body></html>

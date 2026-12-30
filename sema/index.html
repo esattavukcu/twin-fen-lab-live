@@ -8,7 +8,7 @@ button,input,select,textarea{font:inherit;color:inherit;accent-color:#fbd47f}but
 
 </style></head><body>
 <header><button id="back">‹ Deneyler</button><strong>Şemadan Devreye</strong><button aria-label="Tam ekran" id="full">⛶</button><button id="sound" aria-label="Ses" aria-pressed="false">♩ ×</button></header>
-<main id="scene"></main><nav id="dock" aria-label="Deney araçları"><div class="group"><button id="mode0">Şemam</button><button id="mode1">Devrem</button></div><label>Konum <select id="slot"><option value="0">1</option><option value="1">2</option><option value="2">3</option></select></label><div class="group"><button id="part0"><img src="art/0.webp" alt="">Ampul</button><button id="part1"><img src="art/1.webp" alt="">Anahtar</button><button id="part2"><img src="art/4.webp" alt="">Kablo</button><button id="part3">Boş</button></div><button id="switch">Anahtarı kapat</button><button class="go" id="tryit">Dene ve kaydet</button></nav>
+<main id="scene"></main><nav id="dock" aria-label="Deney araçları"><div class="group"><button id="mode0">Şemam</button><button id="mode1">Devrem</button></div><label>Konum <select id="slot"><option value="0">1</option><option value="1">2</option><option value="2">3</option></select></label><div class="group"><button id="part0"><img src="art/0.webp" alt="">Ampul</button><button id="part1"><img src="art/1.webp" alt="">Anahtar</button><button id="part2"><img src="art/4.webp" alt="">Kablo</button><button id="part3">Boş</button></div><button id="flip">Panoyu çevir</button><button id="switch">Anahtarı kapat</button><button class="go" id="tryit">Dene ve kaydet</button></nav>
 <footer><span id="hint" role="status"></span><button id="log">Kayıtlar · 0</button><button id="undo" aria-label="Son kaydı geri al" title="Son kaydı geri al">↶</button><button id="again" title="Düzeneği sıfırla" aria-label="Düzeneği sıfırla">↻</button><button id="plan">Ders planı</button><button id="how">▷ Nasıl kullanılır?</button></footer>
 <dialog id="journal"><div class="line"><h2>Denemelerim</h2><button id="close">Kapat</button></div><div id="entries"></div><p id="ask"></p><textarea id="note" placeholder="Gözlemim ve gerekçem…" aria-label="Kendi açıklamam" maxlength="480"></textarea><button class="go" id="write">Yorumumu ekle</button><p id="warning" role="status"></p></dialog>
 <script>
@@ -30,7 +30,7 @@ bind('close',()=>$('journal').close())
 bind('write',()=>{let note=$('note').value.trim();if(!note||!book.length){$('warning').textContent='Kaydettiğin bir denemeye dayanarak gözlemini yaz.';return}notes.push({note,data:book.slice()});$('note').value='';entries();$('warning').textContent='Yorumun bu oturumda saklandı.';$('entries').scrollTop=$('entries').scrollHeight})
 count()
 
-let sketch,real,mode,closed,ran
+let sketch,real,mode,closed,ran,flipped
 const part=['Ampul','Anahtar','Kablo','Boş'],describe=a=>a.map(i=>part[i]).join(' — ')
 function lamps(a,c){if(!a.includes(0)||a.includes(3)||a.includes(1)&&!c)return 0;return a.filter(i=>!i).length}
 function diagram(a,isReal){
@@ -38,7 +38,7 @@ function diagram(a,isReal){
  const photo=(i,x,y,w,h)=>'<image x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" href="art/'+i+'.webp"/>'
  let body='<path d="M175 247H42V104H76M124 104H206M254 104H336M384 104H418V247H285" />'+(isReal?photo(3,168,224,124,46):'<path d="M175 247H222M222 235V259M239 220V274M239 247H285"/>')
  for(let i=0;i<3;i++){
-  let x=100+130*i,v=a[i]
+  let x=100+130*(isReal&&flipped?2-i:i),v=a[i]
   let sym=v===3?'<path d="M-38 0H-25M25 0H38"/>':v===2?'<path d="M-39 0H39"/>':v===1?'<path d="M-28 0L28 '+(closed?0:-31)+'"/><circle cx="-26" r="5"/><circle cx="26" r="5"/>':'<circle r="25"/><path d="M-18 -18L18 18M-18 18L18 -18"/>'
   if(isReal&&v<2)sym=v===1?photo(closed?2:1,-51,-40,102,64):'<g class="'+(n?'on':'')+'">'+photo(0,-44,-55,88,102)+(n?'<circle cy="-23" r="21" fill="#ffec81" stroke="none" opacity=".8"/>':'')+'</g>'
   body+='<g transform="translate('+x+' 104)">'+sym+'<text fill="#08213c" stroke="none" font-size="20" text-anchor="middle" y="76">'+(i+1)+'</text>'+(val('slot')===i&&mode===+isReal?'<rect x="-55" y="-61" width="110" height="115" stroke="#078168" stroke-dasharray="6" rx="15"/>':'')+'</g>'
@@ -47,18 +47,19 @@ function diagram(a,isReal){
 }
 function draw(){
  group('mode',2,mode);group('part',4,(mode?real:sketch)[val('slot')]);$('switch').textContent=closed?'Anahtarı aç':'Anahtarı kapat'
- scene.innerHTML='<div class="cap">Şemam × Kurduğum devre<span class="small">Tek pil · Seri yol · 1–3 numaralı yuvalar</span></div><div class="sheet '+(!mode?'here':'')+'">'+diagram(sketch,false)+'</div><div class="board '+(mode?'here':'')+'">'+diagram(real,true)+'</div><div class="hud">'+(ran?'Yanan ampul · '+lamps(real,closed)+' &nbsp; | &nbsp; '+(sketch.join()===real.join()?'Konumlar aynı':'Konumları karşılaştır'):(mode?'Sağdaki düzeneği kur':'Soldaki şemayı tamamla'))+'</div>'
+ scene.innerHTML='<div class="cap">Şemam × Kurduğum devre<span class="small">Tek pil · Seri yol · 1–3 numaralı yuvalar</span></div><div class="sheet '+(!mode?'here':'')+'">'+diagram(sketch,false)+'</div><div class="board '+(mode?'here':'')+'">'+diagram(real,true)+'</div><div class="hud">'+(ran?'Yanan ampul · '+lamps(real,closed)+' &nbsp; | &nbsp; '+(sketch.join()===(flipped?[...real].reverse():real).join()?'Konumlar aynı':'Konumları karşılaştır'):(mode?'Sağdaki düzeneği kur':'Soldaki şemayı tamamla'))+'</div>'
 }
-function reset(){sketch=[3,3,3];real=[3,3,3];mode=0;closed=ran=false;$('slot').value=0;draw();hint('Bir ampul, bir anahtar ve bir kablo seç. Sonra Devrem’e geç ve şemanı kur.')}
+bind('flip',()=>{flipped=!flipped;set('flip',flipped);draw();hint('Yuvalar yer değiştirdi. Yol hâlâ kesintisiz mi? Bir kabloyu çıkarıp karşılaştır.')})
+function reset(){flipped=false;set('flip',false);sketch=[3,3,3];real=[3,3,3];mode=0;closed=ran=false;$('slot').value=0;draw();hint('Bir ampul, bir anahtar ve bir kablo seç. Sonra Devrem’e geç ve şemanı kur.')}
 for(let i=0;i<2;i++)bind('mode'+i,()=>{mode=i;draw();hint(i?'Şemana bakarak üç yuvayı doldur. Anahtarı açıp kapatarak iki ölçüm yap.':'Şemadaki sırayı kendin belirle. İkinci bir ampul de kullanabilirsin.')})
 $('slot').onchange=draw
-for(let i=0;i<4;i++)bind('part'+i,()=>{let a=mode?real:sketch,x=val('slot');if(i===1&&a.some((v,j)=>v===1&&j!==x))return hint('Tek anahtar var. Önce eski yerini boşalt.');a[x]=i;ran=closed=false;$('slot').value=(x+1)%3;draw()})
-bind('switch',()=>{closed=!closed;ran=false;draw();hint('Yeni konumu sınamak için Dene ve kaydet’e dokun.')})
+for(let i=0;i<4;i++)bind('part'+i,()=>{let a=mode?real:sketch,x=val('slot');if(i===1&&a.some((v,j)=>v===1&&j!==x))return hint('Tek anahtar var. Önce eski yerini boşalt.');a[x]=i;ran=closed=false;$('slot').value=(x+1)%3;draw();hint(!mode&&!a.includes(3)?'Devrem’e geç. 1 numaralı yuvadan başlayarak sağdaki devreyi kur.':'Sıradaki yuvaya ekleyeceğin parçayı seç.')})
+bind('switch',()=>{if(!real.includes(1))return hint('Düzeneğe henüz anahtar bağlamadın.');closed=!closed;ran=false;draw();hint('Yeni konumu sınamak için Dene ve kaydet’e dokun.')})
 bind('tryit',()=>{
  if(sketch.includes(3)||!sketch.includes(0)||!sketch.includes(1))return hint('Şemanda üç yuvayı da kullan. En az bir ampul ve bir anahtar koy.')
- if(!real.includes(0))return hint('Ampul yok. Pilin uçlarını doğrudan bağlamamak için enerji kesildi.')
+ if(!real.includes(0)){record('Enerji kesildi · '+describe(real),'Ampul yok.');return hint('Ampul yok. Pilin uçlarını doğrudan bağlamamak için enerji kesildi.')}
  mode=1;ran=true;draw()
- record('Şema · '+describe(sketch)+' | Devre · '+describe(real)+' | '+(real.includes(1)?closed?'Kapalı':'Açık':'Anahtarsız')+' · '+lamps(real,closed)+' ampul yandı',real.includes(3)?'Boşluğu bul. Bağlantıyı tamamlayınca ne değişecek?':'Anahtarın öteki konumunu dene. Sonra bir ampulü çıkarıp yeniden sına.')
+ record('Şema · '+describe(sketch)+' | Devre · '+(flipped?'Ters dizilim · ':'')+describe(flipped?[...real].reverse():real)+' | '+(real.includes(1)?closed?'Kapalı':'Açık':'Anahtarsız')+' · '+lamps(real,closed)+' ampul yandı',!real.includes(1)?'Anahtarı bulabiliyor musun? Şema ile düzeneğini karşılaştır.':real.includes(3)?'Boşluğu bul. Bağlantıyı tamamlayınca ne değişecek?':'Anahtarın öteki konumunu dene. Sonra bir ampulü çıkarıp yeniden sına.')
 })
 
 bind('again',()=>{reset();hint('Düzenek başa döndü. Denemelerin Kayıtlar’da duruyor.')});reset()
