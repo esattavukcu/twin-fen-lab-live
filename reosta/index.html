@@ -223,7 +223,7 @@ function save(){
 $('save').onclick=save
 $('undo').onclick=()=>{records.pop();pairIds=records.filter(x=>x.series===series).slice(-2).map(x=>x.id);counter();hint('Son ölçüm kaldırıldı. Önceki yorumlar saklandı.')}
 function trials(){
- return rounds.map((x,i)=>'<p><b>Deneme '+(i+1)+'</b> · '+esc(x.task)+'<br>İlk tahminim — '+esc(x.choice)+'<br>'+esc(x.first||'İlk hareket bekleniyor')+'<br>'+esc((x.attempts||[]).join(' • '))+'<br>'+esc(x.result||'Henüz tamamlanmadı')+'<br>'+esc(x.why||'')+'</p>').join('')
+ return rounds.map((x,i)=>'<p><b>Deneme '+(i+1)+'</b> · '+esc(x.task)+'<br>İlk tahminim — '+esc(x.choice)+'<br>'+esc(x.first||'İlk hareket bekleniyor')+'<br>'+esc((x.attempts||[]).join(' • '))+'<br>'+esc(x.result||'Henüz tamamlanmadı')+'<br>'+esc(x.why?.trim()||'Gerekçe henüz yazılmadı.')+'</p>').join('')
 }
 function review(){
  const pair=pairIds.map(id=>records.find(x=>x.id===id)),key=pairIds.join('-')

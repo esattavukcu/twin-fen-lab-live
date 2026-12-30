@@ -361,7 +361,7 @@ $('save').onclick=()=>{
 $('undo').onclick=()=>{const removed=records.pop();if(ref?.id===removed?.id)ref=null;selectLast();draw();hint('Son kayıt geri alındı. Önceki yorumların saklandı.')}
 const summary=r=>'#'+r.id+' '+title(r)+' · '+(r.optics?r.angle+'° geliş, '+r.spread+'° açıklık':'konum '+r.car)
 function trail(){
- return tries.map(t=>'<p><b>'+esc(t.kind)+(t.assisted?' · İpucu sonrası':'')+'</b> '+esc(t.note)+'<br><small>'+esc(t.data.map(summary).join(' / '))+'</small></p>').join('')+answers.map((t,i)=>'<p><b>Gizli örnek '+(i+1)+'</b> · '+esc(t.surface)+' · '+t.data.angle+'° geliş · '+t.spread+'° açıklık<br>Tahminim — '+esc(t.first)+'<br>İnceledikten sonra — '+esc(t.last)+'</p>').join('')
+ return tries.map(t=>'<p><b>'+esc(t.kind)+(t.paired?' · Aynı koşul':t.data.length===1?' · Tek kayıt':' · Koşullar veya yüzeyler karşılaştırmaya uygun değil')+(t.assisted?' · İpucu sonrası':'')+'</b> '+esc(t.note)+'<br><small>'+esc(t.data.map(summary).join(' / '))+'</small></p>').join('')+answers.map((t,i)=>'<p><b>Gizli örnek '+(i+1)+'</b> · '+esc(t.surface)+' · '+t.data.angle+'° geliş · '+t.spread+'° açıklık<br>Tahminim — '+esc(t.first)+'<br>İnceledikten sonra — '+esc(t.last)+'</p>').join('')
 }
 const comments=new Map(),observations={},assisted=new Set()
 function history(){

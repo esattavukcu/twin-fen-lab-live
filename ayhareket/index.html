@@ -422,7 +422,13 @@ function journal(){
   node.innerHTML='<div><strong></strong><p></p><textarea rows="2" maxlength="350" aria-label="Gözlem notu" placeholder="Ne gördün? Nasıl açıklarsın?"></textarea><div class="row"><button>Bu ana dön</button><button>Kaldır</button></div></div>';
   node.querySelector('strong').textContent=(row.s?'Gerçek hareket':'Dönmeseydi')+' · '+days(row.d)+' gün';
   node.querySelector('p').textContent='Dolanma '+row.d+'° · Dönme '+(row.s?row.d:0)+'° · '+describe(row.d,row.s);
-  const note=node.querySelector('textarea');note.value=row.note;note.oninput=()=>{row.note=note.value;if(!persist())$('memory').hidden=false};
+  const note=node.querySelector('textarea');note.value=row.note||'';
+  const original=document.createElement('p');note.before(original)
+  const showInitial=()=>original.textContent=row.initial&&row.initial!==row.note?'İlk açıklamam · '+row.initial:row.note?'':'Henüz bir açıklama yazılmadı.'
+  showInitial()
+  note.onfocus=()=>{if(!row.initial&&row.note?.trim())row.initial=row.note}
+  note.onchange=()=>{if(!row.initial&&row.note?.trim())row.initial=row.note;showInitial();persist()}
+  note.oninput=()=>{row.note=note.value;if(!persist())$('memory').hidden=false};
   const [recall,remove]=node.querySelectorAll('button');
   recall.onclick=()=>{spin=row.s;set(row.d);$('journal').close()};
   remove.onclick=()=>{if(remove.textContent==='Kaldır'){remove.textContent='Kaldırmayı onayla';return}rows.splice(rows.length-i-1,1);if(!persist())$("memory").hidden=false;journal()};
