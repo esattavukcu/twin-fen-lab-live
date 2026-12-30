@@ -6,7 +6,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms))
 fs.mkdirSync('results',{recursive:true})
 function sha(bytes){return crypto.createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex')}
 async function test(browser,k){
- const r=results[k]={steps:[],errors:[],images:[],fixed:tests[k].fixed,sha:manifest[k+'/index.html'][1]},t=tests[k]
+ const r=results[k]={steps:[],errors:[],images:[],tol:tests[k].tol??1e-5,fixed:tests[k].fixed,sha:manifest[k+'/index.html'][1]},t=tests[k]
  const page=await browser.newPage({viewport:{width:1366,height:768},hasTouch:true,locale:'tr-TR'})
  page.setDefaultTimeout(4800)
  page.on('pageerror',e=>r.errors.push(e.message.slice(0,190)))
@@ -44,7 +44,12 @@ async function test(browser,k){
  await box.waitFor({state:'visible',timeout:2700})
  const tags=await box.locator('section small').allInnerTexts()
  r.record=[r.steps.at(-1).label,endLabel].every((x,i)=>x&&tags[i]?.includes(x))
- r.keys=tags.length===2;await page.waitForTimeout(330);await shot('pair',false)
+ r.keys=tags.length===2;await page.waitForTimeout(660);await shot('pair',false)
+ r.pixels=await box.locator('iframe').evaluateAll(frames=>frames.map(f=>Array.from(f.contentDocument.querySelectorAll('canvas')).filter(c=>c.clientWidth>50&&c.clientHeight>50).map(c=>{
+ const probe=document.createElement('canvas');probe.width=80;probe.height=40
+ const ctx=probe.getContext('2d');ctx.drawImage(c,0,0,80,40)
+ try{return [c.id,ctx.getImageData(0,0,80,40).data.filter((v,i)=>i%4===3&&v>0).length]}catch{return [c.id,'external']}
+ })))
  await box.locator('textarea').fill('İki ayrı gözlem')
  await box.getByText('Yorumumu sakla',{exact:true}).click()
  r.note=await box.locator('article').count()

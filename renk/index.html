@@ -732,10 +732,15 @@ const shotLabel=()=>{
 function take(){
  const root=document.documentElement,clone=root.cloneNode(true),w=innerWidth,h=innerHeight
  const source=root.querySelectorAll('canvas,input,textarea,select'),dest=clone.querySelectorAll('canvas,input,textarea,select')
- dest.forEach((el,i)=>{
+ const frames120=[];dest.forEach((el,i)=>{
  const from=source[i]
  if(el.tagName==='CANVAS'){
- if(from.width&&from.height)el.getContext('2d')?.drawImage(from,0,0)
+ if(from.width&&from.height){
+    const copy=document.createElement('canvas')
+    copy.width=from.width;copy.height=from.height
+    copy.getContext('2d').drawImage(from,0,0)
+    frames120.push([el,copy])
+   }
  }else{el.value=from.value;if('checked' in from)el.checked=from.checked}
  })
  clone.querySelectorAll('script,iframe,dialog,audio,video,object,embed,#tw11,[autofocus],#twinHold,[onload]').forEach(x=>{if(x.hasAttribute('onload'))x.removeAttribute('onload');else x.remove()})
@@ -756,6 +761,12 @@ const snapshot=(el,s)=>{
  el.append(f,ink)
  const doc=f.contentDocument
  doc.replaceChild(doc.adoptNode(s.root),doc.documentElement)
+ for(const [target,copy] of s.frames120){
+  if(!target.isConnected)continue
+  const ctx=target.getContext('2d')
+  ctx.clearRect(0,0,target.width,target.height)
+  ctx.drawImage(copy,0,0)
+ }
  const fit=()=>{f.style.transform='scale('+el.clientWidth/s.w+')'}
  fit();const res=new ResizeObserver(fit);res.observe(el);observers.push(res)
  const ctx=ink.getContext('2d');ctx.lineWidth=Math.max(3,s.w/260);ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#ffe273';ctx.shadowColor='#151431';ctx.shadowBlur=4

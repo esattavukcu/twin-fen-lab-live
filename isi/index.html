@@ -494,7 +494,18 @@ function arrows(i,result){
 function update(){forecast();window.uiHeat?.();
  $('clock').textContent=clock(hour);$('hours').value=Math.round(hour*60);$('hours').setAttribute('aria-valuetext',clock(hour));$('outNum').textContent=out+' °C';
  for(let i=0;i<2;i++){
- let result=estimate(homes[i],out,hour);$('temp'+i).textContent=temp(result.temp);
+ let result=estimate(homes[i],out,hour);const val=$('temp'+i);val.textContent=temp(result.temp);
+ let gauge=val.parentNode.querySelector('.thermo120')
+ if(!gauge){
+  gauge=document.createElement('i');gauge.className='thermo120'
+  gauge.setAttribute('aria-hidden','true')
+  gauge.style.cssText='display:block;width:clamp(78px,8.2vw,155px);height:9px;box-shadow:0 0 0 1px #fff9;border-radius:4px;background:#081426;overflow:hidden'
+  const fill=document.createElement('i')
+  fill.style.cssText='display:block;height:100%;background:#ffcc72;box-shadow:inset -2px 0 #fff'
+  gauge.append(fill);val.after(gauge)
+ }
+ gauge.firstChild.style.width=(100*(result.temp+15)/55)+'%'
+ gauge.title='−15 °C … 40 °C';
  $('arrows'+i).innerHTML=arrows(i,result);$('loss'+i).hidden=!showFlow;
  $('loss'+i).textContent=(out===T0?'Net akış yok':(out<T0?'Isı dışarı akıyor':'Isı içeri akıyor'))+' · '+num(Math.abs(result.energy))+' kWh'
  }
