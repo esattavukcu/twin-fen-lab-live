@@ -14,7 +14,7 @@ main{background:#e9e6d9 url(art/0.webp) center/cover}
 @media(max-width:680px){.stage{width:100cqw}.label,.info{font-size:2.3cqw}main{min-height:255px}footer{padding-bottom:1em}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:0s!important}}
 
-.bed{position:absolute;top:22%;width:41%;height:55%;border-radius:2cqw;border: .38cqw solid #f0f7fa;box-shadow:0 .8em 1em #30241165,inset 0 .25em .5em #35353570;background-size:cover}.bed img{width:22%;height:44%;object-fit:contain;transform:rotate(32deg) scale(1.28);filter:drop-shadow(0 2px 2px #321906dd)}
+.bed{position:absolute;top:22%;width:41%;height:55%;border-radius:2cqw;border: .38cqw solid #f0f7fa;box-shadow:0 .8em 1em #30241165,inset 0 .25em .5em #35353570;background-size:cover}.bed img{width:22%;height:44%;object-fit:contain;transform:rotate(32deg) scale(1.46);filter:drop-shadow(0 2px 2px #321906dd)}
 </style></head><body>
 <header><button id="back">‹ Deneyler</button><strong>İlk Kökçük</strong><button aria-label="Tam ekran" id="full">⛶</button><button id="sound" aria-label="Ses" aria-pressed="false">♩ ×</button></header>
 <main aria-live="polite" id="scene"></main><nav id="dock" aria-label="Deney araçları"><div> B kabı <div class="group"><button id="wet0"><img src="art/1.webp" alt="">Kuru</button><button id="wet1"><img src="art/2.webp" alt="">Nemli</button></div></div><div class="group"><button id="temp0">8 °C</button><button id="temp1">22 °C</button></div><div class="group"><button id="light0">Karanlık</button><button id="light1">Aydınlık</button></div><label>Gün <output id="dayVal"></output><br><input id="day" type="range" min="0" max="6" value="0" step="1"></label><button class="go" id="next">1 gün ilerle</button><button id="save">Kaydet</button></nav>
@@ -31,7 +31,7 @@ bind('back',()=>host?host.home():location.assign('/?v=131#simulasyonlar'))
 bind('full',()=>host?host.full():document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen())
 for(let id of ['plan','how'])bind(id,()=>host?host[id]():location.assign('/?v=131#deney/tohum'))
 function count(){$('log').textContent='Kayıtlar · '+book.length;$('undo').disabled=!book.length}
-function record(t,msg){if(hypothesis)t+=(predSeq<seq?' · Son değişiklikten önceki öngörüm — ':' · Bu görünümdeki notum — ')+hypothesis;if(book.at(-1)===t)return hint('Bu denemeyi kaydettin. Bir koşulu değiştir.');book.push(t);hypothesis='';$('forecast').textContent='Öngörüm';count();tick();hint(msg)}
+function record(t,msg){if(!hypothesis&&book.at(-1)?.split(/ · (?:Son değişiklikten önceki öngörüm|Bu görünümdeki notum) — /)[0]===t)return hint('Bu denemeyi kaydettin. Bir koşulu değiştir.');if(hypothesis)t+=(predSeq<seq?' · Son değişiklikten önceki öngörüm — ':' · Bu görünümdeki notum — ')+hypothesis;if(book.at(-1)===t)return hint('Bu kayıt zaten var.');book.push(t);hypothesis='';$('forecast').textContent='Öngörüm';count();tick();hint(msg)}
 bind('undo',()=>{book.pop();count();hint('Son kaydı geri aldın. Önceki yorumların korunuyor.')})
 function entries(){$('entries').innerHTML=book.map((v,i)=>'<article><b>'+(i+1)+'. deneme</b> · '+esc(v)+(typeof preview==='function'?preview(v):'')+'</article>').join('')||'<p>Henüz deneme yok. Önce düzeneği çalıştır.</p>';$('entries').innerHTML+=notes.map((v,i)=>'<article><b>'+(i?'Yeni açıklamam':'İlk açıklamam')+'</b> · '+esc(v.note)+'<details><summary>Dayandığım denemeler</summary>'+v.data.map(esc).join('<br>')+'</details></article>').join('')}
 bind('log',()=>{entries();$('warning').textContent='';$('ask').textContent='B kabında yalnız neyi değiştireceksin? Kökçük sayısı nasıl değişir, neden?';$('journal').showModal()})
@@ -64,7 +64,7 @@ function render(){
  for(let i=0;i<6;i++)s+=pic(3+stage(i,b),7+i%3*32,7+Math.floor(i/3)*46,22,44)
  s+='</div>'+label(x,81,total(b)+' / 6 kökçük',!!b)
  }
- draw(s+label(36,81,day+'. gün · Örnek sayım',false,'font-size:1.46cqw'))
+ draw(s+label(34,81,day+'. gün · Örnek sayım',false,'font-size:1.46cqw'))
  speak(setting()+' '+day+'. gün, A '+total(0)+' B '+total(1)+' kökçük')
 }
 function reset(){wet=0;temp=light=1;day=0;render();hint('B kuru. Bir gün ilerle ve iki kaptaki kökçüklere bak.')}
