@@ -1,0 +1,2 @@
+const {chromium}=require('playwright-core')
+;(async()=>{const browser=await chromium.launch({channel:'chrome'});try{const p=await browser.newPage();console.log('Chrome',browser.version());await p.goto('file://'+process.cwd()+'/ay/index.html');console.log('Ay',await p.title())}finally{await browser.close()}})()
