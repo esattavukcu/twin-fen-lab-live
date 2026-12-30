@@ -210,8 +210,8 @@ $('#actions').innerHTML=(seen?B(s.shots.length===2?'Yeni gözlem':'Gözlemi kayd
 }
 function review(){modal(q?'Kesit gözlemleri':'Leke gözlemleri',figs(s.shots,true)+(s.shots.length===2?B('Gözlemimi yaz','note','compare()','go'):'<p>'+(q?'Başka bir bölgeyi de kaydet.':'Aynı lekeyi başka bir günde kaydet.')+'</p>')+B('Son görüntüyü çıkar','','undo();d.close()')+B('Kaynaklar','book','library()'))}
 function undo(){s.shots.pop();s.idea=s.why=s.relation='';s.src=-1;persistShots();ui()}
-function persistShots(){try{localStorage.setItem('sun3.drafts',JSON.stringify(states.map(v=>v.shots)))}catch{tell('Geçici kayıt bu oturumda kalacak.')}}
-try{JSON.parse(localStorage.getItem('sun3.drafts')||'[]').forEach((a,i)=>states[i].shots=a)}catch{}
+function persistShots(){try{localStorage.setItem('sun3.drafts',JSON.stringify(states.map(v=>v.shots.map(a=>({...a,firstChoice:v.firstChoice})))))}catch{tell('Geçici kayıt bu oturumda kalacak.')}}
+try{JSON.parse(localStorage.getItem('sun3.drafts')||'[]').forEach((a,i)=>{states[i].shots=a;if(a.length){states[i].chosen=true;states[i].firstChoice=a[0].firstChoice}})}catch{}
 function chooseInstrument(i){s.firstChoice??=i;if(i!==q)return warn('Bu araç '+(i?'iç bölgeleri':'farklı günleri')+' gösterir. Soruyu yeniden düşün.');s.chosen=true;d.close();capture()}
 function capture(){stop();if(!s.chosen){modal('Gözlem aracını seç','<p>'+qs[q]+'</p>'+tools.map((t,i)=>B(t,'','chooseInstrument('+i+')')).join('')+'<p id="warning" role="status"></p>');return}if(s.shots.length===2){review();return}let a=s.shots,i=s.pick
 if(a.length&&(q?i===a[0].i:i!==a[0].i||s.day===a[0].day)){ui();tell(q?'Farklı bir bölge seç.':'Leke '+L(a[0].i)+' için başka bir gün seç.');return}

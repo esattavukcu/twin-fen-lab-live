@@ -29,3 +29,5 @@ window.twinWalk118={
  isin:[[2,'#show'],[6,'#scene','B'],[11,'#b1']],
  ayirac:[[2,'[data-drag="tool"][data-idx="0"]'],[4,'[data-drag="slot"][data-idx="0"]'],[8,'[data-drag="tool"][data-idx="0"]'],[10,'[data-drag="slot"][data-idx="2"]']]
 }
+
+Object.assign(window.twinWalk118,{"gunes":[[0.7,"#questions button"],[2,"#actions button"],[4,"#strip button:nth-child(6)"],[7,"#actions button"],[9,"#actions button:nth-child(2)"],[12,"dialog button"],[14,"#questions button:nth-child(2)"],[16,"#strip button:nth-child(3)"]],"ayhareket":[[1.4,"#advance"],[3.3,"#advance"],[5.8,"#real"],[8.6,"#advance"],[10.7,"#advance"]],"yuzey":[[2,"#car",72],[5,"#save"],[7,"#fold",85],[10,"#save"],[12,"#compare"],[15,"#compare"],[17,"#beam"],[19,"#angle",38],[22,"#save"],[24,"#c0"],[26,"#save"],[28,"#history"]],"reosta":[[2,"#pos",25],[5,"#save"],[7,"#pos",75],[10,"#save"],[12,"#zoom"],[15,"#zoom"],[17,"#switch"],[19,"#c1"],[21,"#switch"],[23,"#pos",30],[26,"#save"],[28,"#history"]],"tektel":[[2,"#play"],[5,"#pin"],[7,"#save"],[9,"#length",30],[12,"#play"],[15,"#replay"],[19,"#trace"],[22,"#save"],[24,"#history"]]})
