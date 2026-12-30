@@ -1,3 +1,4 @@
+window.twinWalk118.iletim=[[3,"#play"],[12.3,"#play"],[13.6,"#seek",90],[16,"#save"],[18,"#map"],[20,"#probe",2],[22,"#save"],[24,"#history"],[28,"#exit"],[29.3,"#map"],[31,"#probe",0],[32.5,"#water",22],[35,"#seek",90],[37,"#save"],[39,"#history"]];
 const $=id=>document.getElementById(id), icons={
 film:'M4 3h16a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1ZM7 3v18M17 3v18M3 9h4m-4 6h4M17 9h4m-4 6h4M7 12h10',
 cc:'M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM10 10a3 3 0 1 0 0 4m8-4a3 3 0 1 0 0 4',
@@ -43,7 +44,7 @@ const sections={
  harita:{label:'Kazanım haritası',icon:'layers',back:'Haritaya dön',items:lessons,search:'Konu veya kod ara'},
  kayit:{label:'Kaydedilenler',icon:'mark',back:'Kaydedilenlere dön',items:lessons,search:'Kayıtlarda ara'}
 }
-const video=l=>isFilm(l.id)||isModel(l.id)||l.id==='lamba'||gameIds.includes(l.id)?'':btn('Giriş videosu','video',l.id,'video','soft')
+const video=l=>l.id==='iletim'||isFilm(l.id)||isModel(l.id)||l.id==='lamba'||gameIds.includes(l.id)?'':btn('Giriş videosu','video',l.id,'video','soft')
 const info=l=>'<div class="meta"><em>'+lookup(l.code).u.g+'. sınıf</em>'+(l.kind?'<span>'+l.kind+'</span>':'')+'<span>'+labels(l)+'</span><span>'+ico('clock',17)+(l.duration||l.minutes+' dk')+'</span></div>'
 function hero(){
  let l=simulations[slide];$('hero').innerHTML='<img src="'+l.id+'.webp'+(l.id==='kollar'?'?v=88':l.id==='lamba'?'?v=81':l.id==='ses'?'?v=40':l.id==='surtunme'?'?v=31':l.id==='denge'?'?v=6149e51981':'')+'" alt=""><div class="copy">'+info(l)+'<h1>'+l.title+'</h1><p>'+l.lead+'</p><div class="links">'+start(l)+video(l)+'</div></div><div class="switch">'+Array.from({length:Math.min(7,simulations.length)},(_,i)=>simulations.length<=7?i:(slide+i-3+simulations.length)%simulations.length).map(j=>'<button aria-pressed="'+(j===slide)+'" aria-label="'+simulations[j].title+' kapağını göster" data-op="show" data-id="'+j+'" class="'+(j===slide?'on':'')+'"></button>').join('')+'</div>'
@@ -404,4 +405,4 @@ document.addEventListener('click',e=>{
 })
 addEventListener('hashchange',route);route()
 
-window.sadeHost={how:()=>window.twinGuide?.open(current,$('sim')),home:()=>{location.hash='simulasyonlar'},plan:()=>$('help').click(),full:()=>$('stageFull').click()}
+window.sadeHost={how:()=>window.twinGuide?.open(current,$('sim')),home:()=>{if(current==='iletim')returnToCatalog();else location.hash='simulasyonlar'},plan:()=>$('help').click(),full:()=>$('stageFull').click()}
