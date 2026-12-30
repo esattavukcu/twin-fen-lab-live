@@ -1,0 +1,68 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Karışımları Ayır</title><script src="../rehearsal.js?v=118"></script>
+<style>
+@font-face{font-family:T;src:url(../ay/BeVietnamPro-Medium.ttf)}*{box-sizing:border-box}body{color:#f5faff;background:#091626;font:clamp(14px,1.12vw,19px) T,Arial,sans-serif;margin:0;height:100dvh;display:flex;flex-direction:column;--accent:#ffdf8c;--mint:#85eee3}
+header,footer,.line,nav,.group,.options{display:flex;align-items:center;gap:.45em;flex-wrap:wrap}header,footer{padding:.42em 1.1em}header strong{margin:auto}header button{min-width:44px}header{background:#081120}main{flex:1;position:relative;overflow:hidden;min-height:315px;isolation:isolate;background:radial-gradient(ellipse at 50% 10%,#fcf7ec,#d7e1dd);color:#102638;container-type:size}
+button,input,select,textarea{font:inherit;color:inherit;accent-color:#fbd47f}button,select{background:#152942;border:1px solid #45617a;border-radius:.72em;min-height:42px;padding:.5em .88em;font-weight:bold;cursor:pointer;color:white}button:hover,select:hover{border-color:var(--mint);background:#234462}button:disabled{opacity:.46;cursor:default}button[aria-pressed=true]{background:#174751;color:#b5fff5;box-shadow:0 0 0 2px var(--mint) inset}button.go{color:#091626;background:var(--accent);border-color:transparent}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #ffbc45;outline-offset:2px}button img{width:100%;height:2.25em;display:block;object-fit:contain;margin-bottom:.2em}button:has(img){padding:.32em .62em;font-size:.91em;min-width:5.25em}nav{background:#102138;border-top:1px solid #30435b;justify-content:center;padding:.7em .8em;gap:.7em 1em}nav small,label small{display:block;color:#c1d2df;margin-bottom:.3em}input[type=range]{width:clamp(132px,15vw,285px);height:36px;margin:0;cursor:pointer}footer{border-top:1px solid #253852;font-size:.92em}#hint{flex:1;min-width:13em;line-height:1.48;color:#effaff}output,b{color:var(--mint)}footer button{padding:.38em .65em;min-height:36px}dialog{color:white;background:#102338;border:1px solid #40546b;padding:1.35em;width:min(760px,96vw);border-radius:18px;max-height:90dvh}dialog::backdrop{background:#040d19bd}dialog h2{font-size:1.32em;margin:0 auto 0 0}article{padding:1em 0;line-height:1.58;border-bottom:1px solid #45617a}textarea{width:100%;padding:.65em;background:#081422;border:1px solid #5d798e;border-radius:10px;margin:.55em 0;min-height:4.4em}#entries{max-height:42vh;overflow:auto}.cap{position:absolute;top:5%;left:5%;right:5%;text-align:center;font-size:clamp(17px,4.7cqh,34px);font-weight:bold}.small{font-size:.68em;font-weight:400;display:block;margin-top:.32em}.read{position:absolute;left:4%;top:24%;font-size:clamp(15px,3.7cqh,29px);line-height:1.7}.read strong{font-size:1.55em}.chip{padding:.45em .7em;border-radius:.6em;background:#ffffffbd}.desk{position:absolute;inset:0;background:url(../akim/pil/masa.webp) center/cover;z-index:-1}.object{position:absolute;object-fit:contain;filter:drop-shadow(1px 5px 5px #0003)}.hud{position:absolute;left:0;right:0;bottom:4%;text-align:center;font-weight:bold;font-size:1.18em}.line,.options,.group{justify-content:center}svg{display:block}.group{gap:.28em}#log{color:var(--mint)}.notice{color:var(--accent)}@media(max-height:700px){nav{padding:.4em;gap:.5em}button img{height:1.95em}header,footer{padding:.23em .55em}header button{min-height:35px}body{font-size:14px}}@media(max-width:760px){body{font-size:13px}main{min-height:340px}header strong{font-size:.9em}nav{gap:.5em}footer{justify-content:center}#hint{min-width:94%;text-align:center}button,select{padding:.4em .55em}.cap{font-size:16px}.read{font-size:13px}button img{height:2em}}@media(max-width:540px){main{min-height:350px}header{padding:.3em}.read{font-size:12px}header strong{max-width:37vw;text-align:center}nav{padding:.4em}header button{padding:.45em}.hud{font-size:1em}}
+
+#scene{background:#fff}.bench{position:absolute;inset:21% 2% 13%;display:grid;grid-template-columns:1fr 1.35fr 1fr;align-items:center;gap:3%;text-align:center}.bench img{display:block;max-width:100%;height:46cqh;margin:auto;object-fit:contain}.bench small{display:block;margin-top:.5em}.bench figure{margin:0;min-width:0}.bench .out{animation:appear .85s ease-out}.bench .out img{max-height:32cqh} @keyframes appear{from{opacity:0;transform:translateX(-22%)}}#scene .hud{font-size:1em}
+
+</style></head><body>
+<header><button id="back">‹ Deneyler</button><strong>Karışımları Ayır</strong><button aria-label="Tam ekran" id="full">⛶</button><button id="sound" aria-label="Ses" aria-pressed="false">♩ ×</button></header>
+<main id="scene"></main><nav id="dock" aria-label="Deney araçları"><div class="group"><button id="m0"><img src="art/0.webp" alt="">Kum + su</button><button id="m1"><img src="art/1.webp" alt="">Tuz + su</button><button id="m2"><img src="art/2.webp" alt="">Yağ + su</button><button id="m3"><img src="art/0.webp" alt="">Üçlü karışım</button></div><div class="group"><button id="p0"><img src="art/3.webp" alt="">Süz</button><button id="p1"><img src="art/4.webp" alt="">Buharlaştır</button><button id="p2"><img src="art/5.webp" alt="">Damıt</button><button id="p3"><img src="art/2.webp" alt="">Yoğunluk farkı</button></div><button class="go" id="run">Uygula</button><button id="fresh">Yeni örnek</button></nav>
+<footer><span id="hint" role="status"></span><button id="log">Kayıtlar · 0</button><button id="undo" aria-label="Son kaydı geri al" title="Son kaydı geri al">↶</button><button id="again" title="Düzeneği sıfırla" aria-label="Düzeneği sıfırla">↻</button><button id="plan">Ders planı</button><button id="how">▷ Nasıl kullanılır?</button></footer>
+<dialog id="journal"><div class="line"><h2>Denemelerim</h2><button id="close">Kapat</button></div><div id="entries"></div><p id="ask"></p><textarea id="note" placeholder="Gözlemim ve gerekçem…" aria-label="Kendi açıklamam" maxlength="480"></textarea><button class="go" id="write">Yorumumu ekle</button><p id="warning" role="status"></p></dialog>
+<script>
+'use strict'
+const $=id=>document.getElementById(id),scene=$('scene'),num=n=>Number(n.toFixed(2)).toLocaleString('tr-TR'),hint=t=>$('hint').textContent=t,bind=(id,f)=>$(id).onclick=f,host=parent.sadeHost,book=[],notes=[],esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'),set=(id,on)=>$(id).setAttribute('aria-pressed',String(!!on)),val=id=>+$(id).value
+const group=(pre,n,i)=>{for(let j=0;j<n;j++)set(pre+j,i===j)}
+let ctx,voice=false
+function tick(f=460){if(!voice||!window.AudioContext)return;ctx??=new AudioContext();let a=ctx.createOscillator(),v=ctx.createGain();v.gain.value=.025;v.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+.11);a.frequency.value=f;a.connect(v).connect(ctx.destination);a.start();a.stop(ctx.currentTime+.12)}
+bind('sound',()=>{voice=!voice;set('sound',voice);$('sound').textContent=voice?'♩ ✓':'♩ ×';tick()})
+bind('back',()=>host?host.home():location.assign('/?v=128#simulasyonlar'))
+bind('full',()=>host?host.full():document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen())
+for(let id of ['plan','how'])bind(id,()=>host?host[id]():location.assign('/?v=128#deney/ayirma'))
+function count(){$('log').textContent='Kayıtlar · '+book.length;$('undo').disabled=!book.length}
+function record(t,msg){if(book.at(-1)===t)return hint('Bu denemeyi kaydettin. Bir koşulu değiştir.');book.push(t);count();tick();hint(msg)}
+bind('undo',()=>{book.pop();count();hint('Son kaydı geri aldın. Önceki yorumların korunuyor.')})
+function entries(){$('entries').innerHTML=book.map((v,i)=>'<article><b>'+(i+1)+'. deneme</b> · '+esc(v)+'</article>').join('')||'<p>Henüz deneme yok. Önce düzeneği çalıştır.</p>';$('entries').innerHTML+=notes.map((v,i)=>'<article><b>'+(i?'Yeni açıklamam':'İlk açıklamam')+'</b> · '+esc(v.note)+'<details><summary>Dayandığım denemeler</summary>'+v.data.map(esc).join('<br>')+'</details></article>').join('')}
+bind('log',()=>{entries();$('warning').textContent='';$('ask').textContent='Hangi maddeyi hangi özelliğine göre ayırdın? Suyu da geri almak için yöntemini nasıl değiştirirsin?';$('journal').showModal()})
+bind('close',()=>$('journal').close())
+bind('write',()=>{let note=$('note').value.trim();if(!note||!book.length){$('warning').textContent='Kaydettiğin bir denemeye dayanarak gözlemini yaz.';return}notes.push({note,data:book.slice()});$('note').value='';entries();$('warning').textContent='Yorumun bu oturumda saklandı.';$('entries').scrollTop=$('entries').scrollHeight})
+count()
+
+let mix,op,rest,steps
+const methods=['Süzme','Buharlaştırma','Damıtma','Yoğunluk farkı'],mixtures=['Kumlu su','Tuzlu su','Yağlı su','Kum + tuz + su']
+function split(i,p){
+ if(i===2)return p===3?[1,'Üstte 20 g yağ','Altta 100 g su',2]:p===0?[2,'Yağ ve su filtreden geçti','Ayrı bir ürün yok',2]:[2,'Yağlı örneği ısıtmıyoruz','Başka yöntem seç',2]
+ if(p===3)return i===1?[1,'İkinci bir katman oluşmadı','Tuzlu su kaldı',1]:[i,'Kum dibe çöktü','Aktarırken kum kalabilir. Süzerek kontrol et.',0]
+ if(p===0)return i===1?[1,'Süzüntü · 110 g','Tuz hâlâ çözünmüş durumda',1]:[i===3?1:-1,'Filtrede 15 g kum',i===3?'110 g tuzlu süzüntü':'100 g su',1]
+ let salt=i===3?'25 g kum ve tuz':i===1?'10 g tuz':'15 g kum'
+ return [-1,salt+' kaldı',p===2?'100 g su toplandı':'100 g su havaya geçti',p===2?1:i===1?4:0]
+}
+function paint(result=null){
+ group('m',4,mix);group('p',4,op)
+ let src=rest<0?mix:rest,done=!!result
+ const fig=(i,t,s,c='')=>'<figure class="'+c+'"><img src="art/'+i+'.webp" alt=""><strong>'+t+'</strong><small>'+s+'</small></figure>'
+ scene.innerHTML='<div class="cap">'+mixtures[mix]+'<span class="small">100 g su · '+['15 g kum','10 g tuz','20 g yağ','15 g kum ve 10 g tuz'][mix]+' · İdeal geri kazanım</span></div><div class="bench">'+fig([0,1,2,0][src],mixtures[src],mix===3&&src===1?'Süzüntü':'Başlangıç')+fig([3,4,5,2][op],methods[op],op===3?'Çökelme ve katmanlar':'Temsilî düzenek')+(done?fig(result[3],result[1],result[2],'out'):'<strong>Ne elde edeceksin?</strong>')+'</div><div class="hud">'+(steps.join(' → ')||'Önce hangi maddeyi geri almak istiyorsun?')+'</div>'
+}
+function fresh(){rest=mix;steps=[];paint();hint('Bir yöntem seçip uygula. Hangi bileşeni geri alabildin?')}
+function reset(){mix=1;op=0;fresh()}
+for(let i=0;i<4;i++){
+ bind('m'+i,()=>{mix=i;fresh()})
+ bind('p'+i,()=>{op=i;if(rest<0)fresh();else paint()})
+}
+bind('fresh',fresh)
+bind('run',()=>{
+ if(rest<0)return fresh()
+ let r=split(rest,op)
+ if(mix===2&&op>0&&op<3){hint('Yağ içeren örneği ısıtmıyoruz. Katmanları incele.');return}
+ if(rest!==3&&rest===0&&op>0&&op<3){hint('Önce kumun filtrede kalıp kalmayacağını dene.');return}
+ if(rest===3&&op>0&&op<3){hint('Kum ile tuzu ayrı geri almak için önce kumun sudan ayrılmasını dene.');return}
+ let more=rest===3&&op===0
+ steps.push(methods[op]);steps=steps.slice(-3);paint(r)
+ record(mixtures[mix]+' · '+steps.join(' → ')+' · '+r[1]+' · '+r[2],more?'Şimdi süzüntüden hem suyu hem tuzu elde etmeyi dene.':r[0]===-1||mix===2&&op===3?'Yeni örnekle başka bir yöntem dene. Elde ettiğin miktarları karşılaştır.':'Sonuca bakarak yeni bir yöntem seç.')
+ rest=more?1:mix===2&&op===3?-1:r[0]
+})
+
+bind('again',()=>{reset();hint('Düzenek başa döndü. Denemelerin Kayıtlar’da duruyor.')});reset()
+</script></body></html>

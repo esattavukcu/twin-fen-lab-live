@@ -1,0 +1,64 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tekne Tasarım Atölyesi</title><script src="../rehearsal.js?v=118"></script>
+<style>
+@font-face{font-family:T;src:url(../ay/BeVietnamPro-Medium.ttf)}*{box-sizing:border-box}body{color:#f5faff;background:#091626;font:clamp(14px,1.12vw,19px) T,Arial,sans-serif;margin:0;height:100dvh;display:flex;flex-direction:column;--accent:#ffdf8c;--mint:#85eee3}
+header,footer,.line,nav,.group,.options{display:flex;align-items:center;gap:.45em;flex-wrap:wrap}header,footer{padding:.42em 1.1em}header strong{margin:auto}header button{min-width:44px}header{background:#081120}main{flex:1;position:relative;overflow:hidden;min-height:315px;isolation:isolate;background:radial-gradient(ellipse at 50% 10%,#fcf7ec,#d7e1dd);color:#102638;container-type:size}
+button,input,select,textarea{font:inherit;color:inherit;accent-color:#fbd47f}button,select{background:#152942;border:1px solid #45617a;border-radius:.72em;min-height:42px;padding:.5em .88em;font-weight:bold;cursor:pointer;color:white}button:hover,select:hover{border-color:var(--mint);background:#234462}button:disabled{opacity:.46;cursor:default}button[aria-pressed=true]{background:#174751;color:#b5fff5;box-shadow:0 0 0 2px var(--mint) inset}button.go{color:#091626;background:var(--accent);border-color:transparent}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #ffbc45;outline-offset:2px}button img{width:100%;height:2.25em;display:block;object-fit:contain;margin-bottom:.2em}button:has(img){padding:.32em .62em;font-size:.91em;min-width:5.25em}nav{background:#102138;border-top:1px solid #30435b;justify-content:center;padding:.7em .8em;gap:.7em 1em}nav small,label small{display:block;color:#c1d2df;margin-bottom:.3em}input[type=range]{width:clamp(132px,15vw,285px);height:36px;margin:0;cursor:pointer}footer{border-top:1px solid #253852;font-size:.92em}#hint{flex:1;min-width:13em;line-height:1.48;color:#effaff}output,b{color:var(--mint)}footer button{padding:.38em .65em;min-height:36px}dialog{color:white;background:#102338;border:1px solid #40546b;padding:1.35em;width:min(760px,96vw);border-radius:18px;max-height:90dvh}dialog::backdrop{background:#040d19bd}dialog h2{font-size:1.32em;margin:0 auto 0 0}article{padding:1em 0;line-height:1.58;border-bottom:1px solid #45617a}textarea{width:100%;padding:.65em;background:#081422;border:1px solid #5d798e;border-radius:10px;margin:.55em 0;min-height:4.4em}#entries{max-height:42vh;overflow:auto}.cap{position:absolute;top:5%;left:5%;right:5%;text-align:center;font-size:clamp(17px,4.7cqh,34px);font-weight:bold}.small{font-size:.68em;font-weight:400;display:block;margin-top:.32em}.read{position:absolute;left:4%;top:24%;font-size:clamp(15px,3.7cqh,29px);line-height:1.7}.read strong{font-size:1.55em}.chip{padding:.45em .7em;border-radius:.6em;background:#ffffffbd}.desk{position:absolute;inset:0;background:url(../akim/pil/masa.webp) center/cover;z-index:-1}.object{position:absolute;object-fit:contain;filter:drop-shadow(1px 5px 5px #0003)}.hud{position:absolute;left:0;right:0;bottom:4%;text-align:center;font-weight:bold;font-size:1.18em}.line,.options,.group{justify-content:center}svg{display:block}.group{gap:.28em}#log{color:var(--mint)}.notice{color:var(--accent)}@media(max-height:700px){nav{padding:.4em;gap:.5em}button img{height:1.95em}header,footer{padding:.23em .55em}header button{min-height:35px}body{font-size:14px}}@media(max-width:760px){body{font-size:13px}main{min-height:340px}header strong{font-size:.9em}nav{gap:.5em}footer{justify-content:center}#hint{min-width:94%;text-align:center}button,select{padding:.4em .55em}.cap{font-size:16px}.read{font-size:13px}button img{height:2em}}@media(max-width:540px){main{min-height:350px}header{padding:.3em}.read{font-size:12px}header strong{max-width:37vw;text-align:center}nav{padding:.4em}header button{padding:.45em}.hud{font-size:1em}}
+
+#scene{background:linear-gradient(#f4faf3c9,#e3fcf498),url(../yogunluk/room.webp) center/cover}
+#water{position:absolute;inset:57% 0 0;background:linear-gradient(#9ef5fc7a,#008eb5a6 45%,#075f7acc);border-top:3px solid #edffff;pointer-events:none}
+#boat{position:absolute;left:62%;transform:translate(-50%,-100%);transition:top 1.25s cubic-bezier(.28,.76,.35,1.1)}#boat img{position:absolute;width:100%;height:100%}
+#boat .weight{width:32%;height:67%;left:34%;bottom:62%;clip-path:inset(0 0 13%);filter:drop-shadow(0 4px 6px #5223)}
+#boat .bow{clip-path:polygon(0 18%,22% 37%,50% 43%,80% 37%,100% 18%,100% 100%,0 100%)}
+#detail{position:absolute;left:4%;bottom:6%;color:white;max-width:37%;text-shadow:0 1px 3px #135;line-height:1.6}
+@media(max-width:700px){#boat{left:72%}#detail{font-size:12px;max-width:50%}.read{left:2%;top:20%}}
+
+</style></head><body>
+<header><button id="back">‹ Deneyler</button><strong>Tekne Tasarım Atölyesi</strong><button aria-label="Tam ekran" id="full">⛶</button><button id="sound" aria-label="Ses" aria-pressed="false">♩ ×</button></header>
+<main id="scene"></main><nav id="dock" aria-label="Deney araçları"><div class="group"><button id="h0"><img src="art/0.webp" alt="">Sığ</button><button id="h1"><img src="art/1.webp" alt="">Orta</button><button id="h2"><img src="art/2.webp" alt="">Derin</button></div><label>Taban çapı <output id="diaVal"></output><br><input id="dia" type="range" min="9" max="18" value="14" step="1"></label><label>Yük <output id="loadVal"></output><br><input id="load" type="range" min="0" max="450" value="120" step="10"></label><button class="go" id="launch">Suya bırak</button><button id="test">Yeni yük</button></nav>
+<footer><span id="hint" role="status"></span><button id="log">Kayıtlar · 0</button><button id="undo" aria-label="Son kaydı geri al" title="Son kaydı geri al">↶</button><button id="again" title="Düzeneği sıfırla" aria-label="Düzeneği sıfırla">↻</button><button id="plan">Ders planı</button><button id="how">▷ Nasıl kullanılır?</button></footer>
+<dialog id="journal"><div class="line"><h2>Denemelerim</h2><button id="close">Kapat</button></div><div id="entries"></div><p id="ask"></p><textarea id="note" placeholder="Gözlemim ve gerekçem…" aria-label="Kendi açıklamam" maxlength="480"></textarea><button class="go" id="write">Yorumumu ekle</button><p id="warning" role="status"></p></dialog>
+<script>
+'use strict'
+const $=id=>document.getElementById(id),scene=$('scene'),num=n=>Number(n.toFixed(2)).toLocaleString('tr-TR'),hint=t=>$('hint').textContent=t,bind=(id,f)=>$(id).onclick=f,host=parent.sadeHost,book=[],notes=[],esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'),set=(id,on)=>$(id).setAttribute('aria-pressed',String(!!on)),val=id=>+$(id).value
+const group=(pre,n,i)=>{for(let j=0;j<n;j++)set(pre+j,i===j)}
+let ctx,voice=false
+function tick(f=460){if(!voice||!window.AudioContext)return;ctx??=new AudioContext();let a=ctx.createOscillator(),v=ctx.createGain();v.gain.value=.025;v.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+.11);a.frequency.value=f;a.connect(v).connect(ctx.destination);a.start();a.stop(ctx.currentTime+.12)}
+bind('sound',()=>{voice=!voice;set('sound',voice);$('sound').textContent=voice?'♩ ✓':'♩ ×';tick()})
+bind('back',()=>host?host.home():location.assign('/?v=128#simulasyonlar'))
+bind('full',()=>host?host.full():document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen())
+for(let id of ['plan','how'])bind(id,()=>host?host[id]():location.assign('/?v=128#deney/tekne'))
+function count(){$('log').textContent='Kayıtlar · '+book.length;$('undo').disabled=!book.length}
+function record(t,msg){if(book.at(-1)===t)return hint('Bu denemeyi kaydettin. Bir koşulu değiştir.');book.push(t);count();tick();hint(msg)}
+bind('undo',()=>{book.pop();count();hint('Son kaydı geri aldın. Önceki yorumların korunuyor.')})
+function entries(){$('entries').innerHTML=book.map((v,i)=>'<article><b>'+(i+1)+'. deneme</b> · '+esc(v)+'</article>').join('')||'<p>Henüz deneme yok. Önce düzeneği çalıştır.</p>';$('entries').innerHTML+=notes.map((v,i)=>'<article><b>'+(i?'Yeni açıklamam':'İlk açıklamam')+'</b> · '+esc(v.note)+'<details><summary>Dayandığım denemeler</summary>'+v.data.map(esc).join('<br>')+'</details></article>').join('')}
+bind('log',()=>{entries();$('warning').textContent='';$('ask').textContent='Aynı yükle hangi gövdeyi değiştirdin? Hacim ve su çizgisi kararını nasıl etkiledi?';$('journal').showModal()})
+bind('close',()=>$('journal').close())
+bind('write',()=>{let note=$('note').value.trim();if(!note||!book.length){$('warning').textContent='Kaydettiğin bir denemeye dayanarak gözlemini yaz.';return}notes.push({note,data:book.slice()});$('note').value='';entries();$('warning').textContent='Yorumun bu oturumda saklandı.';$('entries').scrollTop=$('entries').scrollHeight})
+count()
+
+let shape,wet,target
+const heights=[1,2.5,4]
+function hull(d,h,m){let volume=Math.PI*d*d*h/4,total=120+m;return {volume,total,ratio:total/volume,depth:total*h/volume,ok:total<volume}}
+function setup(){
+ wet=false;const h=heights[shape],d=val('dia'),m=val('load')
+ group('h',3,shape);$('diaVal').textContent=d+' cm';$('loadVal').textContent=m+' g'
+ scene.innerHTML='<div class="cap">'+(target?'Hedef · '+target+' g yükü taşı':'Aynı kil, farklı gövde')+'<span class="small">Durgun tatlı su · 120 g su geçirmez kil · Çizim ölçekli değildir</span></div><div class="read">Kenar '+num(h)+' cm<br>Çap '+d+' cm<br>Toplam '+(120+m)+' g</div><div id="boat" style="top:48%;width:min('+d*2.7+'cqw,'+d*4+'cqh);height:min('+(6+h*4.1)+'cqh,23cqw)"><img src="art/'+shape+'.webp" alt="Kil tekne">'+(m?'<img class="weight" src="art/3.webp" alt="Merkezdeki yük"><img class="bow" src="art/'+shape+'.webp" alt="">':'')+'</div><div id="water"></div><div id="detail">Suyun yoğunluğu 1 g/cm³<br>Yük merkezde, gövde dengede.</div>'
+ $('launch').textContent='Suya bırak';hint('Kenarı ve çapı belirle. Suya bırakınca kenarın su çizgisine uzaklığını izle.')
+}
+function reset(){shape=0;target=0;$('dia').value=14;$('load').value=120;setup()}
+for(let i=0;i<3;i++)bind('h'+i,()=>{shape=i;setup()})
+$('dia').oninput=setup;$('load').oninput=()=>{target=0;setup()}
+bind('test',()=>{target=target===340?420:340;$('load').value=target;setup();hint('Yükü değiştirmeden yeni bir gövde dene.')})
+bind('launch',()=>{
+ if(wet)return setup()
+ wet=true
+ let d=val('dia'),m=val('load'),h=heights[shape],r=hull(d,h,m)
+ let message=r.ok?'Kenar suyun '+num(h-r.depth)+' cm üstünde':'Su aldı ve battı'
+ $('boat').style.top=r.ok?'calc(57% + '+($('boat').offsetHeight*r.ratio*.72)+'px)':'97%'
+ $('detail').innerHTML='<strong>'+message+'</strong><br>Dış hacim '+num(r.volume)+' cm³<br>Su almadan önce ortalama yoğunluk '+r.ratio.toLocaleString('tr-TR',{maximumFractionDigits:3})+' g/cm³'
+ $('launch').textContent='Kıyıya al'
+ record('Çap '+d+' cm · Kenar '+num(h)+' cm · '+m+' g yük · '+num(r.volume)+' cm³ · '+message,book.length?'Yükü artırarak sınırı bul. Yeni yükte hangi gövdeyi seçersin?':'Yükü sabit tut. Sadece kenarı değiştirip tekrar suya bırak.')
+})
+
+bind('again',()=>{reset();hint('Düzenek başa döndü. Denemelerin Kayıtlar’da duruyor.')});reset()
+</script></body></html>
