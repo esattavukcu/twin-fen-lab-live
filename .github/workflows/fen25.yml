@@ -1,0 +1,29 @@
+name: Fen 25 browser tests
+on:
+  push:
+    branches: ['qa/fen25-de831dea']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify environment
+        run: |
+          node --version
+          google-chrome --version
+      - name: Run classroom scenarios
+        if: hashFiles('qa25/check.cjs') != ''
+        run: |
+          npm install --no-save --ignore-scripts playwright-core@1.51.1
+          node qa25/check.cjs
+      - uses: actions/upload-artifact@v4
+        if: always() && hashFiles('results/*.json') != ''
+        with:
+          name: classroom
+          path: results/
+          retention-days: 3
