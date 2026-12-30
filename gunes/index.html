@@ -141,7 +141,7 @@ circle(x,y-32,14,s.pick===i?'#085550':'#101c31');label(L(i),x,y-27)}})}
 function stop(){clearInterval(tick);tick=null}
 let speed=1,markers=true,drag=null,origin=0,thumbnails=[]
 states.forEach((a,i)=>{a.tool=i;a.pick=0})
-function topic(i){stop();s=states[q=i];s.firstChoice??=i;s.chosen=true;ui()}
+function topic(i,user=false){stop();s=states[q=i];if(user){s.firstChoice??=i;s.chosen=true}ui()}
 function pick(i){stop();s.pick=i;ui()}
 function setValue(n){if(q)s.pick=Math.min(3,Math.max(0,Math.round(n)));else s.day=Math.min(7,Math.max(1,n));refresh()}
 function move(n){stop();setValue(n);ui()}
@@ -163,7 +163,7 @@ else{let [x,y,z]=pos(s.pick,i+1);if(z>0){h.fillStyle='#24130d';h.strokeStyle='#f
 return thumbnails[k]=a.toDataURL()}
 function ui(){
 
-$('#questions').innerHTML=['Zaman teleskobu','Kesit modeli'].map((t,i)=>B(t,i?'cut':'eye','topic('+i+')',q===i?'active':'')).join('')
+$('#questions').innerHTML=['Zaman teleskobu','Kesit modeli'].map((t,i)=>B(t,i?'cut':'eye','topic('+i+',true)',q===i?'active':'')).join('')
 $('#sunbook').innerHTML=B('Defter'+(records.length+states.flatMap(a=>a.shots).length?' · '+(records.length+states.flatMap(a=>a.shots).length):''),'book','book()','flat');$('#tools').innerHTML=B(muted?'Ses aç':'Ses kapat','sound','muted=!muted;ui()','flat')+B('Tam ekran','full','full()','flat')
 $('#badge').innerHTML=icon(q?'cut':'sun')+(q?'Güneş’in içi':'Uzaydan bakış')
 $('#hint').textContent=q?'Temsilî kesit · Ölçeksiz':'Güneş’i sürükle · Model'
@@ -240,7 +240,7 @@ states[q]={...fresh(),tool:q,pick:0};s=states[q];persistShots();book();if(!ok)d.
 function book(){modal('Gözlem defteri',states.map((v,j)=>v.shots.length?figs(v.shots)+B(j?"Kesiti karşılaştır":"Lekeyi karşılaştır","","topic("+j+");review()"):"").join("")+(records.length?'<small>Bu tarayıcıdaki kayıtlar · Öğretmeninle gerekçeni tartış.</small>':'<p>İki gözlem alıp bulgunu kaynakla karşılaştır. Kaydettiğin araştırmalar burada görünecek.</p>')+['Dönme','İç yapı'].map((n,j)=>'<article><b>'+n+' · '+records.filter(r=>r.q===j).length+' kayıt</b>'+B('Araştırmaya git · '+n,'','d.close();topic('+j+')')+'</article>').join('')+records.slice().reverse().map(r=>'<article><h3>'+qs[r.q]+'</h3>'+tools[r.tool]+figs(r.shots,true)+(r.firstChoice==null?'':'<p>İlk araç seçimim · '+tools[r.firstChoice]+'</p>')+'<b>İlk gözlemim</b><p>'+esc(r.idea)+'</p><b>NASA · '+names[r.src]+'</b><p>'+sources[r.src]+'</p><b>'+r.relation+'</b><p>'+esc(r.why)+'</p>'+link(r.src)+'</article>').join('')+(records.length?B('Kayıtları temizle','','clearBook()'):'')+B('Bilim kütüphanesi','book','library()')+B('Önceki sürümün kayıtlarını aç','','legacy()'))}
 function legacy(){let old=[];try{old=JSON.parse(localStorage.solarNotes||'[]')}catch{}modal('Önceki defter',old.length?old.map(r=>'<article>'+esc(r.note||r.day+'. gün · '+r.detail)+(r.pic?.startsWith('data:image/jpeg;base64,')?'<img alt="Eski kayıt" src="'+esc(r.pic)+'">':'')+'</article>').join(''):'Bu tarayıcıda eski kayıt bulunamadı.')}
 function clearBook(){if(confirm('Bu sürümdeki tüm defter kayıtları silinsin mi?')){try{localStorage.removeItem(storeKey)}catch{}records=[];book()}}
-function restart(){if((s.shots.length||s.idea)&&!confirm('Bu sorunun kaydedilmemiş çalışması silinsin mi?'))return;states[q]={...fresh(),tool:q,pick:0};persistShots();topic(q)}
+function restart(){if((s.shots.length||s.idea)&&!confirm('Bu sorunun kaydedilmemiş çalışması silinsin mi?'))return;states[q]={...fresh(),tool:q,pick:0};persistShots();stop();s=states[q];ui()}
 function guide(){modal('Öğretmen rehberi','<b>5. sınıf · FB.5.1.1 · 8–12 dk</b><p>Güneş’in özelliklerini işledikten sonra tahtayı öğrenciye bırakın. Hangi soruyu hangi araçla inceleyebiliriz? Neden?</p><article>Keşfet bölümünde Güneş’i sürükleyin. İki farklı günde aynı lekeyi takip edin. Başka bir leke de aynı yönde mi ilerliyor? Tek lekenin hareketi başka nasıl açıklanabilir?</article><article>İki bölge seçin. İçerideki farklılıkları yüzey görüntüsünden anlayabilir miyiz? Bu bilgiyi hangi kaynaktan kontrol edebiliriz?</article><p>İki kayıtta da araç seçiminin gerekçesini dinleyin. Görüntüler, ilk çıkarım ve NASA bilgisi son ifadeyi destekliyor mu? Kaynak kurumunun uzmanlığını tartışın. Sistem serbest yanıtın bilimsel doğruluğunu puanlamaz.</p><details><summary>Bilimsel açıklama ve sınırlar</summary>Güneş sıcak plazmadan oluşan bir yıldızdır. Bölgelerin özellikleri farklıdır. Lekelerin ortak hareketi dönme ile uyumludur. Aynı modelden gelen iki görüntü bağımsız doğrulama sağlamaz. Doğrulamada NASA kaynağı kullanılır. Görseller gerçek ölçüm değildir. Model yedi gün boyunca sabit lekeleri yaklaşık görünür hızla taşır. Gerçekte lekeler değişebilir. Kesit ölçekli değildir. Renkler temsilîdir. Katman adlarını ezberletmeyin.</details>'+B('Bilim kütüphanesi','book','library()')+B('Bu soruyu sıfırla','reset','d.close();restart()'))}
 async function full(){if(parent!==window)return parent.sadeHost.full();try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{tell('Tarayıcının tam ekran özelliğini kullan.')}} 
 new ResizeObserver(()=>refresh()).observe(c);ui()
