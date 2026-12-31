@@ -1,0 +1,125 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Aynı Yük, Farklı Yollar</title><script src="../rehearsal.js?v=118"></script>
+<style>
+@font-face{font-family:T;src:url(../ay/BeVietnamPro-Medium.ttf)}*{box-sizing:border-box}body{color:#f5faff;background:#091626;font:clamp(14px,1.12vw,19px) T,Arial,sans-serif;margin:0;height:100dvh;display:flex;flex-direction:column;--accent:#ffdf8c;--mint:#85eee3}
+header,footer,.line,nav,.group,.options{display:flex;align-items:center;gap:.45em;flex-wrap:wrap}header,footer{padding:.42em 1.1em}header strong{margin:auto}header button{min-width:44px}header{background:#081120}main{flex:1;position:relative;overflow:hidden;min-height:315px;isolation:isolate;background:radial-gradient(ellipse at 50% 10%,#fcf7ec,#d7e1dd);color:#102638;container-type:size}
+button,input,select,textarea{font:inherit;color:inherit;accent-color:#fbd47f}button,select{background:#152942;border:1px solid #45617a;border-radius:.72em;min-height:42px;padding:.5em .88em;font-weight:bold;cursor:pointer;color:white}button:hover,select:hover{border-color:var(--mint);background:#234462}button:disabled{opacity:.46;cursor:default}button[aria-pressed=true]{background:#174751;color:#b5fff5;box-shadow:0 0 0 2px var(--mint) inset}button.go{color:#091626;background:var(--accent);border-color:transparent}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #ffbc45;outline-offset:2px}button img{width:100%;height:2.25em;display:block;object-fit:contain;margin-bottom:.2em}button:has(img){padding:.32em .62em;font-size:.91em;min-width:5.25em}nav{background:#102138;border-top:1px solid #30435b;justify-content:center;padding:.7em .8em;gap:.7em 1em}nav small,label small{display:block;color:#c1d2df;margin-bottom:.3em}input[type=range]{width:clamp(132px,15vw,285px);height:36px;margin:0;cursor:pointer}footer{border-top:1px solid #253852;font-size:.92em}#hint{flex:1;min-width:13em;line-height:1.48;color:#effaff}output,b{color:var(--mint)}footer button{padding:.38em .65em;min-height:36px}dialog{color:white;background:#102338;border:1px solid #40546b;padding:1.35em;width:min(760px,96vw);border-radius:18px;max-height:90dvh}dialog::backdrop{background:#040d19bd}dialog h2{font-size:1.32em;margin:0 auto 0 0}article{padding:1em 0;line-height:1.58;border-bottom:1px solid #45617a}textarea{width:100%;padding:.65em;background:#081422;border:1px solid #5d798e;border-radius:10px;margin:.55em 0;min-height:4.4em}#entries{max-height:42vh;overflow:auto}.cap{position:absolute;top:5%;left:5%;right:5%;text-align:center;font-size:clamp(17px,4.7cqh,34px);font-weight:bold}.small{font-size:.68em;font-weight:400;display:block;margin-top:.32em}.read{position:absolute;left:4%;top:24%;font-size:clamp(15px,3.7cqh,29px);line-height:1.7}.read strong{font-size:1.55em}.chip{padding:.45em .7em;border-radius:.6em;background:#ffffffbd}.desk{position:absolute;inset:0;background:url(../akim/pil/masa.webp) center/cover;z-index:-1}.object{position:absolute;object-fit:contain;filter:drop-shadow(1px 5px 5px #0003)}.hud{position:absolute;left:0;right:0;bottom:4%;text-align:center;font-weight:bold;font-size:1.18em}.line,.options,.group{justify-content:center}svg{display:block}.group{gap:.28em}#log{color:var(--mint)}.notice{color:var(--accent)}@media(max-height:700px){nav{padding:.4em;gap:.5em}button img{height:1.95em}header,footer{padding:.23em .55em}header button{min-height:35px}body{font-size:14px}}@media(max-width:760px){body{font-size:13px}main{min-height:340px}header strong{font-size:.9em}nav{gap:.5em}footer{justify-content:center}#hint{min-width:94%;text-align:center}button,select{padding:.4em .55em}.cap{font-size:16px}.read{font-size:13px}button img{height:2em}}@media(max-width:540px){main{min-height:350px}header{padding:.3em}.read{font-size:12px}header strong{max-width:37vw;text-align:center}nav{padding:.4em}header button{padding:.45em}.hud{font-size:1em}}
+main{background:#e9e6d9 url(art/0.webp) center/cover}
+.stage{position:absolute;left:50%;top:50%;width:min(100cqw,210cqh);aspect-ratio:2.1;transform:translate(-50%,-50%);container-type:inline-size}
+.stage img{position:absolute;object-fit:contain;user-select:none;pointer-events:none;filter:drop-shadow(0 .42cqw .44cqw #0003)}
+.label,.info{position:absolute;background:#fff9e9ed;padding:.55em .85em;border-radius:.55em;font-size:clamp(13px,1.75cqw,32px);box-shadow:0 3px 15px #061c3126;line-height:1.44;font-weight:bold}
+.info{background:#0a1c2bed;color:white}.label span,.info span{display:block;font-size:.78em;font-weight:400}
+#dock>div{display:flex;align-items:center;gap:.45em}input[type=range]{width:clamp(106px,13vw,280px)}
+#forecast{border:1px solid #72d4c7;background:#10384b}
+#memo{max-width:590px}button:active{transform:scale(.98)}
+@media(max-width:680px){.stage{width:100cqw}.label,.info{font-size:2.3cqw}main{min-height:255px}footer{padding-bottom:1em}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:0s!important}}
+
+#back{margin-right:auto}header strong{display:none}
+.stage img{transition:top .22s,left .22s,transform .25s}
+@media(max-height:740px) and (min-width:780px){nav,footer,header{font-size:13px;padding:.32em .56em;gap:.35em}button{padding:.35em .65em;min-height:37px}main{min-height:260px}}
+@media(max-width:760px){footer #hint{flex:1 0 100%}footer,nav{font-size:12px;gap:.4em}button{padding:.45em}main{min-height:220px}.stage{font-size:2cqw}}
+#compare:not([hidden]){display:flex;flex-wrap:wrap;justify-content:center;gap:.4em}#compare select{max-width:min(94vw,21em)}
+button,footer button,header button,nav button{min-width:44px;min-height:44px;touch-action:manipulation}input[type=range]{height:44px;touch-action:pan-y}
+header,footer,nav{flex:none}main{flex:1 0 250px}.group{max-width:100%}
+body{overflow-x:hidden}header button{padding:.3em .62em}#hint{overflow-wrap:anywhere}
+@media(max-width:760px){main{min-height:0;flex-basis:max(200px,47vw);max-height:58vw}.stage{width:min(100cqw,210cqh)}footer,nav{padding:.46em;gap:.45em}nav>label{font-size:13px}nav .group{flex-wrap:wrap}.label,.info{font-size:2.25cqw}footer button{font-size:13px}input[type=range]{width:135px}#hint{font-size:14px}dialog button{font-size:14px}}
+@media(max-height:560px) and (min-width:760px){main{flex-basis:245px}nav{padding:.32em}footer{padding-bottom:1.5em}}
+@media(pointer:coarse){button:hover:not([aria-pressed=true]):not(.go){background:#152942}}
+
+</style></head><body>
+<header><button id="back">‹ Deneyler</button><strong>Aynı Yük, Farklı Yollar</strong><button aria-label="Tam ekran" id="full">⛶</button><button id="sound" aria-label="Ses" aria-pressed="false">♩ ×</button></header>
+<main aria-live="polite" id="scene"></main><nav id="dock" aria-label="Deney araçları"><div class="group"><button id="machine0"><img src="art/1.webp" alt="">Elle</button><button id="machine1"><img src="art/2.webp" alt="">Sabit</button><button id="machine2"><img src="art/3.webp" alt="">Hareketli</button><button id="machine3"><img src="art/3.webp" alt="">Palanga</button><button id="machine4"><img src="art/4.webp" alt="">Rampa</button></div><label>Yük (N) <output id="loadVal"></output><br><input id="load" type="range" min="20" max="80" value="40" step="20"></label><label>Yol (cm) <output id="pullVal"></output><br><input id="pull" type="range" min="0" max="240" value="0" step="10"></label><span id="compare"><select aria-label="El / yük yönü" id="hand"><option value="-1">El / yük yönü</option><option value="0">↑ el, ↑ yük</option><option value="1">↓ el, ↑ yük</option><option value="2">↑ el, ↓ yük</option><option value="3">↗ el, ↗ yük</option></select><select aria-label="Elle kaldırmaya göre" id="gain"><option value="-1">Elle kaldırmaya göre</option><option value="0">Fark yok</option><option value="1">Yön değişti</option><option value="2">Kuvvet azaldı, yol arttı</option><option value="3">Kuvvet arttı, yol azaldı</option></select><select aria-label="Elin en çok 60 cm aşağı gidebilir" id="room"><option value="-1">Elin en çok 60 cm aşağı gidebilir</option><option value="0">Elle</option><option value="1">Sabit makara</option><option value="2">Hareketli makara</option><option value="3">Palanga</option><option value="4">Rampa</option></select></span><button id="tools">Diğer araçlar</button><span id="pick" hidden><div class="group"><button id="kind0">Dönme iletir</button><button id="kind1">Dönmeyi ilerlemeye çevirir</button><button id="kind2">Destekte döner</button></div></span><button id="match">Parçayı bul</button><span id="roles" hidden><select aria-label="Parçanın türü" id="device"><option value="-1">Tür seç</option><option value="0">Kaldıraç</option><option value="1">Çıkrık</option><option value="2">Eğik düzlem</option><option value="3">Sabit makara</option><option value="4">Hareketli makara</option><option value="5">Palanga</option><option value="6">Vida</option><option value="7">Dişli çark</option><option value="8">Kasnak</option><option value="9">Dinamo</option></select><div class="group"><button id="effect0">Kuvvet kazancı</button><button id="effect1">Yol kazancı</button><button id="effect2">Yön değişimi</button><button id="effect3">Hareket aktarımı</button><button id="effect4">Enerji dönüşümü</button></div></span><button class="go" id="save">Kaydet</button></nav>
+<footer><span id="hint" role="status"></span><button id="forecast">Öngörüm</button><button id="log">Kayıtlar · 0</button><button id="undo" aria-label="Son kaydı geri al" title="Son kaydı geri al">↶</button><button id="again" title="Düzeneği sıfırla" aria-label="Düzeneği sıfırla">↻</button><button id="plan">Ders planı</button><button id="how">▷ Nasıl kullanılır?</button></footer>
+<dialog id="memo"><h2>Ne olmasını bekliyorsun?</h2><p>Kuvvet azaldığında elin aldığı yol nasıl değişir?</p><textarea id="idea" aria-label="Öngörüm ve gerekçem" maxlength="340" placeholder="Neyi değiştireceğim? Neyi sabit tutacağım? Neden?"></textarea><div class="line"><button id="mark" class="go">Sonraki denemeye ekle</button><button id="hideMemo">Vazgeç</button></div></dialog><dialog id="journal"><div class="line"><h2>Denemelerim</h2><button id="close">Kapat</button></div><div id="entries"></div><p id="ask"></p><textarea id="note" placeholder="Gözlemim ve gerekçem…" aria-label="Kendi açıklamam" maxlength="480"></textarea><button class="go" id="write">Yorumumu ekle</button><p id="warning" role="status"></p></dialog>
+<script>
+'use strict'
+const $=id=>document.getElementById(id),scene=$('scene'),num=n=>Number(n.toFixed(2)).toLocaleString('tr-TR'),hint=t=>$('hint').textContent=t,bind=(id,f)=>$(id).onclick=f,host=parent.sadeHost,book=[],notes=[],esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'),set=(id,on)=>$(id).setAttribute('aria-pressed',String(!!on)),val=id=>+$(id).value
+const group=(pre,n,i)=>{for(let j=0;j<n;j++)set(pre+j,i===j)}
+let ctx,voice=false
+function tick(f=460){if(!voice||!window.AudioContext)return;ctx??=new AudioContext();let a=ctx.createOscillator(),v=ctx.createGain();v.gain.value=.025;v.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+.11);a.frequency.value=f;a.connect(v).connect(ctx.destination);a.start();a.stop(ctx.currentTime+.12)}
+bind('sound',()=>{voice=!voice;set('sound',voice);$('sound').textContent=voice?'♩ ✓':'♩ ×';tick()})
+bind('back',()=>host?host.home():location.assign('/?v=132#simulasyonlar'))
+bind('full',()=>host?host.full():document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen())
+for(let id of ['plan','how'])bind(id,()=>host?host[id]():location.assign('/?v=132#deney/yolmak'))
+function count(){$('log').textContent='Kayıtlar · '+book.length;$('undo').disabled=!book.length}
+function record(t,msg){if(!hypothesis&&book.at(-1)?.split(/ · (?:Son değişiklikten önceki öngörüm|Bu görünümdeki notum) — /)[0]===t)return hint('Bu denemeyi kaydettin. Bir koşulu değiştir.');if(hypothesis)t+=(predSeq<seq?' · Son değişiklikten önceki öngörüm — ':' · Bu görünümdeki notum — ')+hypothesis;if(book.at(-1)===t)return hint('Bu kayıt zaten var.');$('note').value='';book.push(t);hypothesis='';$('forecast').textContent='Öngörüm';count();tick();hint(msg)}
+bind('undo',()=>{$('note').value='';book.pop();count();hint('Son kaydı geri aldın. Önceki yorumların korunuyor.')})
+function entries(){$('entries').innerHTML=book.map((v,i)=>'<article><b>'+(i+1)+'. deneme</b> · '+esc(v)+(typeof preview==='function'?preview(v):'')+'</article>').join('')||'<p>Henüz deneme yok. Önce düzeneği çalıştır.</p>';$('entries').innerHTML+=notes.map((v,i)=>'<article><b>'+(i?'Yeni açıklamam':'İlk açıklamam')+'</b> · '+esc(v.note)+'<details><summary>Dayandığım denemeler</summary>'+v.data.map(esc).join('<br>')+'</details></article>').join('')}
+bind('log',()=>{entries();$('warning').textContent='';$('ask').textContent='Kuvvet azaldığında elin aldığı yol nasıl değişir?';$('journal').showModal()})
+bind('close',()=>$('journal').close())
+bind('write',()=>{let note=$('note').value.trim();if(!note||!book.length){$('warning').textContent='Kaydettiğin bir denemeye dayanarak gözlemini yaz.';return}notes.push({note,data:book.slice()});$('note').value='';entries();$('warning').textContent='Yorumun bu oturumda saklandı.';$('entries').scrollTop=$('entries').scrollHeight})
+count()
+let hypothesis='',previousScene='',seq=0,predSeq=-1
+const draw=html=>scene.innerHTML='<div class="stage">'+html+'</div>'
+function pic(i,x,y,w,h,style='',id=''){return '<img '+(id?'id="'+id+'" ':'')+'src="art/'+i+'.webp" alt="" style="left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+h+'%;'+style+'">'}
+function label(x,y,s,dark=false,extra=''){return '<div class="'+(dark?'info':'label')+'" style="left:'+x+'%;top:'+y+'%;'+extra+'">'+s+'</div>'}
+function choose(pre,n,fn){for(let i=0;i<n;i++)bind(pre+i,()=>{if($(pre+i).getAttribute('aria-pressed')!=='true')fn(i)})}
+function slide(id,fn){$(id).oninput=()=>fn(val(id))}
+function speak(t){if(t!==previousScene){seq++;previousScene=t}scene.setAttribute('aria-label',t)}
+bind('forecast',()=>{$('idea').value=hypothesis;$('memo').showModal()})
+bind('hideMemo',()=>$('memo').close())
+bind('mark',()=>{predSeq=seq;hypothesis=$('idea').value.trim();$('memo').close();$('forecast').textContent=hypothesis?'Öngörüm ✓':'Öngörüm';hint(hypothesis?'Öngörün sonraki deneme kaydına eklenecek.':'Öngörünü yazmadan da deneyebilirsin.')})
+
+
+let mode,tools,kind,task,chosen
+const names=['Kaldıraç','Çıkrık','Eğik düzlem','Sabit makara','Hareketli makara','Palanga','Vida','Dişli çark','Kasnak','Dinamo']
+const examples=[
+ ['Bayrak ipi','Tepedeki sabit tekerde ip aşağı çekiliyor.',2],
+ ['Vinç','Tek teker yükle yükseliyor. İki kol yük taşıyor.',3],
+ ['Liman vinci','İp dört kolla yükü taşıyor. El yukarı çekiyor.',3],
+ ['Tekerlekli sandalye yolu','Girişe çıkmak için eğimli yolu izliyorsun.',4],
+ ['Mengene','Kolu döndürdükçe çene yavaşça ilerliyor.',5],
+ ['Dinamonun aktarıcısı','Büyük dişli küçük dişliyi ters yönde döndürüyor.',6],
+ ['Dikiş makinesi','Dönüşü iki eş teker arasında düz kayış iletiyor.',7],
+ ['Tahterevalli','Uzun koldan aşağı iterek kısa koldaki yükü kaldır.',8],
+ ['Kuyu','Büyük kolu döndürünce ip ince mile sarılıyor.',9],
+ ['Bisikletin ışık kaynağı','Dönüşten elektrik üreten parçayı düşün.',null],
+ ['Tahterevalli','Kısa kolu aşağı itip uzun kolun ucunu yükselt.',8]]
+const effects=['Kuvvet kazancı','Yol kazancı','Yön değişimi','Hareket aktarımı','Enerji dönüşümü']
+function tags(){return effects.filter((v,i)=>chosen[i]).join(', ')}
+function clearTask(){task=-1;chosen=effects.map(()=>false);$('device').value='-1'}
+bind('match',()=>{let i=task;clearTask();task=(i+1)%(examples.length+1);if(task===examples.length)task=-1;render();hint(task<0?'Ölçümüne döndün.':'Türü ve uygun tüm işlevleri seç. Kaydet, ardından Sıradaki parça ile karşılaştır.')})
+slide('device',render)
+for(let i=0;i<effects.length;i++)bind('effect'+i,()=>{chosen[i]=!chosen[i];render()})
+const types=['Dönme iletir','Dönmeyi ilerlemeye çevirir','Destekte döner']
+choose('kind',3,i=>{kind=i;render();hint('Günlük yaşamdan bir örnek düşün. Hangi parçanın hareketini izledin?')})
+const hand=['↑ el, ↑ yük','↓ el, ↑ yük','↑ el, ↓ yük','↗ el, ↗ yük'],gain=['Fark yok','Yön değişti','Kuvvet azaldı, yol arttı','Kuvvet arttı, yol azaldı']
+function clearCompare(){$('hand').value=$('gain').value=-1}
+slide('room',()=>hint('Yük 60 cm yükselsin. Elin en çok 60 cm aşağı gidebiliyor. Seçtiğin aracı deneyerek kontrol et.'))
+function render(){
+ $('compare').hidden=tools>=0||task>=0
+ let active=task>=0
+ $('roles').hidden=!active;$('match').textContent=active?(task===examples.length-1?'Deneye dön':'Sıradaki parça'):'Parçayı bul';set('match',active)
+ for(let i=0;i<effects.length;i++)set('effect'+i,chosen[i])
+ $('pick').hidden=tools<0||active;group('kind',3,kind);let factor=[1,1,2,4,3][mode],x=Math.min(60*factor,val('pull')),y=x/factor,n=val('load'),top=66-y*.7
+ let name=['Elle','Sabit makara','Hareketli makara','Palanga','Eğik düzlem'][mode]
+ group('machine',5,tools<0&&!active?mode:-1);$('loadVal').textContent=n;$('pullVal').textContent=x;$('pull').max=60*factor;$('pull').value=x;set('tools',tools>=0&&!active)
+ let rope=(left,a,b)=>'<i style="position:absolute;left:'+left+'%;top:'+a+'%;height:'+(b-a)+'%;border-left:.28cqw solid #f7d899"></i>'
+ let mobile=mode===2||mode===3
+ let stage=mode===4?pic(4,0,34,76,72.3,'object-fit:fill;clip-path:inset(0 0 9%)'):''
+ if(mode===0)stage+=rope(31,0,top+1)+label(34,2,"↑ Elle çek",true,"font-size:1.4cqw")
+ if(mode===1)stage+=pic(2,30,0,10,21,'object-fit:fill')+rope(30.5,14,top)+rope(39.5,14,40+y*.7)+label(41,36+y*.7,'↓ Çek',true,'font-size:1.22cqw')
+ if(mobile)stage+=pic(3,28,top-15,8,16)+rope(29,0,top-9)+rope(35,mode===2?4:7,top-9)
+ if(mobile)stage+=label(mode===3?45:38,1,'↑ Çek',true,'font-size:1.22cqw');if(mode===3)stage+=pic(3,36,top-15,8,16)+pic(2,35,0,2.3,9,'object-fit:fill')+rope(37,7,top-9)+rope(43,2,top-9)+'<i style="position:absolute;left:31%;width:10%;height:1%;top:'+(top-1)+'%;background:#997a4c"></i>'
+ let left=mode===4?2+y*.943:mode===3?31:26
+ stage+=pic(1,left,top,10,18,'object-fit:fill;'+(mode===4?'transform:rotate(-19.47deg)':''))+label(69,19,name+'<span>Çekme · '+num(n/factor)+' N<br>Yol · '+num(x)+' cm<br>Yükselme · '+num(y)+' cm</span>',true)
+ if(tools>=0)stage=pic(5+tools,12,12,42,70)+label(57,33,['Vida','Dişli çarklar','Kasnaklar','Kaldıraç','Çıkrık'][tools]+'<span>Hareket nasıl iletilir?</span>')
+ if(active){
+  let [title,prompt,image]=examples[task],ident=names[val('device')]||'Tür seçilmedi'
+  stage=(task===2?pic(3,4,16,19,54)+pic(3,23,16,19,54):image?pic(image,6,15,38,65):'')+label(image?48:28,19,title+'<span>'+prompt+'</span>',true,'width:46%')+label(image?48:28,55,ident+'<span>'+(tags()||'Bir veya birkaç işlev seç')+'</span>',false,'width:46%')
+  draw(stage);speak(title+' '+prompt+' '+ident+' '+tags());return []
+ }
+ draw(stage);speak(name+' '+num(y)+' cm '+num(n/factor)+' N · Yol '+num(x)+' cm · Çekiş '+['yukarı','aşağı','yukarı','yukarı','eğim boyunca yukarı'][mode]+' '+(tools<0?'':['Vida','Dişli','Kasnak','Kaldıraç','Çıkrık'][tools]));return [name,x,y,n/factor]
+}
+function reset(){clearCompare();$('room').value=-1;clearTask();kind=-1;mode=0;tools=-1;$('pull').value=0;$('load').value=40;render();hint('Yükü 60 cm yükselt. Aynı yükseklik için hangi araçta ne kadar yol gerekir?')}
+choose('machine',5,i=>{let back=(task>=0||tools>=0)&&i===mode;clearTask();tools=-1;mode=i;if(!back){clearCompare();$('pull').value=0;}render();hint(back?'Kaldığın ölçüme döndün.':'Yol sürgüsünü ilerlet. Yükü aynı yüksekliğe çıkar.')})
+for(let k of ['load','pull'])slide(k,()=>{clearTask();tools=-1;render()})
+bind('tools',()=>{clearTask();kind=-1;tools=tools===4?-1:tools+1;render();hint('Diğer araçlar ile sıradakine geç. Hangi makineyle birlikte kullanılır?')})
+bind('save',()=>{if(task>=0){
+ if(!names[val('device')]||!tags())return hint('Bir tür ve en az bir işlev seç.')
+ let [title,prompt]=examples[task]
+ return record(title+' · '+prompt+' · Türüm '+names[val('device')]+' · '+tags(),'Seçimini hareketle açıkla. Sıradaki parçayla karşılaştır.')
+}let [n,x,y,f]=render();if(tools>=0&&kind<0)return hint('Aracın yaptığı işe göre bir grup seç.');record(tools>=0?['Vida','Dişli','Kasnak','Kaldıraç','Çıkrık' ][tools]+' · Seçtiğim grup · '+types[kind]:n+' · Yük '+val('load')+' N · Yol '+x+' cm · Yükselme '+num(y)+' cm · Kuvvet '+num(f)+' N · Çekiş '+['yukarı','aşağı','yukarı','yukarı','eğim boyunca yukarı'][mode]+' · Yön gözlemim '+(hand[val('hand')]||'girilmedi')+' · Fark '+(gain[val('gain')]||'girilmedi')+' · 60 cm aşağı çekişle 60 cm kaldırmak için seçimim '+(['Elle','Sabit makara','Hareketli makara','Palanga','Rampa'][val('room')]||'girilmedi'),tools>=0?'Başka bir araçla karşılaştır.':val('room')>=0?'Seçtiğin araçta elin yönü ve aldığı yol koşula uyuyor mu?':'Yük 60 cm yükselecek. Elin en çok 60 cm aşağı gidebiliyorsa hangi aracı seçersin?')})
+
+bind('again',()=>{$('note').value='';hypothesis="";$("forecast").textContent="Öngörüm";reset();hint('Düzenek başa döndü. Denemelerin Kayıtlar’da duruyor.')});reset()
+</script></body></html>

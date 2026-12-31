@@ -1,0 +1,94 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Karışım Masası</title><script src="../rehearsal.js?v=118"></script>
+<style>
+@font-face{font-family:T;src:url(../ay/BeVietnamPro-Medium.ttf)}*{box-sizing:border-box}body{color:#f5faff;background:#091626;font:clamp(14px,1.12vw,19px) T,Arial,sans-serif;margin:0;height:100dvh;display:flex;flex-direction:column;--accent:#ffdf8c;--mint:#85eee3}
+header,footer,.line,nav,.group,.options{display:flex;align-items:center;gap:.45em;flex-wrap:wrap}header,footer{padding:.42em 1.1em}header strong{margin:auto}header button{min-width:44px}header{background:#081120}main{flex:1;position:relative;overflow:hidden;min-height:315px;isolation:isolate;background:radial-gradient(ellipse at 50% 10%,#fcf7ec,#d7e1dd);color:#102638;container-type:size}
+button,input,select,textarea{font:inherit;color:inherit;accent-color:#fbd47f}button,select{background:#152942;border:1px solid #45617a;border-radius:.72em;min-height:42px;padding:.5em .88em;font-weight:bold;cursor:pointer;color:white}button:hover,select:hover{border-color:var(--mint);background:#234462}button:disabled{opacity:.46;cursor:default}button[aria-pressed=true]{background:#174751;color:#b5fff5;box-shadow:0 0 0 2px var(--mint) inset}button.go{color:#091626;background:var(--accent);border-color:transparent}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #ffbc45;outline-offset:2px}button img{width:100%;height:2.25em;display:block;object-fit:contain;margin-bottom:.2em}button:has(img){padding:.32em .62em;font-size:.91em;min-width:5.25em}nav{background:#102138;border-top:1px solid #30435b;justify-content:center;padding:.7em .8em;gap:.7em 1em}nav small,label small{display:block;color:#c1d2df;margin-bottom:.3em}input[type=range]{width:clamp(132px,15vw,285px);height:36px;margin:0;cursor:pointer}footer{border-top:1px solid #253852;font-size:.92em}#hint{flex:1;min-width:13em;line-height:1.48;color:#effaff}output,b{color:var(--mint)}footer button{padding:.38em .65em;min-height:36px}dialog{color:white;background:#102338;border:1px solid #40546b;padding:1.35em;width:min(760px,96vw);border-radius:18px;max-height:90dvh}dialog::backdrop{background:#040d19bd}dialog h2{font-size:1.32em;margin:0 auto 0 0}article{padding:1em 0;line-height:1.58;border-bottom:1px solid #45617a}textarea{width:100%;padding:.65em;background:#081422;border:1px solid #5d798e;border-radius:10px;margin:.55em 0;min-height:4.4em}#entries{max-height:42vh;overflow:auto}.cap{position:absolute;top:5%;left:5%;right:5%;text-align:center;font-size:clamp(17px,4.7cqh,34px);font-weight:bold}.small{font-size:.68em;font-weight:400;display:block;margin-top:.32em}.read{position:absolute;left:4%;top:24%;font-size:clamp(15px,3.7cqh,29px);line-height:1.7}.read strong{font-size:1.55em}.chip{padding:.45em .7em;border-radius:.6em;background:#ffffffbd}.desk{position:absolute;inset:0;background:url(../akim/pil/masa.webp) center/cover;z-index:-1}.object{position:absolute;object-fit:contain;filter:drop-shadow(1px 5px 5px #0003)}.hud{position:absolute;left:0;right:0;bottom:4%;text-align:center;font-weight:bold;font-size:1.18em}.line,.options,.group{justify-content:center}svg{display:block}.group{gap:.28em}#log{color:var(--mint)}.notice{color:var(--accent)}@media(max-height:700px){nav{padding:.4em;gap:.5em}button img{height:1.95em}header,footer{padding:.23em .55em}header button{min-height:35px}body{font-size:14px}}@media(max-width:760px){body{font-size:13px}main{min-height:340px}header strong{font-size:.9em}nav{gap:.5em}footer{justify-content:center}#hint{min-width:94%;text-align:center}button,select{padding:.4em .55em}.cap{font-size:16px}.read{font-size:13px}button img{height:2em}}@media(max-width:540px){main{min-height:350px}header{padding:.3em}.read{font-size:12px}header strong{max-width:37vw;text-align:center}nav{padding:.4em}header button{padding:.45em}.hud{font-size:1em}}
+main{background:#e9e6d9 url(art/0.webp) center/cover}
+.stage{position:absolute;left:50%;top:50%;width:min(100cqw,210cqh);aspect-ratio:2.1;transform:translate(-50%,-50%);container-type:inline-size}
+.stage img{position:absolute;object-fit:contain;user-select:none;pointer-events:none;filter:drop-shadow(0 .42cqw .44cqw #0003)}
+.label,.info{position:absolute;background:#fff9e9ed;padding:.55em .85em;border-radius:.55em;font-size:clamp(13px,1.75cqw,32px);box-shadow:0 3px 15px #061c3126;line-height:1.44;font-weight:bold}
+.info{background:#0a1c2bed;color:white}.label span,.info span{display:block;font-size:.78em;font-weight:400}
+#dock>div{display:flex;align-items:center;gap:.45em}input[type=range]{width:clamp(106px,13vw,280px)}
+#forecast{border:1px solid #72d4c7;background:#10384b}
+#memo{max-width:590px}button:active{transform:scale(.98)}
+@media(max-width:680px){.stage{width:100cqw}.label,.info{font-size:2.3cqw}main{min-height:255px}footer{padding-bottom:1em}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:0s!important}}
+
+#back{margin-right:auto}header strong{display:none}
+.stage img{transition:top .22s,left .22s,transform .25s}
+@media(max-height:740px) and (min-width:780px){nav,footer,header{font-size:13px;padding:.32em .56em;gap:.35em}button{padding:.35em .65em;min-height:37px}main{min-height:260px}}
+@media(max-width:760px){footer #hint{flex:1 0 100%}footer,nav{font-size:12px;gap:.4em}button{padding:.45em}main{min-height:220px}.stage{font-size:2cqw}}
+#mix6 img,#mix7 img,#mix8 img{clip-path:polygon(17% 12%,23% 10%,77% 10%,83% 12%,83% 22%,80% 23%,86% 31%,86% 82%,82% 89%,75% 92%,55% 93%,36% 93%,24% 92%,18% 90%,14% 82%,14% 31%,19% 23%,17% 22%);object-fit:fill;opacity:.94;width:1.5em;margin-inline:auto}nav .group:first-child{max-width:min(100%,50em)} #solvent[hidden]{display:none} @keyframes shake{25%{transform:rotate(12deg)}75%{transform:rotate(-12deg)}}
+button,footer button,header button,nav button{min-width:44px;min-height:44px;touch-action:manipulation}input[type=range]{height:44px;touch-action:pan-y}
+header,footer,nav{flex:none}main{flex:1 0 250px}.group{max-width:100%}
+body{overflow-x:hidden}header button{padding:.3em .62em}#hint{overflow-wrap:anywhere}
+@media(max-width:760px){main{min-height:0;flex-basis:max(200px,47vw);max-height:58vw}.stage{width:min(100cqw,210cqh)}footer,nav{padding:.46em;gap:.45em}nav>label{font-size:13px}nav .group{flex-wrap:wrap}.label,.info{font-size:2.25cqw}footer button{font-size:13px}input[type=range]{width:135px}#hint{font-size:14px}dialog button{font-size:14px}}
+@media(max-height:560px) and (min-width:760px){main{flex-basis:245px}nav{padding:.32em}footer{padding-bottom:1.5em}}
+@media(pointer:coarse){button:hover:not([aria-pressed=true]):not(.go){background:#152942}}
+
+</style></head><body>
+<header><button id="back">‹ Deneyler</button><strong>Karışım Masası</strong><button aria-label="Tam ekran" id="full">⛶</button><button id="sound" aria-label="Ses" aria-pressed="false">♩ ×</button></header>
+<main aria-live="polite" id="scene"></main><nav id="dock" aria-label="Deney araçları"><div class="group"><button id="mix0"><img src="art/1.webp" alt="">Tuzlu su</button><button id="mix1"><img src="art/2.webp" alt="">Yağ ve su</button><button id="mix2"><img src="art/3.webp" alt="">Kum ve su</button><button id="mix3"><img src="art/4.webp" alt="">Süt</button><button id="mix4"><img src="art/1.webp" alt="">Şekerli su</button><button id="mix5"><img src="art/1.webp" alt="">CO₂ ve su</button><button id="mix6"><img src="art/7.webp" alt="">Kum ve çakıl</button><button id="mix7"><img src="art/8.webp" alt="">Tozlu hava</button><button id="mix8"><img src="art/9.webp" alt="">Kuru hava</button><button id="mix9"><img src="art/10.webp" alt="">Kabarcıklı su</button></div><button id="shake">Çalkala</button><button id="rest">Beklet</button><select aria-label="Üst ve alt…" id="layerObs"><option value="-1">Üst ve alt…</option><option value="0">Aynı görünüyor</option><option value="1">Farklı görünüyor</option><option value="2">Ayırt edemedim</option></select><button id="zoom">Yakından bak</button><select aria-label="Neden yakından?" id="closer"><option value="-1">Neden yakından?</option><option value="0">Damlaları aramak</option><option value="1">Taneleri ayırmak</option><option value="2">Dağılımı incelemek</option><option value="3">Kabarcık aramak</option></select><div class="group"><button id="type0">Homojen</button><button id="type1">Heterojen</button></div><button id="solvent">Çözücüyü seç</button><button class="go" id="save">Kaydet</button></nav>
+<footer><span id="hint" role="status"></span><button id="forecast">Öngörüm</button><button id="log">Kayıtlar · 0</button><button id="undo" aria-label="Son kaydı geri al" title="Son kaydı geri al">↶</button><button id="again" title="Düzeneği sıfırla" aria-label="Düzeneği sıfırla">↻</button><button id="plan">Ders planı</button><button id="how">▷ Nasıl kullanılır?</button></footer>
+<dialog id="memo"><h2>Ne olmasını bekliyorsun?</h2><p>Bir karışımın tek renk görünmesi yeterli mi?</p><textarea id="idea" aria-label="Öngörüm ve gerekçem" maxlength="340" placeholder="Neyi değiştireceğim? Neyi sabit tutacağım? Neden?"></textarea><div class="line"><button id="mark" class="go">Sonraki denemeye ekle</button><button id="hideMemo">Vazgeç</button></div></dialog><dialog id="journal"><div class="line"><h2>Denemelerim</h2><button id="close">Kapat</button></div><div id="entries"></div><p id="ask"></p><textarea id="note" placeholder="Gözlemim ve gerekçem…" aria-label="Kendi açıklamam" maxlength="480"></textarea><button class="go" id="write">Yorumumu ekle</button><p id="warning" role="status"></p></dialog>
+<script>
+'use strict'
+const $=id=>document.getElementById(id),scene=$('scene'),num=n=>Number(n.toFixed(2)).toLocaleString('tr-TR'),hint=t=>$('hint').textContent=t,bind=(id,f)=>$(id).onclick=f,host=parent.sadeHost,book=[],notes=[],esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'),set=(id,on)=>$(id).setAttribute('aria-pressed',String(!!on)),val=id=>+$(id).value
+const group=(pre,n,i)=>{for(let j=0;j<n;j++)set(pre+j,i===j)}
+let ctx,voice=false
+function tick(f=460){if(!voice||!window.AudioContext)return;ctx??=new AudioContext();let a=ctx.createOscillator(),v=ctx.createGain();v.gain.value=.025;v.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+.11);a.frequency.value=f;a.connect(v).connect(ctx.destination);a.start();a.stop(ctx.currentTime+.12)}
+bind('sound',()=>{voice=!voice;set('sound',voice);$('sound').textContent=voice?'♩ ✓':'♩ ×';tick()})
+bind('back',()=>host?host.home():location.assign('/?v=132#simulasyonlar'))
+bind('full',()=>host?host.full():document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen())
+for(let id of ['plan','how'])bind(id,()=>host?host[id]():location.assign('/?v=132#deney/karisim'))
+function count(){$('log').textContent='Kayıtlar · '+book.length;$('undo').disabled=!book.length}
+function record(t,msg){if(!hypothesis&&book.at(-1)?.split(/ · (?:Son değişiklikten önceki öngörüm|Bu görünümdeki notum) — /)[0]===t)return hint('Bu denemeyi kaydettin. Bir koşulu değiştir.');if(hypothesis)t+=(predSeq<seq?' · Son değişiklikten önceki öngörüm — ':' · Bu görünümdeki notum — ')+hypothesis;if(book.at(-1)===t)return hint('Bu kayıt zaten var.');$('note').value='';book.push(t);hypothesis='';$('forecast').textContent='Öngörüm';count();tick();hint(msg)}
+bind('undo',()=>{$('note').value='';book.pop();count();hint('Son kaydı geri aldın. Önceki yorumların korunuyor.')})
+function entries(){$('entries').innerHTML=book.map((v,i)=>'<article><b>'+(i+1)+'. deneme</b> · '+esc(v)+(typeof preview==='function'?preview(v):'')+'</article>').join('')||'<p>Henüz deneme yok. Önce düzeneği çalıştır.</p>';$('entries').innerHTML+=notes.map((v,i)=>'<article><b>'+(i?'Yeni açıklamam':'İlk açıklamam')+'</b> · '+esc(v.note)+'<details><summary>Dayandığım denemeler</summary>'+v.data.map(esc).join('<br>')+'</details></article>').join('')}
+bind('log',()=>{entries();$('warning').textContent='';$('ask').textContent='Bir karışımın tek renk görünmesi yeterli mi?';$('journal').showModal()})
+bind('close',()=>$('journal').close())
+bind('write',()=>{let note=$('note').value.trim();if(!note||!book.length){$('warning').textContent='Kaydettiğin bir denemeye dayanarak gözlemini yaz.';return}notes.push({note,data:book.slice()});$('note').value='';entries();$('warning').textContent='Yorumun bu oturumda saklandı.';$('entries').scrollTop=$('entries').scrollHeight})
+count()
+let hypothesis='',previousScene='',seq=0,predSeq=-1
+const draw=html=>scene.innerHTML='<div class="stage">'+html+'</div>'
+function pic(i,x,y,w,h,style='',id=''){return '<img '+(id?'id="'+id+'" ':'')+'src="art/'+i+'.webp" alt="" style="left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+h+'%;'+style+'">'}
+function label(x,y,s,dark=false,extra=''){return '<div class="'+(dark?'info':'label')+'" style="left:'+x+'%;top:'+y+'%;'+extra+'">'+s+'</div>'}
+function choose(pre,n,fn){for(let i=0;i<n;i++)bind(pre+i,()=>{if($(pre+i).getAttribute('aria-pressed')!=='true')fn(i)})}
+function slide(id,fn){$(id).oninput=()=>fn(val(id))}
+function speak(t){if(t!==previousScene){seq++;previousScene=t}scene.setAttribute('aria-label',t)}
+bind('forecast',()=>{$('idea').value=hypothesis;$('memo').showModal()})
+bind('hideMemo',()=>$('memo').close())
+bind('mark',()=>{predSeq=seq;hypothesis=$('idea').value.trim();$('memo').close();$('forecast').textContent=hypothesis?'Öngörüm ✓':'Öngörüm';hint(hypothesis?'Öngörün sonraki deneme kaydına eklenecek.':'Öngörünü yazmadan da deneyebilirsin.')})
+
+
+let sample,shaken,zoom,choice,roles,decisions
+const names=['Tuzlu su','Yağ ve su','Kum ve su','Süt','Şekerli su','CO₂ çözeltisi','Kum ve çakıl','Tozlu hava','Temiz kuru hava','Kabarcıklı su']
+const solutes={0:'Tuz',4:'Şeker',5:'CO₂'},hom=[0,4,5,8]
+
+const layers=['Aynı görünüyor','Farklı görünüyor','Ayırt edemedim'], reasons=['Damlaları aramak','Taneleri ayırmak','Dağılımı incelemek','Kabarcık aramak']
+function clearLook(){$('layerObs').value=$('closer').value=-1}
+function render(moving=false){
+ let sol=solutes[sample]
+ $('solvent').hidden=!sol
+ $('solvent').textContent=sol?('Çözücü · '+(roles[sample]===1?'Su':roles[sample]===2?sol:'Su / '+sol)):'Çözücüyü seç'
+ group('mix',10,sample);group('type',2,choice);set('zoom',zoom)
+ let a=shaken&&[1,2].includes(sample),v=a?sample+4:[1,2,3,4,1,1,7,8,9,10][sample]
+ let dots=''
+ for(let i=0;i<60;i++){
+ let x=4+(i*(sample===3?53:47))%90,y=4+(i*41)%91,r=[.28,1.2,.88,.85+(i%3)*.14,.31,.28,i%4?1:3,i%7?.28:1.25,.28,i%6?.28:2.15][sample]
+ if(sample===6)y=39+y*.57
+ if(!a&&sample===1)y=y*.34
+ if(!a&&sample===2)y=70+y*.27
+ dots+='<i style="position:absolute;left:'+x+'%;top:'+y+'%;border-radius:50%;background:'+['#365b87','#e6a436','#674224','#fff','#452c59','#13677c',i%4?'#977542':'#453628',i%7?'#216595':'#704521',i%5?'#21508c':'#8c2121',i%6?'#13677c':'#fff'][sample]+';width:'+r+'cqw;height:'+r+'cqw"></i>'}
+ draw(pic(v,18,6,24,80,(v>=7&&v<=9?'clip-path:polygon(17% 12%,23% 10%,77% 10%,83% 12%,83% 22%,80% 23%,86% 31%,86% 82%,82% 89%,75% 92%,55% 93%,36% 93%,24% 92%,18% 90%,14% 82%,14% 31%,19% 23%,17% 22%);object-fit:fill;opacity:.94;':a?'object-fit:contain;':'')+(moving?'animation:shake .4s ease-in-out;':''))+label(20,86,names[sample])+(roles[sample]?label(5,2,'Çözücü '+(roles[sample]===1?'Su':sol)+' · Çözünen '+(roles[sample]===1?sol:'Su'),true,'font-size:1.6cqw'):'')+(zoom?'<div style="position:absolute;left:57%;top:13%;width:30%;height:63%;border:.4cqw solid #fff;background:#a1c4d5;overflow:hidden">'+dots+'</div>'+label(56,79,''+['Çözünmüş iyonlar','Yağ damlacıkları','Kum taneleri','Yağ damlacıkları','Şeker molekülleri','Çözünmüş CO₂','Kum ve çakıl','Hava ve toz','Azot ve oksijen','CO₂ ve kabarcıklar'][sample]+' · Ölçeksiz'):label(55,29,sample>=5?'Örnek görünümü':shaken?'Çalkalama sonrası':'Beklemiş örnek'))+(choice<0?'':label(56,2,'Seçimim · '+(choice?'Heterojen':'Homojen'),true)))
+ speak(names[sample]+(sample>=5?' kesit':shaken?' çalkalandı':' dinlendi')+' · '+['Berrak, tek görünüm',a?'Yağ damlaları alt ve üstte':'Üstte yağ, altta su',a?'Bulanık, taneler dağılmış':'Dipte kum, üstte su','Tek renkli beyaz sıvı','Berrak, tek görünüm','Kabarcık görünmüyor','Farklı boyda taneler','Tozlu görünüm','Berrak görünüm','Sıvı içinde kabarcıklar'][sample]+(zoom?' · '+['Dağınık iyonlar',a?'Dağılmış yağ damlaları':'Üstte yağ tabakası',a?'Dağılmış kum':'Dipte kum','Küçük yağ damlaları','Dağınık şeker molekülleri','Çözünmüş gaz','İki boyda taneler','Havada toz','Dağınık gaz molekülleri','Ayrı gaz kabarcıkları'][sample]:'')+(choice<0?'':choice?' Heterojen':' Homojen')+(roles[sample]?' çözücü '+(roles[sample]===1?'Su':sol):''))
+}
+function reset(){clearLook();sample=1;choice=-1;roles={};decisions={};shaken=zoom=false;render();hint('Yağ ve suyu çalkala. Bir süre bekletip alt ve üst kısmı karşılaştır.')}
+choose('mix',10,i=>{clearLook();sample=i;choice=decisions[i]??-1;shaken=false;render();hint(i===5||i===9?'CO₂ ve su ile kabarcıklı suyu karşılaştır. Gaz iki örnekte de aynı biçimde mi?':solutes[i]?'Yakından bak. Çözücü düğmesine dokunarak seçimini değiştir.':'Görünümü yakından incele. Dağılım hangi grubu düşündürüyor?')})
+choose('type',2,i=>{choice=decisions[sample]=i;render()})
+bind('solvent',()=>{if(!solutes[sample])return;roles[sample]=roles[sample]===1?2:1;render();hint('Çözücü olarak seçtiğin maddeyi değiştirmek için tekrar dokun.')})
+bind('shake',()=>{if(sample>=5)return hint('Bu örnek sabit bir kesit. Dağılımı yakından incele.');if(!shaken)clearLook();shaken=true;render(true)});bind('rest',()=>{if(sample>=5)return hint('Bu örnekte zaman değişmiyor. Dağılımı yakından incele.');if(shaken)clearLook();shaken=false;render()});bind('zoom',()=>{zoom=!zoom;render();if(zoom)hint('Yakından hangi ayrıntıyı arıyorsun? Üst ve alt bölgeleri karşılaştır.')})
+bind('save',()=>record(names[sample]+(sample>=5?' · Kesit':shaken?' · Çalkalandı':' · Dinlendi')+(zoom?' · Yakın':'')+(choice<0?'':' · '+(choice?'Heterojen':'Homojen'))+(solutes[sample]?(roles[sample]?' · Çözücü '+(roles[sample]===1?'Su':solutes[sample])+' · Çözünen '+(roles[sample]===1?solutes[sample]:'Su'):' · Çözücü seçilmedi'):'')+' · Üst ve alt '+(layers[val('layerObs')]||'belirtilmedi')+' · Yakın bakma nedenim '+(reasons[val('closer')]||'belirtilmedi'),roles[sample]===2?'Sıvı ortamı hangi madde sağlıyor?':choice<0?'Dağılıma bak ve bir grup seç.':choice!==Number(!hom.includes(sample))?'Gözle bakmak yetti mi? Yakındaki dağılımı denetle.':'Aynı ölçütü yeni bir örneğe uygula.'))
+
+bind('again',()=>{$('note').value='';hypothesis="";$("forecast").textContent="Öngörüm";reset();hint('Düzenek başa döndü. Denemelerin Kayıtlar’da duruyor.')});reset()
+</script></body></html>

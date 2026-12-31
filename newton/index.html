@@ -1,0 +1,93 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kuvvet Ölçüm İstasyonu</title><script src="../rehearsal.js?v=118"></script>
+<style>
+@font-face{font-family:T;src:url(../ay/BeVietnamPro-Medium.ttf)}*{box-sizing:border-box}body{color:#f5faff;background:#091626;font:clamp(14px,1.12vw,19px) T,Arial,sans-serif;margin:0;height:100dvh;display:flex;flex-direction:column;--accent:#ffdf8c;--mint:#85eee3}
+header,footer,.line,nav,.group,.options{display:flex;align-items:center;gap:.45em;flex-wrap:wrap}header,footer{padding:.42em 1.1em}header strong{margin:auto}header button{min-width:44px}header{background:#081120}main{flex:1;position:relative;overflow:hidden;min-height:315px;isolation:isolate;background:radial-gradient(ellipse at 50% 10%,#fcf7ec,#d7e1dd);color:#102638;container-type:size}
+button,input,select,textarea{font:inherit;color:inherit;accent-color:#fbd47f}button,select{background:#152942;border:1px solid #45617a;border-radius:.72em;min-height:42px;padding:.5em .88em;font-weight:bold;cursor:pointer;color:white}button:hover,select:hover{border-color:var(--mint);background:#234462}button:disabled{opacity:.46;cursor:default}button[aria-pressed=true]{background:#174751;color:#b5fff5;box-shadow:0 0 0 2px var(--mint) inset}button.go{color:#091626;background:var(--accent);border-color:transparent}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #ffbc45;outline-offset:2px}button img{width:100%;height:2.25em;display:block;object-fit:contain;margin-bottom:.2em}button:has(img){padding:.32em .62em;font-size:.91em;min-width:5.25em}nav{background:#102138;border-top:1px solid #30435b;justify-content:center;padding:.7em .8em;gap:.7em 1em}nav small,label small{display:block;color:#c1d2df;margin-bottom:.3em}input[type=range]{width:clamp(132px,15vw,285px);height:36px;margin:0;cursor:pointer}footer{border-top:1px solid #253852;font-size:.92em}#hint{flex:1;min-width:13em;line-height:1.48;color:#effaff}output,b{color:var(--mint)}footer button{padding:.38em .65em;min-height:36px}dialog{color:white;background:#102338;border:1px solid #40546b;padding:1.35em;width:min(760px,96vw);border-radius:18px;max-height:90dvh}dialog::backdrop{background:#040d19bd}dialog h2{font-size:1.32em;margin:0 auto 0 0}article{padding:1em 0;line-height:1.58;border-bottom:1px solid #45617a}textarea{width:100%;padding:.65em;background:#081422;border:1px solid #5d798e;border-radius:10px;margin:.55em 0;min-height:4.4em}#entries{max-height:42vh;overflow:auto}.cap{position:absolute;top:5%;left:5%;right:5%;text-align:center;font-size:clamp(17px,4.7cqh,34px);font-weight:bold}.small{font-size:.68em;font-weight:400;display:block;margin-top:.32em}.read{position:absolute;left:4%;top:24%;font-size:clamp(15px,3.7cqh,29px);line-height:1.7}.read strong{font-size:1.55em}.chip{padding:.45em .7em;border-radius:.6em;background:#ffffffbd}.desk{position:absolute;inset:0;background:url(../akim/pil/masa.webp) center/cover;z-index:-1}.object{position:absolute;object-fit:contain;filter:drop-shadow(1px 5px 5px #0003)}.hud{position:absolute;left:0;right:0;bottom:4%;text-align:center;font-weight:bold;font-size:1.18em}.line,.options,.group{justify-content:center}svg{display:block}.group{gap:.28em}#log{color:var(--mint)}.notice{color:var(--accent)}@media(max-height:700px){nav{padding:.4em;gap:.5em}button img{height:1.95em}header,footer{padding:.23em .55em}header button{min-height:35px}body{font-size:14px}}@media(max-width:760px){body{font-size:13px}main{min-height:340px}header strong{font-size:.9em}nav{gap:.5em}footer{justify-content:center}#hint{min-width:94%;text-align:center}button,select{padding:.4em .55em}.cap{font-size:16px}.read{font-size:13px}button img{height:2em}}@media(max-width:540px){main{min-height:350px}header{padding:.3em}.read{font-size:12px}header strong{max-width:37vw;text-align:center}nav{padding:.4em}header button{padding:.45em}.hud{font-size:1em}}
+main{background:#e9e6d9 url(art/0.webp) center/cover}
+.stage{position:absolute;left:50%;top:50%;width:min(100cqw,210cqh);aspect-ratio:2.1;transform:translate(-50%,-50%);container-type:inline-size}
+.stage img{position:absolute;object-fit:contain;user-select:none;pointer-events:none;filter:drop-shadow(0 .42cqw .44cqw #0003)}
+.label,.info{position:absolute;background:#fff9e9ed;padding:.55em .85em;border-radius:.55em;font-size:clamp(13px,1.75cqw,32px);box-shadow:0 3px 15px #061c3126;line-height:1.44;font-weight:bold}
+.info{background:#0a1c2bed;color:white}.label span,.info span{display:block;font-size:.78em;font-weight:400}
+#dock>div{display:flex;align-items:center;gap:.45em}input[type=range]{width:clamp(106px,13vw,280px)}
+#forecast{border:1px solid #72d4c7;background:#10384b}
+#memo{max-width:590px}button:active{transform:scale(.98)}
+@media(max-width:680px){.stage{width:100cqw}.label,.info{font-size:2.3cqw}main{min-height:255px}footer{padding-bottom:1em}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:0s!important}}
+
+#back{margin-right:auto}header strong{display:none}
+.stage img{transition:top .22s,left .22s,transform .25s}
+@media(max-height:740px) and (min-width:780px){nav,footer,header{font-size:13px;padding:.32em .56em;gap:.35em}button{padding:.35em .65em;min-height:37px}main{min-height:260px}}
+@media(max-width:760px){footer #hint{flex:1 0 100%}footer,nav{font-size:12px;gap:.4em}button{padding:.45em}main{min-height:220px}.stage{font-size:2cqw}}
+.scale{position:absolute;left:61%;top:9%;width:13%;height:81%;background:#fffcf2f7;border-radius:1.1cqw;box-shadow:0 .4cqw 1.5cqw #13213433}.scale i{position:absolute;width:40%;height:2px;background:#1c3244;left:12%}.scale b{position:absolute;left:62%;transform:translateY(-50%);color:#13283a;font:600 1.8cqw T}.needle{position:absolute;background:#ce3716;height:.6cqw;border:1px solid white;border-radius:1cqw;transition:top .35s}.scale .needle{left:-5%;width:59%}.stage .label{max-width:25%}
+button,footer button,header button,nav button{min-width:44px;min-height:44px;touch-action:manipulation}input[type=range]{height:44px;touch-action:pan-y}
+header,footer,nav{flex:none}main{flex:1 0 250px}.group{max-width:100%}
+body{overflow-x:hidden}header button{padding:.3em .62em}#hint{overflow-wrap:anywhere}
+@media(max-width:760px){main{min-height:0;flex-basis:max(200px,47vw);max-height:58vw}.stage{width:min(100cqw,210cqh)}footer,nav{padding:.46em;gap:.45em}nav>label{font-size:13px}nav .group{flex-wrap:wrap}.label,.info{font-size:2.25cqw}footer button{font-size:13px}input[type=range]{width:135px}#hint{font-size:14px}dialog button{font-size:14px}}
+@media(max-height:560px) and (min-width:760px){main{flex-basis:245px}nav{padding:.32em}footer{padding-bottom:1.5em}}
+@media(pointer:coarse){button:hover:not([aria-pressed=true]):not(.go){background:#152942}}
+
+</style></head><body>
+<header><button id="back">‹ Deneyler</button><strong>Kuvvet Ölçüm İstasyonu</strong><button aria-label="Tam ekran" id="full">⛶</button><button id="sound" aria-label="Ses" aria-pressed="false">♩ ×</button></header>
+<main aria-live="polite" id="scene"></main><nav id="dock" aria-label="Deney araçları"><div class="group"><button id="m0"><img src="art/3.webp" alt="">Filede limon</button><button id="m1"><img src="art/4.webp" alt="">Üzüm</button><button id="m2"><img src="art/5.webp" alt="">Paket</button></div><button id="remove">Çıkar</button><div class="group"><button id="s0"><img src="art/1.webp" alt="">5 N</button><button id="s1"><img src="art/1.webp" alt="">10 N</button></div><label>Okumam <output id="readVal"></output><br><input id="read" type="range" min="0" max="20" value="0" step="1"></label><button class="go" id="save">Ölçümü kaydet</button></nav>
+<footer><span id="hint" role="status"></span><button id="forecast">Öngörüm</button><button id="log">Kayıtlar · 0</button><button id="undo" aria-label="Son kaydı geri al" title="Son kaydı geri al">↶</button><button id="again" title="Düzeneği sıfırla" aria-label="Düzeneği sıfırla">↻</button><button id="plan">Ders planı</button><button id="how">▷ Nasıl kullanılır?</button></footer>
+<dialog id="memo"><h2>Ne olmasını bekliyorsun?</h2><p>Kuvveti hangi araç ve birimle ölçtün? Aracını neden seçtin? İbre hangi yönde ilerledi? Bu hareket içerideki yayla nasıl ilişkili?</p><textarea id="idea" aria-label="Öngörüm ve gerekçem" maxlength="340" placeholder="Neyi değiştireceğim? Neyi sabit tutacağım? Neden?"></textarea><div class="line"><button id="mark" class="go">Sonraki denemeye ekle</button><button id="hideMemo">Vazgeç</button></div></dialog><dialog id="journal"><div class="line"><h2>Denemelerim</h2><button id="close">Kapat</button></div><div id="entries"></div><p id="ask"></p><textarea id="note" placeholder="Gözlemim ve gerekçem…" aria-label="Kendi açıklamam" maxlength="480"></textarea><button class="go" id="write">Yorumumu ekle</button><p id="warning" role="status"></p></dialog>
+<script>
+'use strict'
+const $=id=>document.getElementById(id),scene=$('scene'),num=n=>Number(n.toFixed(2)).toLocaleString('tr-TR'),hint=t=>$('hint').textContent=t,bind=(id,f)=>$(id).onclick=f,host=parent.sadeHost,book=[],notes=[],esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'),set=(id,on)=>$(id).setAttribute('aria-pressed',String(!!on)),val=id=>+$(id).value
+const group=(pre,n,i)=>{for(let j=0;j<n;j++)set(pre+j,i===j)}
+let ctx,voice=false
+function tick(f=460){if(!voice||!window.AudioContext)return;ctx??=new AudioContext();let a=ctx.createOscillator(),v=ctx.createGain();v.gain.value=.025;v.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+.11);a.frequency.value=f;a.connect(v).connect(ctx.destination);a.start();a.stop(ctx.currentTime+.12)}
+bind('sound',()=>{voice=!voice;set('sound',voice);$('sound').textContent=voice?'♩ ✓':'♩ ×';tick()})
+bind('back',()=>host?host.home():location.assign('/?v=132#simulasyonlar'))
+bind('full',()=>host?host.full():document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen())
+for(let id of ['plan','how'])bind(id,()=>host?host[id]():location.assign('/?v=132#deney/newton'))
+function count(){$('log').textContent='Kayıtlar · '+book.length;$('undo').disabled=!book.length}
+function record(t,msg){if(!hypothesis&&book.at(-1)?.split(/ · (?:Son değişiklikten önceki öngörüm|Bu görünümdeki notum) — /)[0]===t)return hint('Bu denemeyi kaydettin. Bir koşulu değiştir.');if(hypothesis)t+=(predSeq<seq?' · Son değişiklikten önceki öngörüm — ':' · Bu görünümdeki notum — ')+hypothesis;if(book.at(-1)===t)return hint('Bu kayıt zaten var.');$('note').value='';book.push(t);hypothesis='';$('forecast').textContent='Öngörüm';count();tick();hint(msg)}
+bind('undo',()=>{$('note').value='';book.pop();count();hint('Son kaydı geri aldın. Önceki yorumların korunuyor.')})
+function entries(){$('entries').innerHTML=book.map((v,i)=>'<article><b>'+(i+1)+'. deneme</b> · '+esc(v)+(typeof preview==='function'?preview(v):'')+'</article>').join('')||'<p>Henüz deneme yok. Önce düzeneği çalıştır.</p>';$('entries').innerHTML+=notes.map((v,i)=>'<article><b>'+(i?'Yeni açıklamam':'İlk açıklamam')+'</b> · '+esc(v.note)+'<details><summary>Dayandığım denemeler</summary>'+v.data.map(esc).join('<br>')+'</details></article>').join('')}
+bind('log',()=>{entries();$('warning').textContent='';$('ask').textContent='Kuvveti hangi araç ve birimle ölçtün? Aracını neden seçtin? İbre hangi yönde ilerledi? Bu hareket içerideki yayla nasıl ilişkili?';$('journal').showModal()})
+bind('close',()=>$('journal').close())
+bind('write',()=>{let note=$('note').value.trim();if(!note||!book.length){$('warning').textContent='Kaydettiğin bir denemeye dayanarak gözlemini yaz.';return}notes.push({note,data:book.slice()});$('note').value='';entries();$('warning').textContent='Yorumun bu oturumda saklandı.';$('entries').scrollTop=$('entries').scrollHeight})
+count()
+let hypothesis='',previousScene='',seq=0,predSeq=-1
+const draw=html=>scene.innerHTML='<div class="stage">'+html+'</div>'
+function pic(i,x,y,w,h,style='',id=''){return '<img '+(id?'id="'+id+'" ':'')+'src="art/'+i+'.webp" alt="" style="left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+h+'%;'+style+'">'}
+function label(x,y,s,dark=false,extra=''){return '<div class="'+(dark?'info':'label')+'" style="left:'+x+'%;top:'+y+'%;'+extra+'">'+s+'</div>'}
+function choose(pre,n,fn){for(let i=0;i<n;i++)bind(pre+i,()=>{if($(pre+i).getAttribute('aria-pressed')!=='true')fn(i)})}
+function slide(id,fn){$(id).oninput=()=>fn(val(id))}
+function speak(t){if(t!==previousScene){seq++;previousScene=t}scene.setAttribute('aria-label',t)}
+bind('forecast',()=>{$('idea').value=hypothesis;$('memo').showModal()})
+bind('hideMemo',()=>$('memo').close())
+bind('mark',()=>{predSeq=seq;hypothesis=$('idea').value.trim();$('memo').close();$('forecast').textContent=hypothesis?'Öngörüm ✓':'Öngörüm';hint(hypothesis?'Öngörün sonraki deneme kaydına eklenecek.':'Öngörünü yazmadan da deneyebilirsin.')})
+
+
+let load,range,capacity,answered
+const names=['Limon filesi','Üzüm','Paket'],forces=[2,4,7]
+function render(){
+ const full=range?10:5,f=forces[load]||0,over=f>full,t=over?0:f/full
+ group('m',3,load);group('s',2,range)
+ $('readVal').textContent=answered?num(val('read')/2)+' N':'—';$('read').setAttribute('aria-valuetext',answered?num(val('read')/2)+' newton':'Okuma girilmedi')
+ let marks=''
+ for(let j=0;j<=10;j++)marks+='<i style="top:'+(8+8.4*j)+'%"></i><b style="top:'+(8+8.4*j)+'%">'+num(full*j/10)+'</b>'
+ let y=22+32*t
+ draw(pic(2,17,1,40,4,'object-fit:fill')+pic(1,34,1-153*t,6,79+180*t,'object-fit:fill;clip-path:inset(84.8% 0 11.6% 0);filter:none')+pic(1,34,1,6,79,'object-fit:fill;clip-path:inset(0 0 15% 0)')+
+ pic(1,34,1+t*5,6,79,'object-fit:fill;clip-path:inset(84% 0 0 0)')+
+ '<div style="position:absolute;left:35.5%;width:3%;top:19%;height:39%;background:#ebe2c9"></div><div class="needle" style="left:34.6%;width:4.8%;top:'+y+'%"></div>'+
+ (load===1?pic(5,32,76.3+t*5,10,17.5,'object-fit:fill;clip-path:inset(0 34% 71% 34%)'):'')+
+ (load<0?'':pic(load+3,over?12:32,over?63:(load===1?79.5:76.3)+t*5,10,load===1?16:19,'object-position:top'))+
+ '<div class="scale">'+marks+'<div class="needle" style="top:'+(8+84*t)+'%"></div></div>'+
+ label(78,16,'Newton (N)<span>0 – '+full+' N</span><span>İbre hareketi 6,4 kat büyütülür.</span>',true,'width:20%;font-size:1.56cqw')+label(5,22,(names[load]||'Boş kanca')+'<span>'+(over?'Sınır aşıldı · Asılmadı':load<0?'İbre sıfırda':'↓ Aşağı doğru çekme')+'</span>'))
+ speak((names[load]||'Boş')+' '+full+' N ölçekte '+(over?'sınır dışı':num(10*t)+' aralık'))
+ return {f,full,over,t}
+}
+function reset(){capacity=false;range=0;load=-1;answered=false;$('read').value=0;render();hint('Bir yük as. Büyütülmüş ölçekte kırmızı ibreyi oku.')}
+function change(){answered=false;$('read').value=0;let a=render();if(a.over)capacity=true;if(load<0)return hint('Önce bir yük seç. Boş kancada ibre sıfırı göstermeli.');hint(a.over?'Yükü asmak güvenli değil. Daha geniş aralığı seç.':'Okumam sürgüsünü ibrede gördüğün değere getir.')}
+choose('s',2,i=>{range=i;change()});choose('m',3,i=>{capacity=false;load=i;change()})
+bind('remove',()=>{load=-1;answered=false;$('read').value=0;render();hint('Kancayı boşalttın. Sıfır çizgisini kontrol et.')})
+slide('read',v=>{answered=true;$('readVal').textContent=num(v/2)+' N';$('read').setAttribute('aria-valuetext',num(v/2)+' newton')})
+bind('save',()=>{let a=render(),n=val('read')/2;if(load<0||a.over)return hint('Önce uygun bir yük ve araç seç.')
+ if(!answered)return record(names[load]+' · '+a.full+' N ölçek · '+num(a.t*10)+' aralık · Okuma girilmedi · İbre '+num(a.f)+' N'+(capacity?' · 5 N sınırı aşıldı':''),'Yalnızca gösterge kaydedildi. Okumam sürgüsüyle kendi değerini seç.')
+ record(names[load]+' · '+a.full+' N ölçek · '+num(a.t*10)+' aralık · Okumam '+num(n)+' N · İbre '+num(a.f)+' N'+(capacity?' · 5 N sınırı aşıldı':''),n>a.full?'Okuman bu aracın sınırını aşıyor. Ölçeğin son sayısına ve bir aralığın değerine bak.':a.f===n&&a.f>5?'Daha küçük aralık neden uygun değildi? Açıklamanı ekle.':a.f===n?'Aynı yükü diğer ölçekte dene. Neler değişti?':'Bir aralık kaç newton? Sıfırdan başlayarak yeniden oku.')})
+
+bind('again',()=>{$('note').value='';hypothesis="";$("forecast").textContent="Öngörüm";reset();hint('Düzenek başa döndü. Denemelerin Kayıtlar’da duruyor.')});reset()
+</script></body></html>

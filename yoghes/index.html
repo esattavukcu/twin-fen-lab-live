@@ -1,0 +1,137 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gizemli Numune</title><script src="../rehearsal.js?v=118"></script>
+<style>
+@font-face{font-family:T;src:url(../ay/BeVietnamPro-Medium.ttf)}*{box-sizing:border-box}body{color:#f5faff;background:#091626;font:clamp(14px,1.12vw,19px) T,Arial,sans-serif;margin:0;height:100dvh;display:flex;flex-direction:column;--accent:#ffdf8c;--mint:#85eee3}
+header,footer,.line,nav,.group,.options{display:flex;align-items:center;gap:.45em;flex-wrap:wrap}header,footer{padding:.42em 1.1em}header strong{margin:auto}header button{min-width:44px}header{background:#081120}main{flex:1;position:relative;overflow:hidden;min-height:315px;isolation:isolate;background:radial-gradient(ellipse at 50% 10%,#fcf7ec,#d7e1dd);color:#102638;container-type:size}
+button,input,select,textarea{font:inherit;color:inherit;accent-color:#fbd47f}button,select{background:#152942;border:1px solid #45617a;border-radius:.72em;min-height:42px;padding:.5em .88em;font-weight:bold;cursor:pointer;color:white}button:hover,select:hover{border-color:var(--mint);background:#234462}button:disabled{opacity:.46;cursor:default}button[aria-pressed=true]{background:#174751;color:#b5fff5;box-shadow:0 0 0 2px var(--mint) inset}button.go{color:#091626;background:var(--accent);border-color:transparent}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #ffbc45;outline-offset:2px}button img{width:100%;height:2.25em;display:block;object-fit:contain;margin-bottom:.2em}button:has(img){padding:.32em .62em;font-size:.91em;min-width:5.25em}nav{background:#102138;border-top:1px solid #30435b;justify-content:center;padding:.7em .8em;gap:.7em 1em}nav small,label small{display:block;color:#c1d2df;margin-bottom:.3em}input[type=range]{width:clamp(132px,15vw,285px);height:36px;margin:0;cursor:pointer}footer{border-top:1px solid #253852;font-size:.92em}#hint{flex:1;min-width:13em;line-height:1.48;color:#effaff}output,b{color:var(--mint)}footer button{padding:.38em .65em;min-height:36px}dialog{color:white;background:#102338;border:1px solid #40546b;padding:1.35em;width:min(760px,96vw);border-radius:18px;max-height:90dvh}dialog::backdrop{background:#040d19bd}dialog h2{font-size:1.32em;margin:0 auto 0 0}article{padding:1em 0;line-height:1.58;border-bottom:1px solid #45617a}textarea{width:100%;padding:.65em;background:#081422;border:1px solid #5d798e;border-radius:10px;margin:.55em 0;min-height:4.4em}#entries{max-height:42vh;overflow:auto}.cap{position:absolute;top:5%;left:5%;right:5%;text-align:center;font-size:clamp(17px,4.7cqh,34px);font-weight:bold}.small{font-size:.68em;font-weight:400;display:block;margin-top:.32em}.read{position:absolute;left:4%;top:24%;font-size:clamp(15px,3.7cqh,29px);line-height:1.7}.read strong{font-size:1.55em}.chip{padding:.45em .7em;border-radius:.6em;background:#ffffffbd}.desk{position:absolute;inset:0;background:url(../akim/pil/masa.webp) center/cover;z-index:-1}.object{position:absolute;object-fit:contain;filter:drop-shadow(1px 5px 5px #0003)}.hud{position:absolute;left:0;right:0;bottom:4%;text-align:center;font-weight:bold;font-size:1.18em}.line,.options,.group{justify-content:center}svg{display:block}.group{gap:.28em}#log{color:var(--mint)}.notice{color:var(--accent)}@media(max-height:700px){nav{padding:.4em;gap:.5em}button img{height:1.95em}header,footer{padding:.23em .55em}header button{min-height:35px}body{font-size:14px}}@media(max-width:760px){body{font-size:13px}main{min-height:340px}header strong{font-size:.9em}nav{gap:.5em}footer{justify-content:center}#hint{min-width:94%;text-align:center}button,select{padding:.4em .55em}.cap{font-size:16px}.read{font-size:13px}button img{height:2em}}@media(max-width:540px){main{min-height:350px}header{padding:.3em}.read{font-size:12px}header strong{max-width:37vw;text-align:center}nav{padding:.4em}header button{padding:.45em}.hud{font-size:1em}}
+main{background:#e9e6d9 url(art/0.webp) center/cover}
+.stage{position:absolute;left:50%;top:50%;width:min(100cqw,210cqh);aspect-ratio:2.1;transform:translate(-50%,-50%);container-type:inline-size}
+.stage img{position:absolute;object-fit:contain;user-select:none;pointer-events:none;filter:drop-shadow(0 .42cqw .44cqw #0003)}
+.label,.info{position:absolute;background:#fff9e9ed;padding:.55em .85em;border-radius:.55em;font-size:clamp(13px,1.75cqw,32px);box-shadow:0 3px 15px #061c3126;line-height:1.44;font-weight:bold}
+.info{background:#0a1c2bed;color:white}.label span,.info span{display:block;font-size:.78em;font-weight:400}
+#dock>div{display:flex;align-items:center;gap:.45em}input[type=range]{width:clamp(106px,13vw,280px)}
+#forecast{border:1px solid #72d4c7;background:#10384b}
+#memo{max-width:590px}button:active{transform:scale(.98)}
+@media(max-width:680px){.stage{width:100cqw}.label,.info{font-size:2.3cqw}main{min-height:255px}footer{padding-bottom:1em}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:0s!important}}
+
+#back{margin-right:auto}header strong{display:none}
+.stage img{transition:top .22s,left .22s,transform .25s}
+@media(max-height:740px) and (min-width:780px){nav,footer,header{font-size:13px;padding:.32em .56em;gap:.35em}button{padding:.35em .65em;min-height:37px}main{min-height:260px}}
+@media(max-width:760px){footer #hint{flex:1 0 100%}footer,nav{font-size:12px;gap:.4em}button{padding:.45em}main{min-height:220px}.stage{font-size:2cqw}}
+#qty{width:6.4em;background:#0b1829;color:white;border:1px solid #75bdb9;border-radius:.42em;min-height:44px;padding:.4em}#qty::placeholder{color:#b4d0d5}#item0 img{transform:scale(.76)}#solidset:not([hidden]),#waterset:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.5em;max-width:100%}
+button,footer button,header button,nav button{min-width:44px;min-height:44px;touch-action:manipulation}input[type=range]{height:44px;touch-action:pan-y}
+header,footer,nav{flex:none}main{flex:1 0 250px}.group{max-width:100%}
+body{overflow-x:hidden}header button{padding:.3em .62em}#hint{overflow-wrap:anywhere}
+@media(max-width:760px){main{min-height:0;flex-basis:max(200px,47vw);max-height:58vw}.stage{width:min(100cqw,210cqh)}footer,nav{padding:.46em;gap:.45em}nav>label{font-size:13px}nav .group{flex-wrap:wrap}.label,.info{font-size:2.25cqw}footer button{font-size:13px}input[type=range]{width:135px}#hint{font-size:14px}dialog button{font-size:14px}}
+@media(max-height:560px) and (min-width:760px){main{flex-basis:245px}nav{padding:.32em}footer{padding-bottom:1.5em}}
+@media(pointer:coarse){button:hover:not([aria-pressed=true]):not(.go){background:#152942}}
+
+</style></head><body>
+<header><button id="back">‹ Deneyler</button><strong>Gizemli Numune</strong><button aria-label="Tam ekran" id="full">⛶</button><button id="sound" aria-label="Ses" aria-pressed="false">♩ ×</button></header>
+<main aria-live="polite" id="scene"></main><nav id="dock" aria-label="Deney araçları"><div class="group"><button id="item0"><img src="art/1.webp" alt="">Küçük Al</button><button id="item1"><img src="art/2.webp" alt="">Büyük Al</button><button id="item2"><img src="art/3.webp" alt="">Granit</button><button id="item3"><img src="art/5.webp" alt="">Saf su</button></div><span id="solidset"><div class="group"><button id="mode0">Tart</button><button id="mode1">Suya indir</button><button id="mode2">Çıkar</button></div><label>Tahmin (g/cm³) <output id="guessVal"></output><br><input id="guess" type="range" min="10" max="40" value="20" step="1"></label><button id="test">Hesabımı sına</button></span><span id="waterset" hidden><button id="tare">Dara al</button><label>Su (mL) <output id="amountVal"></output><br><input id="amount" type="range" min="20" max="80" value="20" step="20"></label><label>Tahmin (g) <output id="weightVal"></output><br><input id="weight" type="range" min="0" max="100" value="30" step="1"></label><button id="pour">Suyu ekle</button><button id="drain">Boşalt</button><button id="ratio">Hesapla</button></span><span id="answer" hidden><label id="qtyLabel" for="qty"></label> <input id="qty" inputmode="decimal" maxlength="6" placeholder="Sonucum" autocomplete="off"></span><button class="go" id="save">Kaydet</button></nav>
+<footer><span id="hint" role="status"></span><button id="forecast">Öngörüm</button><button id="log">Kayıtlar · 0</button><button id="undo" aria-label="Son kaydı geri al" title="Son kaydı geri al">↶</button><button id="again" title="Düzeneği sıfırla" aria-label="Düzeneği sıfırla">↻</button><button id="plan">Ders planı</button><button id="how">▷ Nasıl kullanılır?</button></footer>
+<dialog id="memo"><h2>Ne olmasını bekliyorsun?</h2><p>Kütle iki katına çıkınca yoğunluk da değişir mi? Yalnız kütleyi bilen biri hangi ölçümü de yapmalı?</p><textarea id="idea" aria-label="Öngörüm ve gerekçem" maxlength="340" placeholder="Neyi değiştireceğim? Neyi sabit tutacağım? Neden?"></textarea><div class="line"><button id="mark" class="go">Sonraki denemeye ekle</button><button id="hideMemo">Vazgeç</button></div></dialog><dialog id="journal"><div class="line"><h2>Denemelerim</h2><button id="close">Kapat</button></div><div id="entries"></div><p id="ask"></p><textarea id="note" placeholder="Gözlemim ve gerekçem…" aria-label="Kendi açıklamam" maxlength="480"></textarea><button class="go" id="write">Yorumumu ekle</button><p id="warning" role="status"></p></dialog>
+<script>
+'use strict'
+const $=id=>document.getElementById(id),scene=$('scene'),num=n=>Number(n.toFixed(2)).toLocaleString('tr-TR'),hint=t=>$('hint').textContent=t,bind=(id,f)=>$(id).onclick=f,host=parent.sadeHost,book=[],notes=[],esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'),set=(id,on)=>$(id).setAttribute('aria-pressed',String(!!on)),val=id=>+$(id).value
+const group=(pre,n,i)=>{for(let j=0;j<n;j++)set(pre+j,i===j)}
+let ctx,voice=false
+function tick(f=460){if(!voice||!window.AudioContext)return;ctx??=new AudioContext();let a=ctx.createOscillator(),v=ctx.createGain();v.gain.value=.025;v.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+.11);a.frequency.value=f;a.connect(v).connect(ctx.destination);a.start();a.stop(ctx.currentTime+.12)}
+bind('sound',()=>{voice=!voice;set('sound',voice);$('sound').textContent=voice?'♩ ✓':'♩ ×';tick()})
+bind('back',()=>host?host.home():location.assign('/?v=132#simulasyonlar'))
+bind('full',()=>host?host.full():document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen())
+for(let id of ['plan','how'])bind(id,()=>host?host[id]():location.assign('/?v=132#deney/yoghes'))
+function count(){$('log').textContent='Kayıtlar · '+book.length;$('undo').disabled=!book.length}
+function record(t,msg){if(!hypothesis&&book.at(-1)?.split(/ · (?:Son değişiklikten önceki öngörüm|Bu görünümdeki notum) — /)[0]===t)return hint('Bu denemeyi kaydettin. Bir koşulu değiştir.');if(hypothesis)t+=(predSeq<seq?' · Son değişiklikten önceki öngörüm — ':' · Bu görünümdeki notum — ')+hypothesis;if(book.at(-1)===t)return hint('Bu kayıt zaten var.');$('note').value='';book.push(t);hypothesis='';$('forecast').textContent='Öngörüm';count();tick();hint(msg)}
+bind('undo',()=>{$('note').value='';book.pop();count();hint('Son kaydı geri aldın. Önceki yorumların korunuyor.')})
+function entries(){$('entries').innerHTML=book.map((v,i)=>'<article><b>'+(i+1)+'. deneme</b> · '+esc(v)+(typeof preview==='function'?preview(v):'')+'</article>').join('')||'<p>Henüz deneme yok. Önce düzeneği çalıştır.</p>';$('entries').innerHTML+=notes.map((v,i)=>'<article><b>'+(i?'Yeni açıklamam':'İlk açıklamam')+'</b> · '+esc(v.note)+'<details><summary>Dayandığım denemeler</summary>'+v.data.map(esc).join('<br>')+'</details></article>').join('')}
+bind('log',()=>{entries();$('warning').textContent='';$('ask').textContent='Kütle iki katına çıkınca yoğunluk da değişir mi? Yalnız kütleyi bilen biri hangi ölçümü de yapmalı?';$('journal').showModal()})
+bind('close',()=>$('journal').close())
+bind('write',()=>{let note=$('note').value.trim();if(!note||!book.length){$('warning').textContent='Kaydettiğin bir denemeye dayanarak gözlemini yaz.';return}notes.push({note,data:book.slice()});$('note').value='';entries();$('warning').textContent='Yorumun bu oturumda saklandı.';$('entries').scrollTop=$('entries').scrollHeight})
+count()
+let hypothesis='',previousScene='',seq=0,predSeq=-1
+const draw=html=>scene.innerHTML='<div class="stage">'+html+'</div>'
+function pic(i,x,y,w,h,style='',id=''){return '<img '+(id?'id="'+id+'" ':'')+'src="art/'+i+'.webp" alt="" style="left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+h+'%;'+style+'">'}
+function label(x,y,s,dark=false,extra=''){return '<div class="'+(dark?'info':'label')+'" style="left:'+x+'%;top:'+y+'%;'+extra+'">'+s+'</div>'}
+function choose(pre,n,fn){for(let i=0;i<n;i++)bind(pre+i,()=>{if($(pre+i).getAttribute('aria-pressed')!=='true')fn(i)})}
+function slide(id,fn){$(id).oninput=()=>fn(val(id))}
+function speak(t){if(t!==previousScene){seq++;previousScene=t}scene.setAttribute('aria-label',t)}
+bind('forecast',()=>{$('idea').value=hypothesis;$('memo').showModal()})
+bind('hideMemo',()=>$('memo').close())
+bind('mark',()=>{predSeq=seq;hypothesis=$('idea').value.trim();$('memo').close();$('forecast').textContent=hypothesis?'Öngörüm ✓':'Öngörüm';hint(hypothesis?'Öngörün sonraki deneme kaydına eklenecek.':'Öngörünü yazmadan da deneyebilirsin.')})
+
+
+let item,mode,tested
+function invalidAnswer(){
+ const a=$('qty').value.trim()
+ if(!a||/^(?:[0-9]+(?:[.,][0-9]+)?|[.,][0-9]+)$/.test(a))return false
+ hint('Sonucunu yalnız rakamlarla yaz. Ondalık için virgül kullanabilirsin.')
+ return true
+}
+function clearAnswer(){$('qty').value=''}
+function locked(on){$('qty').disabled=on}
+function reportAnswer(){
+ let a=$('qty').value.trim()
+ return !a?' · Sonuç girilmedi':(' · Hesabım '+a+(item===3?' g/cm³':' cm³'))
+}
+function updateAnswer(){
+ $('answer').hidden=item===3?!filled:!seen[item]
+ $('qtyLabel').textContent=item===3?'Yoğunluk (g/cm³)':'Hacim farkı (cm³)'
+ locked(item===3?ratio:tested)
+}
+function feedback(expected){
+ const a=$('qty').value.trim().replace(',','.')
+ if(a&&Math.abs(+a-expected)>.001)hint(item===3?'Kütleyi hacme böl. Birimiyle birlikte yeniden dene.':'Su seviyeleri arasındaki farkı kontrol et. Yeniden ölçüp karşılaştır.')
+}
+const names=['Küçük alüminyum','Büyük alüminyum','Granit'],m=[27,54,30],v=[10,20,10]
+let tared,filled,waterGuess,firstMass,ratio,prior
+function resetWater(){clearAnswer();
+ tared=filled=ratio=false;waterGuess=null;firstMass={};prior={};$('amount').value=20;$('weight').value=30
+}
+function onScale(g){return '<div style="position:absolute;left:14%;top:78%;width:16%;height:6%;display:grid;place-items:center;font-weight:bold;font-size:2.1cqw;color:#162f37">'+g+' g</div>'}
+function waterView(){updateAnswer()
+ let v=val('amount'),g=(tared?0:85)+(filled?v:0)
+ $('amountVal').textContent=v+' mL';$('weightVal').textContent=waterGuess===null?'—':waterGuess+' g';$('amount').disabled=$('weight').disabled=filled
+ set('tare',tared);set('pour',filled);set('ratio',ratio)
+ let scale=''
+ for(let i=0;i<=4;i++)scale+='<div style="position:absolute;left:31%;top:'+(57-i*9)+'%;border-top:2px solid #16384c;padding-left:1cqw;font:bold 1.35cqw T;background:#fff9edcd">'+20*i+'</div>'
+ draw(pic(4,10,55,32,37,'object-fit:fill')+pic(5,15,14,22,48,'object-fit:fill')+(filled?'<div style="position:absolute;left:17%;bottom:43%;width:17%;height:'+v*.45+'%;background:#4cbbda70;border-top:3px solid #156a92"></div>':'')+scale+onScale(g)+
+ label(46,10,'Saf su · 20 °C<span>Boş kap 85 g · '+(tared?'Dara alındı':'Dara alınmadı')+'</span>')+
+ label(46,34,(filled?'Kapta ':'Eklenecek ')+v+' mL<span>Tahminim '+(waterGuess===null?'—':waterGuess+' g')+'</span>'+(firstMass[v]!=null&&firstMass[v]!==waterGuess?'<span>İlk tahminim '+firstMass[v]+' g</span>':''),true)+
+ (ratio?label(46,66,v+' g ÷ '+v+' cm³<span>≈ 1,0 g/cm³</span>'):'')) 
+ speak('Saf su '+(filled?v:0)+' mL · Terazi '+g+' g · '+(tared?'Dara alındı':'Dara alınmadı')+(ratio?' · Yaklaşık 1 gram bölü santimetreküp':''));return g
+}
+function changeAmount(){if(item!==3||filled)return;waterGuess=null;ratio=false;clearAnswer();render();hint('Bu miktar su için kütleyi tahmin et.')}
+slide('amount',changeAmount)
+slide('weight',i=>{if(item===3&&!filled){waterGuess=i;render()}})
+bind('tare',()=>{if(item!==3)return;if(filled)return hint('Önce kabı boşalt.');tared=true;render();hint('Boş kap artık 0 g. Miktarı ve tahminini seç.')})
+bind('pour',()=>{if(item!==3||filled)return;if(!tared)return hint('Net kütle için önce boş kabın darasını al.');const v=val('amount');if(!prior[v])firstMass[v]=waterGuess;prior[v]=true;filled=true;render();hint('Kütleyi hacme böl. Hesapla’ya dokunmadan önce bulduğun yoğunluğu yaz.')})
+bind('drain',()=>{if(item!==3)return;filled=false;changeAmount()})
+bind('ratio',()=>{if(item!==3||!filled)return hint('Önce suyu ekleyip teraziyi oku.');if(invalidAnswer())return;ratio=true;render();hint('Başka bir hacimde bulduğun oranla karşılaştır.');feedback(1)})
+function saveWater(){
+ let v=val('amount')
+ record('Saf su · 20 °C · '+(tared?'Dara alındı':'Boş kap')+' · '+(filled?v+' mL':'0 mL')+' · Terazi '+waterView()+' g'+(waterGuess===null?' · Tahmin girilmedi':' · '+v+' mL için tahmin '+waterGuess+' g')+(prior[v]?' · İlk ölçüm öncesi '+(firstMass[v]==null?'tahmin yok':firstMass[v]+' g'):'')+(filled?reportAnswer():'')+(ratio?' · Hesap ≈ 1,0 g/cm³':''),'İki su miktarının kütle ve yoğunluklarını karşılaştır.')
+}
+function render(){
+ $('solidset').hidden=item===3;$('waterset').hidden=item!==3
+ group('item',4,item)
+ if(item===3)return waterView();updateAnswer()
+
+ let vol=40+(mode===1?v[item]:0),w=item===1?8:6
+ group('mode',3,mode);$('guessVal').textContent=pred===null?'—':num(pred/10)
+ let ticks=''
+ for(let i=0;i<=8;i++)ticks+='<div style="position:absolute;left:79%;top:'+(78-i*7)+'%;border-top:2px solid #16384c;padding-left:1cqw;font:bold 1.25cqw T;background:#fff9edcd">'+10*i+'</div>'
+ draw(pic(4,10,55,32,37,'object-fit:fill')+pic(5,56,12,26,69,'object-fit:fill')+pic(item+1,(mode===1?69:26)-w/2,(mode===1?77:61)-w*2.1,w,w*2.1)+
+ '<div style="position:absolute;left:59%;bottom:22%;width:20%;height:'+vol*.7+'%;background:#4cbbda70;border-top:3px solid #156a92"></div>'+ticks+
+ onScale(mode===1?0:m[item])+label(7,19,names[item]+(mode===1?'<span>Kuru kütle '+m[item]+' g</span>':''))+label(57,2,'Ölçek · '+vol+' mL')+
+ (tested?label(34,31,'İlk tahmin '+num(initial[item]/10)+' g/cm³'+(initial[item]!==pred?'<span>Yeni tahmin '+num(pred/10)+' g/cm³</span>':'')+'<span>'+m[item]+' g ÷ '+v[item]+' cm³ = '+num(m[item]/v[item])+' g/cm³</span>',true):''))
+ speak(names[item]+' '+vol+' mL '+(mode===1?0:m[item])+' g');return vol
+}
+let pred,seen,early,initial
+function reset(){resetWater();initial=[null,null,null];early=false;pred=null;seen=[false,false,false];item=0;mode=0;tested=false;$('guess').value=20;render();hint('Öngörüm’e ilk fikrini yaz. Kuru kütleyi ve ilk su seviyesini oku, suya indir.')}
+choose('item',4,i=>{clearAnswer();early=false;pred=null;item=i;mode=0;tested=false;render();hint(i===3?(filled?'Kütleyi oku. Başka miktar için kabı boşalt.':'Boş kap terazide. Dara al ve suyun kütlesini tahmin et.'):'Önce yoğunluğu tahmin et. Aynı maddenin iki farklı boyunda ne bekliyorsun?')});choose('mode',3,i=>{clearAnswer();mode=i;tested=false;if(i===1){if(initial[item]===null&&pred!==null)initial[item]=pred;seen[item]=true;hint('Son seviyeden ilk seviyeyi çıkar. Hacim farkını ve yoğunluk tahminini gir.')}render()})
+slide('guess',()=>{if(!tested){pred=val('guess');early=!seen[item]}else $('guess').value=pred;render()});bind('test',()=>{if(invalidAnswer())return;if(pred===null)return hint('Hesabı görmeden önce tahminini sürgüyle belirle.');if(!seen[item])return hint('Önce numunenin yer değiştirdiği suyu ölç.');if(initial[item]===null)initial[item]=pred;tested=true;render();hint('Hesap ve tahminini başka boyutta bir numuneyle sına.');feedback(v[item])})
+bind('save',()=>invalidAnswer()?undefined:item===3?saveWater():record(names[item]+' · '+(mode===1?'Suda':'Kuru')+' · Kuru kütle '+m[item]+' g · Kapta okunan seviye · su '+render()+' mL · '+(pred===null?'Tahmin girilmedi':'Tahmin '+num(pred/10)+' g/cm³')+(initial[item]!==null&&initial[item]!==pred?' · İlk tahmin '+num(initial[item]/10)+' g/cm³':'')+(tested?' · Hesap '+num(m[item]/v[item])+' g/cm³':'')+(pred===null?'':early?' · Ölçümden önce':' · Ölçümden sonra')+(seen[item]?reportAnswer():''),'İki su seviyesi arasındaki farkı kullan. 1 mL = 1 cm³.'))
+
+bind('again',()=>{$('note').value='';hypothesis="";$("forecast").textContent="Öngörüm";reset();hint('Düzenek başa döndü. Denemelerin Kayıtlar’da duruyor.')});reset()
+</script></body></html>

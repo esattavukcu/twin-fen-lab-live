@@ -1,0 +1,107 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>İki Nokta Arasında</title><script src="../rehearsal.js?v=118"></script>
+<style>
+@font-face{font-family:T;src:url(../ay/BeVietnamPro-Medium.ttf)}*{box-sizing:border-box}body{color:#f5faff;background:#091626;font:clamp(14px,1.12vw,19px) T,Arial,sans-serif;margin:0;height:100dvh;display:flex;flex-direction:column;--accent:#ffdf8c;--mint:#85eee3}
+header,footer,.line,nav,.group,.options{display:flex;align-items:center;gap:.45em;flex-wrap:wrap}header,footer{padding:.42em 1.1em}header strong{margin:auto}header button{min-width:44px}header{background:#081120}main{flex:1;position:relative;overflow:hidden;min-height:315px;isolation:isolate;background:radial-gradient(ellipse at 50% 10%,#fcf7ec,#d7e1dd);color:#102638;container-type:size}
+button,input,select,textarea{font:inherit;color:inherit;accent-color:#fbd47f}button,select{background:#152942;border:1px solid #45617a;border-radius:.72em;min-height:42px;padding:.5em .88em;font-weight:bold;cursor:pointer;color:white}button:hover,select:hover{border-color:var(--mint);background:#234462}button:disabled{opacity:.46;cursor:default}button[aria-pressed=true]{background:#174751;color:#b5fff5;box-shadow:0 0 0 2px var(--mint) inset}button.go{color:#091626;background:var(--accent);border-color:transparent}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #ffbc45;outline-offset:2px}button img{width:100%;height:2.25em;display:block;object-fit:contain;margin-bottom:.2em}button:has(img){padding:.32em .62em;font-size:.91em;min-width:5.25em}nav{background:#102138;border-top:1px solid #30435b;justify-content:center;padding:.7em .8em;gap:.7em 1em}nav small,label small{display:block;color:#c1d2df;margin-bottom:.3em}input[type=range]{width:clamp(132px,15vw,285px);height:36px;margin:0;cursor:pointer}footer{border-top:1px solid #253852;font-size:.92em}#hint{flex:1;min-width:13em;line-height:1.48;color:#effaff}output,b{color:var(--mint)}footer button{padding:.38em .65em;min-height:36px}dialog{color:white;background:#102338;border:1px solid #40546b;padding:1.35em;width:min(760px,96vw);border-radius:18px;max-height:90dvh}dialog::backdrop{background:#040d19bd}dialog h2{font-size:1.32em;margin:0 auto 0 0}article{padding:1em 0;line-height:1.58;border-bottom:1px solid #45617a}textarea{width:100%;padding:.65em;background:#081422;border:1px solid #5d798e;border-radius:10px;margin:.55em 0;min-height:4.4em}#entries{max-height:42vh;overflow:auto}.cap{position:absolute;top:5%;left:5%;right:5%;text-align:center;font-size:clamp(17px,4.7cqh,34px);font-weight:bold}.small{font-size:.68em;font-weight:400;display:block;margin-top:.32em}.read{position:absolute;left:4%;top:24%;font-size:clamp(15px,3.7cqh,29px);line-height:1.7}.read strong{font-size:1.55em}.chip{padding:.45em .7em;border-radius:.6em;background:#ffffffbd}.desk{position:absolute;inset:0;background:url(../akim/pil/masa.webp) center/cover;z-index:-1}.object{position:absolute;object-fit:contain;filter:drop-shadow(1px 5px 5px #0003)}.hud{position:absolute;left:0;right:0;bottom:4%;text-align:center;font-weight:bold;font-size:1.18em}.line,.options,.group{justify-content:center}svg{display:block}.group{gap:.28em}#log{color:var(--mint)}.notice{color:var(--accent)}@media(max-height:700px){nav{padding:.4em;gap:.5em}button img{height:1.95em}header,footer{padding:.23em .55em}header button{min-height:35px}body{font-size:14px}}@media(max-width:760px){body{font-size:13px}main{min-height:340px}header strong{font-size:.9em}nav{gap:.5em}footer{justify-content:center}#hint{min-width:94%;text-align:center}button,select{padding:.4em .55em}.cap{font-size:16px}.read{font-size:13px}button img{height:2em}}@media(max-width:540px){main{min-height:350px}header{padding:.3em}.read{font-size:12px}header strong{max-width:37vw;text-align:center}nav{padding:.4em}header button{padding:.45em}.hud{font-size:1em}}
+main{background:#e9e6d9 url(art/0.webp) center/cover}
+.stage{position:absolute;left:50%;top:50%;width:min(100cqw,210cqh);aspect-ratio:2.1;transform:translate(-50%,-50%);container-type:inline-size}
+.stage img{position:absolute;object-fit:contain;user-select:none;pointer-events:none;filter:drop-shadow(0 .42cqw .44cqw #0003)}
+.label,.info{position:absolute;background:#fff9e9ed;padding:.55em .85em;border-radius:.55em;font-size:clamp(13px,1.75cqw,32px);box-shadow:0 3px 15px #061c3126;line-height:1.44;font-weight:bold}
+.info{background:#0a1c2bed;color:white}.label span,.info span{display:block;font-size:.78em;font-weight:400}
+#dock>div{display:flex;align-items:center;gap:.45em}input[type=range]{width:clamp(106px,13vw,280px)}
+#forecast{border:1px solid #72d4c7;background:#10384b}
+#memo{max-width:590px}button:active{transform:scale(.98)}
+@media(max-width:680px){.stage{width:100cqw}.label,.info{font-size:2.3cqw}main{min-height:255px}footer{padding-bottom:1em}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:0s!important}}
+
+#back{margin-right:auto}header strong{display:none}
+.stage img{transition:top .22s,left .22s,transform .25s}
+@media(max-height:740px) and (min-width:780px){nav,footer,header{font-size:13px;padding:.32em .56em;gap:.35em}button{padding:.35em .65em;min-height:37px}main{min-height:260px}}
+@media(max-width:760px){footer #hint{flex:1 0 100%}footer,nav{font-size:12px;gap:.4em}button{padding:.45em}main{min-height:220px}.stage{font-size:2cqw}}
+
+button,footer button,header button,nav button{min-width:44px;min-height:44px;touch-action:manipulation}input[type=range]{height:44px;touch-action:pan-y}
+header,footer,nav{flex:none}main{flex:1 0 250px}.group{max-width:100%}
+body{overflow-x:hidden}header button{padding:.3em .62em}#hint{overflow-wrap:anywhere}
+@media(max-width:760px){main{min-height:0;flex-basis:max(200px,47vw);max-height:58vw}.stage{width:min(100cqw,210cqh)}footer,nav{padding:.46em;gap:.45em}nav>label{font-size:13px}nav .group{flex-wrap:wrap}.label,.info{font-size:2.25cqw}footer button{font-size:13px}input[type=range]{width:135px}#hint{font-size:14px}dialog button{font-size:14px}}
+@media(max-height:560px) and (min-width:760px){main{flex-basis:245px}nav{padding:.32em}footer{padding-bottom:1.5em}}
+@media(pointer:coarse){button:hover:not([aria-pressed=true]):not(.go){background:#152942}}
+
+</style></head><body>
+<header><button id="back">‹ Deneyler</button><strong>İki Nokta Arasında</strong><button aria-label="Tam ekran" id="full">⛶</button><button id="sound" aria-label="Ses" aria-pressed="false">♩ ×</button></header>
+<main aria-live="polite" id="scene"></main><nav id="dock" aria-label="Deney araçları"><div class="group"><button id="battery0"><img src="art/3.webp" alt="">1 pil</button><button id="battery1"><img src="art/4.webp" alt="">2 pil</button><button id="battery2"><img src="art/5.webp" alt="">3 pil</button></div><div class="group"><button id="pos0"><img src="art/1.webp" alt="">Ampul</button><button id="pos1"><img src="art/1.webp" alt="">Aynı tel</button><button id="pos2"><img src="art/1.webp" alt="">Pil</button></div><button id="swap">Uçları değiştir</button><button id="probe">Kırmızı probu taşı</button><button class="go" id="key">Devreyi kapat</button><button class="go" id="save">Kaydet</button></nav>
+<footer><span id="hint" role="status"></span><button id="forecast">Öngörüm</button><button id="log">Kayıtlar · 0</button><button id="undo" aria-label="Son kaydı geri al" title="Son kaydı geri al">↶</button><button id="again" title="Düzeneği sıfırla" aria-label="Düzeneği sıfırla">↻</button><button id="plan">Ders planı</button><button id="how">▷ Nasıl kullanılır?</button></footer>
+<dialog id="memo"><h2>Ne olmasını bekliyorsun?</h2><p>Yanan bir devrede iki nokta arasında sıfır volt okunabilir mi?</p><textarea id="idea" aria-label="Öngörüm ve gerekçem" maxlength="340" placeholder="Neyi değiştireceğim? Neyi sabit tutacağım? Neden?"></textarea><div class="line"><button id="mark" class="go">Sonraki denemeye ekle</button><button id="hideMemo">Vazgeç</button></div></dialog><dialog id="journal"><div class="line"><h2>Denemelerim</h2><button id="close">Kapat</button></div><div id="entries"></div><p id="ask"></p><textarea id="note" placeholder="Gözlemim ve gerekçem…" aria-label="Kendi açıklamam" maxlength="480"></textarea><button class="go" id="write">Yorumumu ekle</button><p id="warning" role="status"></p></dialog>
+<script>
+'use strict'
+const $=id=>document.getElementById(id),scene=$('scene'),num=n=>Number(n.toFixed(2)).toLocaleString('tr-TR'),hint=t=>$('hint').textContent=t,bind=(id,f)=>$(id).onclick=f,host=parent.sadeHost,book=[],notes=[],esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'),set=(id,on)=>$(id).setAttribute('aria-pressed',String(!!on)),val=id=>+$(id).value
+const group=(pre,n,i)=>{for(let j=0;j<n;j++)set(pre+j,i===j)}
+let ctx,voice=false
+function tick(f=460){if(!voice||!window.AudioContext)return;ctx??=new AudioContext();let a=ctx.createOscillator(),v=ctx.createGain();v.gain.value=.025;v.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+.11);a.frequency.value=f;a.connect(v).connect(ctx.destination);a.start();a.stop(ctx.currentTime+.12)}
+bind('sound',()=>{voice=!voice;set('sound',voice);$('sound').textContent=voice?'♩ ✓':'♩ ×';tick()})
+bind('back',()=>host?host.home():location.assign('/?v=132#simulasyonlar'))
+bind('full',()=>host?host.full():document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen())
+for(let id of ['plan','how'])bind(id,()=>host?host[id]():location.assign('/?v=132#deney/volt'))
+function count(){$('log').textContent='Kayıtlar · '+book.length;$('undo').disabled=!book.length}
+function record(t,msg){if(!hypothesis&&book.at(-1)?.split(/ · (?:Son değişiklikten önceki öngörüm|Bu görünümdeki notum) — /)[0]===t)return hint('Bu denemeyi kaydettin. Bir koşulu değiştir.');if(hypothesis)t+=(predSeq<seq?' · Son değişiklikten önceki öngörüm — ':' · Bu görünümdeki notum — ')+hypothesis;if(book.at(-1)===t)return hint('Bu kayıt zaten var.');$('note').value='';book.push(t);hypothesis='';$('forecast').textContent='Öngörüm';count();tick();hint(msg)}
+bind('undo',()=>{$('note').value='';book.pop();count();hint('Son kaydı geri aldın. Önceki yorumların korunuyor.')})
+function entries(){$('entries').innerHTML=book.map((v,i)=>'<article><b>'+(i+1)+'. deneme</b> · '+esc(v)+(typeof preview==='function'?preview(v):'')+'</article>').join('')||'<p>Henüz deneme yok. Önce düzeneği çalıştır.</p>';$('entries').innerHTML+=notes.map((v,i)=>'<article><b>'+(i?'Yeni açıklamam':'İlk açıklamam')+'</b> · '+esc(v.note)+'<details><summary>Dayandığım denemeler</summary>'+v.data.map(esc).join('<br>')+'</details></article>').join('')}
+bind('log',()=>{entries();$('warning').textContent='';$('ask').textContent='Yanan bir devrede iki nokta arasında sıfır volt okunabilir mi?';$('journal').showModal()})
+bind('close',()=>$('journal').close())
+bind('write',()=>{let note=$('note').value.trim();if(!note||!book.length){$('warning').textContent='Kaydettiğin bir denemeye dayanarak gözlemini yaz.';return}notes.push({note,data:book.slice()});$('note').value='';entries();$('warning').textContent='Yorumun bu oturumda saklandı.';$('entries').scrollTop=$('entries').scrollHeight})
+count()
+let hypothesis='',previousScene='',seq=0,predSeq=-1
+const draw=html=>scene.innerHTML='<div class="stage">'+html+'</div>'
+function pic(i,x,y,w,h,style='',id=''){return '<img '+(id?'id="'+id+'" ':'')+'src="art/'+i+'.webp" alt="" style="left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+h+'%;'+style+'">'}
+function label(x,y,s,dark=false,extra=''){return '<div class="'+(dark?'info':'label')+'" style="left:'+x+'%;top:'+y+'%;'+extra+'">'+s+'</div>'}
+function choose(pre,n,fn){for(let i=0;i<n;i++)bind(pre+i,()=>{if($(pre+i).getAttribute('aria-pressed')!=='true')fn(i)})}
+function slide(id,fn){$(id).oninput=()=>fn(val(id))}
+function speak(t){if(t!==previousScene){seq++;previousScene=t}scene.setAttribute('aria-label',t)}
+bind('forecast',()=>{$('idea').value=hypothesis;$('memo').showModal()})
+bind('hideMemo',()=>$('memo').close())
+bind('mark',()=>{predSeq=seq;hypothesis=$('idea').value.trim();$('memo').close();$('forecast').textContent=hypothesis?'Öngörüm ✓':'Öngörüm';hint(hypothesis?'Öngörün sonraki deneme kaydına eklenecek.':'Öngörünü yazmadan da deneyebilirsin.')})
+
+
+const amp=false
+let n,point,on,swap,shifted
+function render(){
+ let live=on&&(!amp||point!==2),V=1.5*n,reading=amp?V/15:point===1?0:V
+ if(!live&&!amp&&point===0)reading=0
+ if(swap&&reading)reading*=-1
+ if(!amp&&shifted)reading=0
+ let x=amp?[11,72,36][point]:[79,10,19][point],y=amp?42:17
+ group('battery',3,n-1);group('pos',3,point);$('key').textContent=on?'Devreyi aç':'Devreyi kapat';set('key',on)
+ let screen=(live||!amp)?num(reading)+' '+(amp?'A':'V'):'—'
+ let wire=(d,c='#b62c18')=>'<path d="'+d+'" stroke="'+c+'" fill="none" stroke-width=".48" stroke-linejoin="round"/>'
+ let circuit=wire('M45.7 81 H8 V45 H36')+wire('M46 45 H65 M73 45 H91 V81 H57.1','#21232a')
+ 
+ 
+ let front=''
+ 
+ if(!amp){
+ set('probe',shifted);$('probe').textContent=shifted?'Kırmızı probu geri al':'Kırmızı probu taşı'
+ let a=[63,14,45][point],b=[75,26,58][point],base=point===2?81:45
+ let red=swap?b:a,black=swap?a:b;if(shifted)red=black
+ front=wire('M'+red+' '+base+(shifted?' h-2':'')+' V17 H'+(x-1)+' V14 H'+(x+1.85),'#ba2d14')+wire('M'+black+' '+base+' V30 H'+(x+19)+' V14 H'+(x+16.15),'#21232a')
+ }
+ let meterX=amp?(point===0?12:point===1?72:37):x
+ draw('<svg style="position:absolute;inset:0;width:100%;height:100%" viewBox="0 0 100 100" preserveAspectRatio="none">'+circuit+'</svg>'+
+ pic(n+2,44,71,15,20)+pic(on?6:7,32,29,18,23,'object-fit:fill')+
+ (live?'<span style="position:absolute;left:54%;top:4%;width:30%;height:59%;background:radial-gradient(#fff9ad '+(n*7)+'%,transparent 69%);opacity:'+(.3+n*.22)+'"></span>':'')+
+ pic(2,62,19,14,31,'object-fit:fill;filter:brightness('+(live?1+n*.23:.83)+')')+
+ (amp&&point===2?'<div style="position:absolute;left:19%;top:41%;width:5%;height:8%;background:#ebdfbf"></div>':'')+
+ pic(1,meterX,amp?54:6,18,16,'object-fit:contain')+label(meterX+9,amp?62:14,screen,true,'min-width:9cqw;text-align:center;font-size:1.45cqw;padding:.26em .38em;transform:translate(-50%,-50%)')+
+ '<svg aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%" viewBox="0 0 100 100" preserveAspectRatio="none">'+front+'</svg>'+
+ label(43,90,num(V)+' V',true,'font-size:1.3cqw;padding:.2em .6em')+
+ label(amp?6:38,5,amp?['A · Sol kol','B · Sağ kol','Devre kesik'][point]:shifted?'Tek temas noktası':['Ampul uçları','Aynı tel','Pil uçları'][point],true,'font-size:1.45cqw'))
+ speak(n+' pil · '+(shifted?'Tek temas noktası':['Ampul uçları','Aynı tel','Pil uçları'][point])+' '+screen+(swap?' · ters':'')+(on?' · Anahtar kapalı':' · Anahtar açık'));return screen
+}
+function reset(){n=1;point=0;on=swap=shifted=false;if(!amp)set('swap',false);render();hint(amp?'Ampermetre A noktasında. Devreyi kapat, ekrandaki akımı oku.':'Voltmetre ampule paralel. Devreyi kapat ve değeri oku.')}
+function reconnect(){on=false;render();hint(amp?'Bağlantı için anahtar açıldı. Ölçmek için devreyi yeniden kapat.':'Anahtar açık. Pilin ve ampulün uçlarını karşılaştır. Ters bağlantı için işareti tahmin et.')}
+choose('battery',3,i=>{n=i+1;reconnect()});choose('pos',3,i=>{shifted=false;point=i;reconnect()})
+bind('probe',()=>{shifted=!shifted;reconnect();hint(shifted?'Problar aynı noktada. Anahtarı kapat ve ölçümü karşılaştır.':'Problar iki ayrı noktada. Okumayı karşılaştır.')})
+if(!amp)bind('swap',()=>{shifted=false;swap=!swap;set('swap',swap);reconnect()})
+bind('key',()=>{on=!on;render();hint(amp&&point===2?'Bağlantı kopuk. Akım ölçmek için A veya B noktasını seç.':on?'Değeri kaydet, sonra yalnız bağlantı noktasını değiştir.':'Devre açık. Yeni bir bağlantı seç.')})
+bind('save',()=>{if(!on&&(amp||point!==2))return hint(amp?'Akımı ölçmek için bağlantıyı tamamla ve anahtarı kapat.':'Ölçümü kaydetmek için anahtarı kapat. Pilin gerilimini anahtar açıkken de kaydedebilirsin.');record(n+' pil · '+(!on?'Anahtar açık · ':'')+(amp?['A','B','Kopuk'][point]:['Ampul','Aynı tel','Pil'][point])+(shifted?' · Tek temas noktası':swap?' · Ters':'')+' · '+render(),amp&&point===2?'Kopuk bağlantıyı kaydettin. A veya B noktasını dene.':'Hangi bağlantıları karşılaştırdın? Ölçtüğün büyüklüğü birimiyle tanımla.')})
+
+bind('again',()=>{$('note').value='';hypothesis="";$("forecast").textContent="Öngörüm";reset();hint('Düzenek başa döndü. Denemelerin Kayıtlar’da duruyor.')});reset()
+</script></body></html>
